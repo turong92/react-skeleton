@@ -68,6 +68,8 @@ export default defineConfig(({ mode, command }) => {
       // 한 서버에 프로젝트 여럿이면 `a.localhost:5174` · `b.localhost:5175` 로 연다 — 그 Host 가 백엔드까지 그대로 간다(devProxy.ts)
       // `localhost` · `*.localhost` · IP 는 Vite 가 기본으로 받는다. 그 밖의 도메인(터널 등)은 allowedHosts 에 더해야 한다
       allowedHosts: ['.localhost'],
+      // dev 서버는 prod 가 아니다 — 터널로 열어도 검색에 잡히지 않게 모든 응답(html · 모듈 · 에셋)에 색인 금지. robots.txt 로 막지 않는다(막으면 이 헤더를 못 읽는다)
+      headers: { 'X-Robots-Tag': 'noindex, nofollow' },
       proxy: {
         '/api/v1': apiProxy(apiTarget),
         // 공개 접두사만 넘긴다 - 나머지 `/files/...` 는 S3 에 닿지 않는다(비공개 업로드 영역이 개발 서버를 통해 새지 않게)

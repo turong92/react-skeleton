@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — dev 서버 검색 색인 금지 (2026-11-22)
+
+- 견본 앱(sample · starter · workbench)의 `vite.config.ts` `server.headers` 와 starter-ssr dev 서버(`server/main.ts`)가 `X-Robots-Tag: noindex, nofollow` 를 단다 — 터널로 연 dev 주소가 검색에 잡히지 않게. 이미 잡힌 주소는 robots.txt `Disallow` 가 아니라 이 헤더로 뺀다(`packages/seo/README.md`).
+
 ### Added — 드로어 · 캐러셀 · 움직임 기본 훅
 
 - `@skeleton/ui` `Drawer`: 옆(`right` 기본 · `left`)이나 아래(`bottom`)에서 밀려 나오는 판. `Dialog` 에 `placement` 를 더하고 그 위에 얇게 얹었다(포커스 가두기 · Esc · 닫기 버튼 · 스크롤 잠금은 같은 구현). 판은 덮개를 눌러도 닫힌다(가운데 창은 그대로). 모양은 `--overlay-*` 부품 토큰, 열고 닫을 때 transform 으로 밀려 들어오고 나가며(들어오기 0.25초 ease-out · 나가기 0.2초 ease-in, `@starting-style` + 이산 전환) 움직임 줄이기면 바로. 새 토큰 없음.

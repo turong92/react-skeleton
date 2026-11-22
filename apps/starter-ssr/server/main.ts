@@ -91,9 +91,11 @@ async function createDevelopmentServer(config: ServerConfig): Promise<Created> {
     },
   })
   // Vite 가 먼저(모듈 · HMR · /api/v1 프록시 · public), 처리하지 않은 요청만 서버 렌더로
-  const server = createServer((req, res) =>
-    vite.middlewares(req, res, () => void handler(req, res)),
-  )
+  // dev 서버는 prod 가 아니다 — 터널로 열어도 검색에 잡히지 않게 서버 렌더 html 까지 모든 응답에 색인 금지(robots.txt 로 막지 않는다 — 막으면 이 헤더를 못 읽는다)
+  const server = createServer((req, res) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow')
+    vite.middlewares(req, res, () => void handler(req, res))
+  })
   return { server, close: () => vite.close() }
 }
 

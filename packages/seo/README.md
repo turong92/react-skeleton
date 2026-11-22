@@ -29,5 +29,5 @@
 
 - 절대 주소가 필요한 것(canonical · `og:image` · 사이트맵)은 `baseUrl` 이 있어야 만들어진다. 없으면 그 태그를 **빼고** 틀린 주소를 쓰지 않는다. `baseUrl` 은 앱이 환경변수(`SITE_URL`)에서 읽어 넘긴다 — 패키지는 `import.meta.env` 를 읽지 않는다.
 - 사이트맵에는 **공개** 페이지만. 로그인 뒤 · 계정 · 결제는 넣지 않고 그 화면은 `robots: 'noindex'`.
-- 스테이징 · 미리보기 빌드는 `robots: { allowIndexing: false }` 로 전부 막는다.
+- 스테이징 · 미리보기 빌드는 `robots: { allowIndexing: false }` 로 전부 막는다. 단 **이미 검색에 잡힌 주소를 빼려면** `Disallow` 대신 `X-Robots-Tag: noindex` 헤더를 쓴다 — 막으면 크롤러가 헤더를 못 읽어 주소가 남는다. 견본 앱들의 dev 서버는 Vite 가 직접 내는 응답(html · 모듈 · 에셋)에 이 헤더를 단다(`vite.config.ts` 의 `server.headers` — `/api` 같은 프록시 응답은 빠진다. starter-ssr 는 `server/main.ts` 가 프록시까지 모두), 백엔드 응답은 kotlin-skeleton 의 `skeleton.env=local|stage` 가 단다.
 - 다른 `@skeleton/*` 패키지를 쓰지 않는다 — 폴더만 복사해도 된다. 스토리: `src/Seo.stories.tsx`(진짜 `<head>` 를 읽어 확인).

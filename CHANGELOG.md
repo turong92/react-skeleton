@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added — dev 서버 검색 색인 금지 (2026-11-22)
 
-- 견본 앱(sample · starter · workbench)의 `vite.config.ts` `server.headers` 와 starter-ssr dev 서버(`server/main.ts`)가 `X-Robots-Tag: noindex, nofollow` 를 단다 — 터널로 연 dev 주소가 검색에 잡히지 않게. 이미 잡힌 주소는 robots.txt `Disallow` 가 아니라 이 헤더로 뺀다(`packages/seo/README.md`).
+- 견본 앱(sample · starter · workbench)의 `vite.config.ts` `server.headers` 와 서버 렌더 스타터 앱의 dev 서버(`server/main.ts`)가 `X-Robots-Tag: noindex, nofollow` 를 단다 — 터널로 연 dev 주소가 검색에 잡히지 않게. 이미 잡힌 주소는 robots.txt `Disallow` 가 아니라 이 헤더로 뺀다(`packages/seo/README.md`).
 
 ### Added — 드로어 · 캐러셀 · 움직임 기본 훅
 

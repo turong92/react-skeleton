@@ -136,7 +136,7 @@ describe('resizeToWebp', () => {
     ).toBe('image/webp')
   })
 
-  it('해석 못 하는 머리글이거나 픽셀이 5천만을 넘으면 디코드하지 않고 원본 그대로', async () => {
+  it('해석 못 하는 머리글이거나 픽셀이 2400만을 넘으면 디코드하지 않고 원본 그대로', async () => {
     const d = deps()
     const unknown = new File([new Uint8Array(1000)], 'a.png', { type: 'image/png' })
     const huge = png(1000, { w: 10_000, h: 6000 })

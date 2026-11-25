@@ -59,8 +59,8 @@ async function encode(data: ImageData, quality: number) {
 }
 
 const HEAD_BYTES = 128 * 1024
-/** 디코드는 원본 해상도로 하므로(48MP ≈ 195MB) 이보다 큰 그림은 줄이지 않고 원본을 올린다 */
-const MAX_PIXELS = 50_000_000
+/** 디코드는 원본 해상도로 한다(픽셀당 4바이트 — 2400만이면 약 96MB). 이보다 큰 그림(48MP 등)은 줄이지 않고 원본을 올리고 서버가 줄인다 */
+const MAX_PIXELS = 24_000_000
 const SUPPORTED = ['image/jpeg', 'image/png', 'image/webp']
 
 type Sniffed = { width: number; height: number; animated: boolean }

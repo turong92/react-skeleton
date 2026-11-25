@@ -34,6 +34,12 @@ describe('PreviewViewer', () => {
   it('a framed device starts behind the drag shield', () =>
     expect(render({ initialDevice: 'pc' })).toContain('data-zoom-shield'))
 
+  it('initialTouch starts a framed device without the drag shield', () =>
+    expect(render({ initialDevice: 'pc', initialTouch: true })).not.toContain('data-zoom-shield'))
+
+  it('initialTouch false keeps the shield even where the screen would start touchable', () =>
+    expect(render({ initialDevice: 'pc', initialTouch: false })).toContain('data-zoom-shield'))
+
   it('the pill names the device and the extra summary while fit', () =>
     expect(
       render({ initialDevice: 'pc', extra: { summary: ['Daytime', 'Large text'] } }),

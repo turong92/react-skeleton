@@ -46,6 +46,8 @@ export type PreviewViewerProps = {
   initialDevice?: PreviewDevice
   /** 기본 1440 */
   pcWidth?: PcWidth
+  /** 만지기를 고르기 전의 시작값 — 생략하면 꽉 찬 폰일 때만 켠 채(스크롤해서 읽는 화면은 true) */
+  initialTouch?: boolean
   /** 만지기(안쪽을 눌러 보기) 값 — 그린 뒤 한 번, 바뀔 때마다 */
   onTouchChange?: (on: boolean) => void
   /** 있으면 「다시 재생」 단추 */
@@ -71,6 +73,7 @@ export function PreviewViewer({
   onClose,
   initialDevice = 'phone',
   pcWidth = VIEWER_PC_WIDTH,
+  initialTouch,
   onTouchChange,
   onReplay,
   onOpenWindow,
@@ -89,7 +92,7 @@ export function PreviewViewer({
   const phoneScreen = useMediaQuery(PHONE_QUERY)
   const shortLandscape = useMediaQuery(SHORT_LANDSCAPE_QUERY)
   const fluid = !wide && device === 'phone' && (phoneScreen || shortLandscape)
-  const touch = touchChoice ?? fluid
+  const touch = touchChoice ?? initialTouch ?? fluid
   const [shrunkWidth, setShrunkWidth] = useState(0)
   // 알약을 뺀 사이의 0 으로 마지막으로 잰 폭을 지우지 않는다(자리 바뀜 없이 같은 함수를 넘긴다)
   const rememberShrunkWidth = useCallback(

@@ -13,6 +13,7 @@ import type {
   UploadInspection,
 } from './storageApi'
 import { validateFile, type StorageFileRules } from './validateFile'
+import { resizeToWebp, type WebpOptions } from './webpResize'
 import { createXhrTransport, type UploadTransport } from './xhrTransport'
 
 export type UploadProgress = { loaded: number; total: number; fraction: number }
@@ -59,6 +60,13 @@ export type UploaderOptions = {
    * 서버가 거절하면 {@link UploadRejectedError}. `api.complete` 가 없으면 만들 때 던진다.
    */
   complete?: boolean
+  /**
+   * 정지 이미지(JPEG · PNG · 멈춘 WebP 등)를 브라우저에서 WebP 로 줄여 올린다 — 기본 꺼짐(없으면 원본 그대로).
+   * `{}` 면 기본값(1600×1600 상자, quality 82). GIF · 움직이는 이미지 · 이미지가 아닌 파일은 그대로,
+   * 어떤 실패든 원본을 올린다. 변환은 검증 전에 하므로 `rules` · presign · 크기는 변환된 파일 기준이다.
+   * 인코더(`@jsquash/webp` wasm)는 처음 변환할 때 동적으로 받는다.
+   */
+  webp?: WebpOptions
 }
 
 const MIB = 1024 * 1024
@@ -98,6 +106,7 @@ export function createUploader({
   multipart = {},
   publicUrl,
   complete = false,
+  webp,
 }: UploaderOptions): Uploader {
   if (complete && !api.complete)
     throw new Error(
@@ -237,7 +246,9 @@ export function createUploader({
   }
 
   return {
-    async upload(file, options = {}) {
+    async upload(input, options = {}) {
+      throwIfAborted(options.signal)
+      const file = webp ? await resizeToWebp(input, webp) : input
       throwIfAborted(options.signal)
       const issues = validateFile(file, rules)
       if (issues.length > 0) throw new StorageValidationError(issues)

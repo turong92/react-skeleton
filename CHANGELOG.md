@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — 업로더 WebP 줄여 올리기 (2026-11-25)
+
+- `@skeleton/storage` `createUploader({ webp })`: 정지 이미지를 브라우저에서 WebP 로 줄여 올리는 옵션(`{ maxWidth?: 1600, maxHeight?: 1600, quality?: 82 }`). **기본 꺼짐** — 없으면 지금과 같다. EXIF 회전 반영 · 키우지 않음 · 검증(rules) 전에 변환. GIF · 움직이는 이미지 · 비이미지 · 결과가 더 큰 경우 · 어떤 실패든 원본을 올린다. 인코더 `@jsquash/webp`(wasm)는 동적 import 라 켠 업로드가 처음 변환할 때만 받는다(새 의존).
+
 ### Added — dev 서버 검색 색인 금지 (2026-11-22)
 
 - 견본 앱(sample · starter · workbench)의 `vite.config.ts` `server.headers` 와 서버 렌더 스타터 앱의 dev 서버(`server/main.ts`)가 `X-Robots-Tag: noindex, nofollow` 를 단다 — 터널로 연 dev 주소가 검색에 잡히지 않게. 이미 잡힌 주소는 robots.txt `Disallow` 가 아니라 이 헤더로 뺀다(`packages/seo/README.md`).

@@ -57,6 +57,9 @@ const result = await uploader.upload(file) // PUT(멀티파트면 합치기) 뒤
 result.inspection // { key, contentType(서버가 판정), sizeBytes, image: { status, width, height } | null }
 ```
 
+- `webp` 기본은 **꺼짐**이다(없으면 원본 그대로, 바이트 하나 다르지 않다). `createUploader({ api, webp: {} })` 면 정지 이미지(JPEG · PNG · 멈춘 WebP)를 브라우저에서 EXIF 회전을 반영해 상자 안으로 줄이고(키우지 않음) WebP 로 올린다. `webp: { maxWidth?: 1600, maxHeight?: 1600, quality?: 82 }`(서버 storage-image display 기본과 같다). 변환은 `rules` 검증 전이라 검증 · presign · 크기는 변환된 파일 기준이고(`allowedContentTypes` 에 `image/webp` 가 있어야 한다), 파일 이름 확장자는 `.webp`.
+  - 건드리지 않고 원본을 올린다: GIF · 움직이는 WebP · APNG · 이미지가 아닌 파일 · 변환 결과가 원본보다 크거나 같을 때 · 이미 상자 안인 WebP · **디코드 · wasm 로드 · 인코딩 어느 쪽이든 실패했을 때**(업로드를 깨지 않는다).
+  - 인코더는 `@jsquash/webp`(wasm) 하나다 — 사파리는 canvas `toBlob('image/webp')` 가 없어 길을 둘로 가르지 않았다. wasm 은 동적 import 라 옵션을 켠 업로드가 처음 변환할 때만 받고, 켜지 않은 번들 기본 경로에는 실리지 않는다. 번들러가 wasm 을 못 찾으면(Vite dev 의존 최적화) `optimizeDeps.exclude: ['@jsquash/webp']`.
 - `complete` 기본은 **꺼짐**이다. 켜는 것은 앱의 선택(`api.complete` 가 없으면 `createUploader` 가 던진다).
 - 거절은 `UploadRejectedError`(`errors: [{ code, message }]` — `StorageValidationError` 와 같은 모양). 객체는 서버가 이미 지웠다. 그 밖의 오류(네트워크 · 404)는 그대로 던진다.
 - `image.status`: `PENDING`(변환 중) · `READY` · `REJECTED` · `UNSUPPORTED`(미리보기를 못 만드는 형식) · `FAILED`. 이미지 모듈이 없는 서버는 `image: null`. **PDF 키에도 `image` 와 변환본(1쪽 썸네일)이 올 수 있다.**
@@ -86,7 +89,7 @@ result.inspection // { key, contentType(서버가 판정), sizeBytes, image: { s
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `createStorageApi(client, endpoints = storageEndpoints())`                                       | `presignUpload` · `presignDownload?` · `validate?` · `multipart?`(`start` `presignPart` `complete` `abort`) · `complete?(key)` · `images?(keys)`. 있는 엔드포인트만 생긴다           |
 | `storageEndpoints(basePath = '/storage')`                                                        | 백엔드 모듈의 기본 경로 전부. 뿌리만 바꿀 때                                                                                                                                         |
-| `createUploader({ api, transport?, rules?, multipart?, publicUrl?, complete? })`                 | `upload(file, { onProgress, signal }) → { key, publicUrl, etag, multipart, inspection? }` (`inspection` 은 `complete: true` 일 때)                                                   |
+| `createUploader({ api, transport?, rules?, multipart?, publicUrl?, complete?, webp? })`          | `upload(file, { onProgress, signal }) → { key, publicUrl, etag, multipart, inspection? }` (`inspection` 은 `complete: true` 일 때)                                                   |
 | `useUpload(uploader)`                                                                            | `{ status, progress, loaded, total, result, error, upload, abort, reset }`                                                                                                           |
 | `createUploadController(uploader)`                                                               | `useUpload` 밑의 상태 기계(React 없이)                                                                                                                                               |
 | `validateFile(file, rules)` · `StorageFileRules`                                                 | 백엔드 `StorageFileValidator` 와 같은 규칙 · 같은 코드(`SIZE_TOO_LARGE` `UNSUPPORTED_CONTENT_TYPE` `UNSUPPORTED_EXTENSION`). 메시지는 영어 개발자용 — 화면 문구는 코드로 앱이 고른다 |

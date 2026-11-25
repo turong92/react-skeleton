@@ -42,8 +42,12 @@ async function rasterize(file: File, box: WebpBox) {
       | OffscreenCanvasRenderingContext2D
       | null
     if (!context) throw new Error('2d canvas is not available')
-    context.drawImage(bitmap, 0, 0, width, height)
-    return { data: context.getImageData(0, 0, width, height), resized: scale < 1 }
+    try {
+      context.drawImage(bitmap, 0, 0, width, height)
+      return { data: context.getImageData(0, 0, width, height), resized: scale < 1 }
+    } finally {
+      canvas.width = canvas.height = 0 // 캔버스 메모리를 바로 돌려준다(사파리는 늦게 거둔다)
+    }
   } finally {
     bitmap.close()
   }
@@ -54,16 +58,64 @@ async function encode(data: ImageData, quality: number) {
   return encodeWebp(data, { quality })
 }
 
-const ascii = (bytes: Uint8Array, at: number, text: string) =>
-  text.split('').every((ch, i) => bytes[at + i] === ch.charCodeAt(0))
+const HEAD_BYTES = 128 * 1024
+/** 디코드는 원본 해상도로 하므로(48MP ≈ 195MB) 이보다 큰 그림은 줄이지 않고 원본을 올린다 */
+const MAX_PIXELS = 50_000_000
+const SUPPORTED = ['image/jpeg', 'image/png', 'image/webp']
 
-/** 움직이는 WebP(VP8X 애니메이션 플래그) · APNG(IDAT 앞의 acTL) 는 첫 프레임만 남으므로 건드리지 않는다 */
-async function isAnimated(file: File): Promise<boolean> {
-  const head = new Uint8Array(await file.slice(0, 4096).arrayBuffer())
-  if (file.type === 'image/webp')
-    return ascii(head, 0, 'RIFF') && ascii(head, 8, 'WEBPVP8X') && (head[20] & 0x02) !== 0
-  if (file.type === 'image/png') return head.some((_, i) => ascii(head, i, 'acTL'))
-  return false
+type Sniffed = { width: number; height: number; animated: boolean }
+
+const text = (b: Uint8Array, at: number, s: string) =>
+  [...s].every((ch, i) => b[at + i] === ch.charCodeAt(0))
+const u16 = (b: Uint8Array, at: number) => (b[at] << 8) | b[at + 1]
+const u32 = (b: Uint8Array, at: number) => u16(b, at) * 65536 + u16(b, at + 2)
+const u24le = (b: Uint8Array, at: number) => b[at] | (b[at + 1] << 8) | (b[at + 2] << 16)
+
+/** 머리글에서 크기와 움직임을 읽는다. 읽지 못하면 `null` — 그 파일은 건드리지 않는다 */
+function sniff(b: Uint8Array, type: string): Sniffed | null {
+  if (type === 'image/png') {
+    if (!text(b, 1, 'PNG')) return null
+    let at = 8
+    let animated = false
+    let size: [number, number] | null = null
+    while (at + 8 <= b.length) {
+      const name = String.fromCharCode(b[at + 4], b[at + 5], b[at + 6], b[at + 7])
+      if (name === 'IHDR') size = [u32(b, at + 8), u32(b, at + 12)]
+      if (name === 'acTL') animated = true
+      if (name === 'IDAT') return size && { width: size[0], height: size[1], animated }
+      at += 12 + u32(b, at)
+    }
+    return null // IDAT 까지 읽지 못했다 — acTL 이 없다고 단정할 수 없다
+  }
+  if (type === 'image/webp') {
+    if (!text(b, 0, 'RIFF') || !text(b, 8, 'WEBP')) return null
+    if (text(b, 12, 'VP8X'))
+      return { width: 1 + u24le(b, 24), height: 1 + u24le(b, 27), animated: (b[20] & 0x02) !== 0 }
+    if (text(b, 12, 'VP8L') && b[20] === 0x2f)
+      return {
+        width: 1 + (b[21] | ((b[22] & 0x3f) << 8)),
+        height: 1 + ((b[22] >> 6) | (b[23] << 2) | ((b[24] & 0x0f) << 10)),
+        animated: false,
+      }
+    if (text(b, 12, 'VP8 '))
+      return {
+        width: (b[26] | (b[27] << 8)) & 0x3fff,
+        height: (b[28] | (b[29] << 8)) & 0x3fff,
+        animated: false,
+      }
+    return null
+  }
+  if (b[0] !== 0xff || b[1] !== 0xd8) return null
+  for (let at = 2; at + 9 <= b.length && b[at] === 0xff; ) {
+    const marker = b[at + 1]
+    if (marker === 0xff)
+      at += 1 // 채움 바이트
+    else if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker))
+      return { height: u16(b, at + 5), width: u16(b, at + 7), animated: false }
+    else if (marker === 0xd9 || marker === 0xda) return null
+    else at += 2 + u16(b, at + 2)
+  }
+  return null
 }
 
 export async function resizeToWebp(
@@ -71,9 +123,11 @@ export async function resizeToWebp(
   options: WebpOptions = {},
   deps: WebpDeps = { rasterize, encode },
 ): Promise<File> {
-  if (!file.type.startsWith('image/') || file.type === 'image/gif') return file
+  if (!SUPPORTED.includes(file.type)) return file
   try {
-    if (await isAnimated(file)) return file
+    const head = new Uint8Array(await file.slice(0, HEAD_BYTES).arrayBuffer())
+    const info = sniff(head, file.type)
+    if (!info || info.animated || info.width * info.height > MAX_PIXELS) return file
     const box = {
       maxWidth: options.maxWidth ?? DEFAULT_SIZE,
       maxHeight: options.maxHeight ?? DEFAULT_SIZE,

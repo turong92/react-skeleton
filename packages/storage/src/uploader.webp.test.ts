@@ -57,18 +57,15 @@ describe('createUploader — webp 옵션', () => {
     expect(result.key).toBe('uploads/cat.webp')
   })
 
-  it('변환 중 취소되면 올리지 않는다', async () => {
+  it('변환이 끝나지 않아도 취소하면 바로 UploadAbortedError', async () => {
     const controller = new AbortController()
-    resize.mockReset().mockImplementation(async () => {
-      controller.abort()
-      return converted()
-    })
+    resize.mockReset().mockReturnValue(new Promise(() => {})) // wasm 받기가 멈춘 상황
     const { api, transport, puts } = setup()
-    await expect(
-      createUploader({ api, transport, webp: {} }).upload(original(), {
-        signal: controller.signal,
-      }),
-    ).rejects.toBeInstanceOf(UploadAbortedError)
+    const pending = createUploader({ api, transport, webp: {} }).upload(original(), {
+      signal: controller.signal,
+    })
+    controller.abort()
+    await expect(pending).rejects.toBeInstanceOf(UploadAbortedError)
     expect(puts).toHaveLength(0)
   })
 })

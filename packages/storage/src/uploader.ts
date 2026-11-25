@@ -94,6 +94,17 @@ const throwIfAborted = (signal?: AbortSignal) => {
   if (signal?.aborted) throw new UploadAbortedError()
 }
 
+/** 취소가 오면 `work` 를 기다리지 않고 바로 던진다(wasm 받기처럼 멈출 수 있는 일 앞에서). `work` 는 거절하지 않는 것만 */
+function abortable<T>(work: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return work
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(new UploadAbortedError())
+    if (signal.aborted) return onAbort()
+    signal.addEventListener('abort', onAbort, { once: true })
+    void work.then(resolve).finally(() => signal.removeEventListener('abort', onAbort))
+  })
+}
+
 /**
  * 업로드 흐름: 검증(클라이언트 규칙 → 서버 `validate`) → presign → 브라우저가 저장소로 직접 PUT(진행률 · 취소)
  * → 객체 키(+ 공개 주소). 큰 파일은 멀티파트(조각 presign → 조각 PUT → complete, 실패 · 취소 시 서버에 abort).
@@ -248,7 +259,7 @@ export function createUploader({
   return {
     async upload(input, options = {}) {
       throwIfAborted(options.signal)
-      const file = webp ? await resizeToWebp(input, webp) : input
+      const file = webp ? await abortable(resizeToWebp(input, webp), options.signal) : input
       throwIfAborted(options.signal)
       const issues = validateFile(file, rules)
       if (issues.length > 0) throw new StorageValidationError(issues)

@@ -1,0 +1,83 @@
+# 빌드한 SPA 를 주고 /api/ · /ws/ 를 백엔드로 넘긴다 — 브라우저에는 한 출처라 CORS 가 없다.
+# 시작할 때 nginx 이미지가 ${…} 를 환경변수로 채운다(기본값과 검사는 env.envsh, 뜻은 deploy/nginx/README.md).
+# 소문자 $변수 는 nginx 의 것이다.
+
+# 클라이언트 주소 = X-Forwarded-For 의 **끝** 값. 바로 앞단(예: Cloud Run)이 진짜 접속 주소를 끝에 붙인다 —
+# 브라우저가 보낸 앞쪽 값은 버린다. 앞단 없이 바로 열면 끝 값도 브라우저가 쓴 것이다(README 「클라이언트 주소」).
+map $http_x_forwarded_for $client_ip {
+    default                      $remote_addr;
+    "~(?<last>[^,\s]+)\s*$"      $last;
+}
+
+# WebSocket 업그레이드는 그대로 넘기고, 아니면 연결을 재사용한다
+map $http_upgrade $connection_upgrade {
+    default                      upgrade;
+    ""                           "";
+}
+
+server {
+    listen ${PORT};
+    server_tokens off;
+    root /usr/share/nginx/html;
+    # proxy_pass 가 변수라 이름을 요청 때 찾는다(백엔드 앞단 IP 가 바뀌어도 따라간다). /etc/hosts 는 보지 않는다
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=30s ipv6=off;
+
+    gzip on;
+    gzip_proxied any;   # 앞단이 Via 를 붙여도 압축한다
+    gzip_vary on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    add_header X-Content-Type-Options nosniff always;
+
+    # 백엔드로 넘기는 경로 둘 — REST · SSE(/api/v1/…)와 STOMP WebSocket(/ws/notifications, realtime 패키지의 websocketUrlFromApiBase)
+    location ~ ^/(?:api|ws)/ {
+        # URI 를 붙이지 않은 변수 proxy_pass — 요청 경로가 그대로 간다. Host · TLS SNI 는 백엔드 호스트($proxy_host)
+        set $api_upstream ${API_UPSTREAM};
+        proxy_pass $api_upstream;
+        proxy_http_version 1.1;
+
+        # https 백엔드는 인증서를 확인한다(이미지의 CA 묶음)
+        proxy_ssl_server_name on;
+        proxy_ssl_verify on;
+        proxy_ssl_verify_depth 4;
+        proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+
+        # 엣지 헤더 — 브라우저가 보낸 같은 이름의 값은 모두 덮어쓴다. 빈 값이면 헤더를 보내지 않는다
+        proxy_set_header ${EDGE_SECRET_HEADER} "${EDGE_SECRET}";
+        proxy_set_header ${CLIENT_IP_HEADER} $client_ip;
+        proxy_set_header ${CLIENT_COUNTRY_HEADER} "";
+        proxy_set_header X-Forwarded-For $client_ip;
+        # 공개 주소 — 이 nginx 가 받은 Host 와 FORWARDED_PROTO 의 포트(443 · 80). 백엔드가 프로젝트 고르기 · 메일 링크에 쓴다
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto ${FORWARDED_PROTO};
+        proxy_set_header X-Forwarded-Port ${FORWARDED_PORT};
+        # 그 밖의 전달 헤더는 브라우저가 보낸 값을 지운다 — 백엔드가 믿을 수 있는 것은 위에서 이 nginx 가 쓴 값뿐
+        proxy_set_header Forwarded "";
+        proxy_set_header X-Forwarded-Prefix "";
+        proxy_set_header X-Real-IP "";
+
+        # SSE — 받는 대로 흘려보내고 유휴 연결을 오래 둔다
+        proxy_buffering off;
+        proxy_connect_timeout 10s;
+        proxy_read_timeout 1h;
+        client_max_body_size 10m;
+    }
+
+    # 이름에 내용 해시가 든 파일(Vite 의 assets/) — 바뀌면 이름이 바뀐다. 없는 파일은 index.html 이 아니라 404
+    # 긴 캐시는 성공 응답에만(always 없음) — 404 가 1년 굳지 않게
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        add_header X-Content-Type-Options nosniff always;
+        try_files $uri =404;
+    }
+
+    # 그 밖(index.html · 깊은 주소 · public/ 파일)은 매번 확인 — 새 배포가 바로 보인다
+    location / {
+        add_header Cache-Control "no-cache" always;
+        add_header X-Content-Type-Options nosniff always;
+        try_files $uri /index.html;
+    }
+}

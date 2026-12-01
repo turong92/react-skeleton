@@ -95,6 +95,7 @@ pnpm test:stories                   # 처음 한 번: pnpm exec playwright insta
 - 백엔드: kotlin-skeleton 레포의 docs/deploy.md(이미지 하나 + 선언 `deploy/app.yaml`, tag 를 올리는 것이 배포).
 - 프런트 SPA: `pnpm build` 의 `dist/` 를 Caddy 가 같은 origin 으로 서빙 + 백엔드 프록시(CORS 불필요). 서버 렌더 앱: `apps/starter-ssr/README.md` 와 앱 폴더의 `Dockerfile`.
 - Cloudflare Pages + 같은 도메인 `/api/v1` Worker — kotlin-skeleton 레포의 docs/deploy-cloudrun.md(`.github/workflows/deploy-pages.yml`).
+- 컨테이너 하나(Cloud Run 등, 선택): `deploy/nginx/` — SPA + 같은 출처 `/api/` · `/ws/` 프록시 + 엣지 비밀 헤더를 nginx 이미지 하나로(`docker build -f deploy/nginx/Dockerfile --build-arg APP=<앱> .`, `API_UPSTREAM` 필수). 쓰는 때 · 환경변수는 `deploy/nginx/README.md`.
 - 공개 주소는 `VITE_SITE_URL`(서버 렌더 앱은 `SITE_URL`)을 배포 환경에 준다.
 
 ## 작업 예

@@ -1,4 +1,4 @@
-# 빌드한 SPA 를 주고 /api/ · /ws/ 를 백엔드로 넘긴다 — 브라우저에는 한 출처라 CORS 가 없다.
+# 빌드한 SPA 를 주고 /api/v1/ · /ws/notifications 를 백엔드로 넘긴다 — 브라우저에는 한 출처라 CORS 가 없다.
 # 시작할 때 nginx 이미지가 ${…} 를 환경변수로 채운다(기본값과 검사는 env.envsh, 뜻은 deploy/nginx/README.md).
 # 소문자 $변수 는 nginx 의 것이다.
 
@@ -30,7 +30,8 @@ server {
     add_header X-Content-Type-Options nosniff always;
 
     # 백엔드로 넘기는 경로 둘 — REST · SSE(/api/v1/…)와 STOMP WebSocket(/ws/notifications, realtime 패키지의 websocketUrlFromApiBase)
-    location ~ ^/(?:api|ws)/ {
+    # 엣지와 같은 범위만 — `/api/v1/` 접두사와 정확히 `/ws/notifications`(그 밖의 `/api/…` · `/ws/…` 는 백엔드 내부 경로라 열지 않는다)
+    location ~ ^(?:/api/v1/|/ws/notifications$) {
         # URI 를 붙이지 않은 변수 proxy_pass — 요청 경로가 그대로 간다. Host · TLS SNI 는 백엔드 호스트($proxy_host)
         set $api_upstream ${API_UPSTREAM};
         proxy_pass $api_upstream;

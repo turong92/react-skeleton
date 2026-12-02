@@ -1,11 +1,11 @@
 # nginx 컨테이너 배포 (선택)
 
-SPA 앱 한 개를 이미지 하나로 — 빌드한 `dist/` 를 nginx 가 주고 같은 출처의 `/api/` · `/ws/` 를 백엔드로 넘긴다(CORS 불필요). 컨테이너 하나를 받는 곳(Cloud Run 등)에 쓴다. Cloudflare Pages(`.github/workflows/deploy-pages.yml`) · Caddy 를 쓰면 이것은 필요 없다. 서버 렌더 앱은 앱 폴더의 `Dockerfile`.
+SPA 앱 한 개를 이미지 하나로 — 빌드한 `dist/` 를 nginx 가 주고 같은 출처의 `/api/v1/` · `/ws/notifications` 를 백엔드로 넘긴다(CORS 불필요). 컨테이너 하나를 받는 곳(Cloud Run 등)에 쓴다. Cloudflare Pages(`.github/workflows/deploy-pages.yml`) · Caddy 를 쓰면 이것은 필요 없다. 서버 렌더 앱은 앱 폴더의 `Dockerfile`.
 
 | 파일                      | 하는 일                                                                                                                                             |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Dockerfile`              | 1단계 `pnpm install --frozen-lockfile` → `pnpm --filter <APP> build`, 2단계 비루트 nginx(`nginx-unprivileged`, uid 101)                             |
-| `nginx.conf.template`     | SPA 서빙 · `/api/` · `/ws/` 프록시 · 엣지 헤더. 시작할 때 nginx 이미지가 `${…}` 를 환경변수로 채운다                                                |
+| `nginx.conf.template`     | SPA 서빙 · `/api/v1/` · `/ws/notifications` 프록시 · 엣지 헤더. 시작할 때 nginx 이미지가 `${…}` 를 환경변수로 채운다                                                |
 | `env.envsh`               | nginx 전에 환경변수의 기본값을 채우고 검사한다(없는 `API_UPSTREAM` · 경로가 붙은 주소 · 잘못된 포트 · 겹치거나 예약된 헤더 이름 · 설정을 깨는 글자) |
 | `Dockerfile.dockerignore` | 빌드 컨텍스트 제외 목록(BuildKit)                                                                                                                   |
 
@@ -22,7 +22,7 @@ docker run --rm -p 8080:8080 -e API_UPSTREAM=http://<백엔드 호스트>:8080 <
 
 | 환경변수                | 기본값             | 뜻                                                                                                                                                                                                                |
 | ----------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `API_UPSTREAM`          | (필수)             | 백엔드 `scheme://호스트[:포트]` — 경로 · 끝의 `/` 없이(요청 경로 `/api/…` · `/ws/…` 가 그대로 간다). `Host` · TLS SNI 는 이 호스트, https 면 인증서를 확인한다. 호스트는 영문 · 숫자 · `._-`(IPv6 주소는 안 된다) |
+| `API_UPSTREAM`          | (필수)             | 백엔드 `scheme://호스트[:포트]` — 경로 · 끝의 `/` 없이(요청 경로 `/api/v1/…` · `/ws/notifications` 가 그대로 간다). `Host` · TLS SNI 는 이 호스트, https 면 인증서를 확인한다. 호스트는 영문 · 숫자 · `._-`(IPv6 주소는 안 된다) |
 | `PORT`                  | `8080`             | 듣는 포트(Cloud Run 이 주는 값)                                                                                                                                                                                   |
 | `FORWARDED_PROTO`       | `https`            | 백엔드에 보내는 `X-Forwarded-Proto`(`http` · `https`)와 그 포트 `X-Forwarded-Port`(443 · 80). 브라우저가 보낸 값은 쓰지 않는다 — 앞단이 TLS 를 끝내는 배포의 기본값, 앞단 없이 http 로 바로 열면 `http`           |
 | `EDGE_SECRET`           | (비어 있음)        | 백엔드에 보낼 엣지 비밀. 비면 그 헤더를 보내지 않는다. 영문 · 숫자 · `._~+/=-` 만(`openssl rand -hex 32`)                                                                                                         |
@@ -44,7 +44,7 @@ docker run --rm -p 8080:8080 -e API_UPSTREAM=http://<백엔드 호스트>:8080 <
 
 - **SPA**: 없는 경로는 `index.html`(깊은 주소). `/assets/`(이름에 내용 해시)는 `Cache-Control: public, max-age=31536000, immutable`, 없는 파일은 404. 그 밖(`index.html` · `public/` 파일)은 `no-cache`. 모든 응답에 `X-Content-Type-Options: nosniff`.
 - **SPA 캐시**: 긴 캐시 헤더는 성공 응답에만 붙는다 — 없는 `/assets/` 파일의 404 는 캐시되지 않는다.
-- **`/api/` · `/ws/` 프록시**(같은 처리): REST · SSE 는 `/api/v1/…`, STOMP WebSocket 은 `/ws/notifications`(realtime 패키지가 API 주소의 출처에 붙인다). 전달 헤더는 이 nginx 가 다시 쓴다 — `X-Forwarded-For`(클라이언트 주소), `X-Forwarded-Host`(이 nginx 가 받은 `Host` = 공개 호스트), `X-Forwarded-Proto`(`FORWARDED_PROTO`), `X-Forwarded-Port`(https 면 443 · http 면 80). 백엔드는 이것으로 공개 주소를 안다(여러 프로젝트 모드의 프로젝트 고르기 · 메일 링크). 브라우저가 보낸 같은 이름의 값은 덮어쓰고, `Forwarded` · `X-Forwarded-Prefix` · `X-Real-IP` 는 지운다. 백엔드로 가는 `Host` 는 백엔드 호스트. WebSocket 업그레이드(`Upgrade` · `Connection`)를 넘기고, SSE 를 위해 버퍼링을 끄고 읽기 제한을 1시간으로 둔다. https 백엔드는 이미지의 CA 묶음(`/etc/ssl/certs/ca-certificates.crt`)으로 인증서와 이름을 확인한다(자체 서명 · 만료 · 이름 불일치는 502). `API_UPSTREAM` 의 이름은 nginx 가 직접 찾으므로(`/etc/hosts` · 검색 도메인을 보지 않는다) 전체 이름이나 IP 로 준다. 그 밖의 경로는 넘기지 않는다.
+- **`/api/v1/` · `/ws/notifications` 프록시**(같은 처리): REST · SSE 는 `/api/v1/…`, STOMP WebSocket 은 `/ws/notifications`(realtime 패키지가 API 주소의 출처에 붙인다). 전달 헤더는 이 nginx 가 다시 쓴다 — `X-Forwarded-For`(클라이언트 주소), `X-Forwarded-Host`(이 nginx 가 받은 `Host` = 공개 호스트), `X-Forwarded-Proto`(`FORWARDED_PROTO`), `X-Forwarded-Port`(https 면 443 · http 면 80). 백엔드는 이것으로 공개 주소를 안다(여러 프로젝트 모드의 프로젝트 고르기 · 메일 링크). 브라우저가 보낸 같은 이름의 값은 덮어쓰고, `Forwarded` · `X-Forwarded-Prefix` · `X-Real-IP` 는 지운다. 백엔드로 가는 `Host` 는 백엔드 호스트. WebSocket 업그레이드(`Upgrade` · `Connection`)를 넘기고, SSE 를 위해 버퍼링을 끄고 읽기 제한을 1시간으로 둔다. https 백엔드는 이미지의 CA 묶음(`/etc/ssl/certs/ca-certificates.crt`)으로 인증서와 이름을 확인한다(자체 서명 · 만료 · 이름 불일치는 502). `API_UPSTREAM` 의 이름은 nginx 가 직접 찾으므로(`/etc/hosts` · 검색 도메인을 보지 않는다) 전체 이름이나 IP 로 준다. 그 밖의 경로(`/api/v1/` 밖의 내부 API · 다른 `/ws/…`)는 넘기지 않는다 — 엣지와 같은 범위.
 - **엣지 헤더**: 브라우저가 보낸 `EDGE_SECRET_HEADER` · `CLIENT_IP_HEADER` · `CLIENT_COUNTRY_HEADER` 는 모두 덮어쓴다. 백엔드를 `edge-secret` 방식으로 두면 이 nginx 를 거친(비밀이 맞는) 요청만 받고 그 요청의 클라이언트 주소 헤더를 믿는다 — 백엔드 주소로 바로 오거나 헤더를 꾸민 요청은 통하지 않는다.
 
 ### 클라이언트 주소

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — nginx 컨테이너 배포 레시피 (2026-12-01)
+
+- `deploy/nginx/`(선택): SPA 앱 하나를 이미지 하나로 — `pnpm --filter <APP> build` 한 `dist/` 를 비루트 nginx(`nginx-unprivileged`)가 `$PORT`(기본 8080)에서 준다. 깊은 주소는 `index.html`, `/assets/` 는 1년 immutable, 그 밖은 `no-cache`. 없는 `/assets/` 파일의 404 에는 긴 캐시가 붙지 않는다. 같은 출처 `/api/`(REST · SSE)와 `/ws/`(STOMP WebSocket `/ws/notifications`)를 같은 처리로 `API_UPSTREAM` 에 넘기고(WebSocket 업그레이드 · SSE 버퍼링 끔, https 백엔드는 인증서 확인), 선택 엣지 비밀(`EDGE_SECRET` → `X-Origin-Auth`)을 싣는다. 브라우저가 보낸 비밀 · 클라이언트 주소(`CF-Connecting-IP`) · 나라(`CF-IPCountry`) 헤더는 덮어쓰고, 클라이언트 주소는 `X-Forwarded-For` 의 끝 값. `X-Forwarded-Host` 는 받은 Host, `X-Forwarded-Proto` 는 `FORWARDED_PROTO`(기본 `https`), `X-Forwarded-Port` 는 그 포트(443 · 80)로 다시 쓰고, 브라우저가 보낸 `Forwarded` · `X-Forwarded-Prefix` · `X-Real-IP` 는 지운다. 헤더 이름은 환경변수로 바꾼다(백엔드 쪽 설정 `skeleton.web.client-ip.*` 는 kotlin-skeleton 의 별도 PR). `env.envsh` 가 시작 전에 빠진 · 잘못된 설정(경로 붙은 주소 · 잘못된 포트 · 겹치거나 예약된 헤더 이름 · 설정을 깨는 글자)을 막는다. 기존 Pages 워크플로 · 빌드는 그대로.
+- 문서: `deploy/nginx/README.md` · `docs/new-project-recipe.md` 8절 · README 「백엔드 연결」 · `docs/repo-map.md`.
+
 ### Added — 업로더 WebP 줄여 올리기 (2026-11-25)
 
 - `@skeleton/storage` `createUploader({ webp })`: 정지 이미지를 브라우저에서 WebP 로 줄여 올리는 옵션(`{ maxWidth?: 1600, maxHeight?: 1600, quality?: 82 }`). **기본 꺼짐** — 없으면 지금과 같다. EXIF 회전 반영 · 키우지 않음 · 검증(rules) 전에 변환. GIF · 움직이는 이미지 · 비이미지 · 결과가 더 큰 경우 · 어떤 실패든 원본을 올린다. 인코더 `@jsquash/webp`(wasm)는 동적 import 라 켠 업로드가 처음 변환할 때만 받는다(새 의존).

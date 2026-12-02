@@ -229,7 +229,7 @@ pnpm storybook:build  # 정적 빌드(apps/storybook/storybook-static)
 - 개발 시 기본값은 `/api/v1/*` 요청을 Vite dev 서버가 `http://localhost:8080` (Kotlin 백엔드)로 proxy(각 앱 `vite.config.ts`)
 - 백엔드를 다른 포트로 띄웠다면 `API_PROXY_TARGET=http://localhost:<port> pnpm dev`(Vite proxy 의 목적지, 기본 8080 — CORS 가 필요 없다)
 - CORS 를 직접 검증할 때는 `VITE_API_BASE_URL=http://localhost:<port>/api/v1` 로 실행
-- 프로덕션에선 Caddy 가 프론트 정적 번들 + `/api/v1/*` 백엔드 프록시를 같은 origin 으로 합침 → **CORS 불필요**
+- 프로덕션에선 Caddy 가 프론트 정적 번들 + `/api/v1/*` 백엔드 프록시를 같은 origin 으로 합침 → **CORS 불필요**. 컨테이너 하나로 올리려면(Cloud Run 등) nginx 판 `deploy/nginx/`(`/api/` · `/ws/` 프록시, README 참고)
 - `VITE_API_TIMEOUT_MS`, `VITE_API_RETRY_ATTEMPTS`, `VITE_API_RETRY_DELAY_MS` 로 timeout/retry 기본값을 조정
 
 WebSocket URL 은 `VITE_API_BASE_URL` 에서 자동 파생된다. 예: `VITE_API_BASE_URL=http://localhost:18080/api/v1` → `ws://localhost:18080/ws/notifications`.

@@ -139,6 +139,8 @@ export function createAnalyticsLoader({
       analytics_storage: 'denied',
     })
     gtag('consent', 'update', { analytics_storage: 'granted' })
+    // 스트림 쪽 자동 설정(향상된 측정)이 따로 page_view 를 보내 config 의 send_page_view:false 만으론 두 번 나간다 - js/config 앞에 전역으로 끈다
+    gtag('set', { send_page_view: false })
     gtag('js', new Date())
     // 첫 page_view 는 우리가 보낸다 - 주소에서 인증 값을 뗀 `page_location` 으로(gtag 가 스스로 읽으면 메일 링크의 `?token=` 이 실린다)
     gtag('config', gaId, { send_page_view: false })

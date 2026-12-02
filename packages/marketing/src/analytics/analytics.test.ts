@@ -128,9 +128,11 @@ describe('createAnalyticsLoader: nothing is sent before consent', () => {
       },
     ])
     expect(commands[1]).toEqual(['consent', 'update', { analytics_storage: 'granted' }])
+    expect(commands[2]).toEqual(['set', { send_page_view: false }])
     expect(commands.map((c) => c[0])).toEqual([
       'consent',
       'consent',
+      'set',
       'js',
       'config',
       'set',

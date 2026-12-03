@@ -135,7 +135,10 @@
     },
     {
       "patterns": [],
-      "stories": ["packages/app-control/src/AppControlGate.stories.tsx"],
+      "stories": [
+        "packages/app-control/src/AppControlGate.stories.tsx",
+        "packages/app-control/src/admin/AppControlAdmin.stories.tsx"
+      ],
       "docs": ["packages/app-control/README.md"],
       "entryPoints": [
         "createAppControlApi",
@@ -149,7 +152,10 @@
         "koAppControlLabels",
         "mergeAppControlLabels",
         "isMaintenanceError",
-        "watchMaintenance"
+        "watchMaintenance",
+        "@skeleton/app-control/admin#createAppControlAdminApi",
+        "@skeleton/app-control/admin#AppControlAdmin",
+        "@skeleton/app-control/admin#koAppControlAdminLabels"
       ],
       "needs": ["api-client", "ui"],
       "backend": {
@@ -175,9 +181,9 @@
         "alsoVia": [],
         "optOut": null
       },
-      "summary": "재배포 없이 끄고 켜기 — 점검 모드 · 기능 스위치 · 최소 버전. 앱 맨 위의 AppControlGate 가 점검 중이면 점검 화면(안내 문구 · 끝 예정), 최소 버전 미만이면 닫을 수 없는 새로고침 화면, 권장 버전 미만이면 닫을 수 있는 띠를 보이고 아니면 그대로 children. useFeature(api, key) 로 운영자가 클라이언트에 보이기로 한 스위치를 읽는다. 창에 돌아오면 다시 읽고 점검 중엔 풀릴 때까지 주기적으로 읽는다. 버전은 숫자 칸으로 비교한다(1.10 > 1.9). 설정을 못 읽어도 막지 않는다.",
+      "summary": "재배포 없이 끄고 켜기 — 점검 모드 · 기능 스위치 · 최소 버전. 앱 맨 위의 AppControlGate 가 점검 중이면 점검 화면(안내 문구 · 끝 예정), 최소 버전 미만이면 닫을 수 없는 새로고침 화면, 권장 버전 미만이면 닫을 수 있는 띠를 보이고 아니면 그대로 children. useFeature(api, key) 로 운영자가 클라이언트에 보이기로 한 스위치를 읽는다. 창에 돌아오면 다시 읽고 점검 중엔 풀릴 때까지 주기적으로 읽는다. 버전은 숫자 칸으로 비교한다(1.10 > 1.9). 설정을 못 읽어도 막지 않는다. 선택 내보내기 @skeleton/app-control/admin 은 운영자 화면 — AppControlAdmin(스위치 켜고 끄기 · 새 스위치 · 점검 모드 안내 문구와 끝 예정 · 플랫폼별 최소 · 권장 버전 · 스토어 주소)과 createAppControlAdminApi(기준 경로 주입). 단추는 can(key) 로 숨긴다(보기 app-control.read · 바꾸기 app-control.write).",
       "notFor": [
-        "운영자 화면(스위치 · 점검 · 버전 정책 바꾸기) — 서버의 /api/v1/admin/app-control 은 있지만 이 패키지에 화면은 없다(앱이 Switch · Form 으로)",
+        "스위치 삭제 · 플랫폼 삭제 · 부분 수정(PATCH) — 운영자 화면은 서버 경로의 읽기 · PUT(스위치 · 점검 · 플랫폼 저장)만 부른다",
         "사용자 · 비율 단위 단계적 공개 — 스위치는 켜짐 / 꺼짐 둘뿐이다",
         "모바일 앱의 강제 업데이트(스토어로 보내기) — 모바일은 flutter-skeleton 의 app-control 패키지다. 이쪽의 「강제」는 새로고침이다",
         "서버가 낡은 클라이언트의 요청을 거절하지는 않는다 — 최소 버전은 클라이언트가 설정을 읽어 판정한다",
@@ -579,6 +585,51 @@
           "push click rate",
           "mass notification"
         ]
+      }
+    },
+    {
+      "patterns": [],
+      "stories": [
+        "packages/moderation/src/admin/AdminModerationQueue.stories.tsx",
+        "packages/moderation/src/admin/AdminModerationTargets.stories.tsx"
+      ],
+      "docs": ["packages/moderation/README.md"],
+      "entryPoints": [
+        "createModerationAdminApi",
+        "MODERATION_PERMISSIONS",
+        "@skeleton/moderation/admin#AdminModerationQueue",
+        "@skeleton/moderation/admin#AdminModerationTargets",
+        "@skeleton/moderation/admin#koModerationLabels"
+      ],
+      "needs": ["api-client", "time", "ui"],
+      "backend": {
+        "modules": ["moderation", "moderation-jdbc"],
+        "oneOfModules": [],
+        "optionalModules": [],
+        "basePaths": ["/api/v1/admin/moderation"],
+        "docs": ["docs/modules/moderation.md", "docs/modules/moderation-jdbc.md"]
+      },
+      "status": "experimental",
+      "id": "moderation",
+      "kind": "package",
+      "package": "@skeleton/moderation",
+      "path": "packages/moderation",
+      "stampFlag": {
+        "flag": "--packages moderation",
+        "included": "flag",
+        "autoIncludes": ["api-client", "auth", "legal", "theme", "time", "tokens", "ui"],
+        "alsoVia": [],
+        "optOut": null
+      },
+      "summary": "신고 운영 화면(선택 내보내기 @skeleton/moderation/admin) — 신고 대기열(대상 · 신고 수 · 사유별 수 · 신고 때 본문 사본 · 인정 · 기각) · 대상 목록(상태로 거르기 · 가리기 · 풀기, 되살릴 수 없으면 풀기 막힘 · 409 안내) · 커서 더 보기. 단추는 can(key) 로 숨긴다(보기 moderation.read · 누르기 moderation.manage). API 기준 경로를 주입해 어드민이 앱별 접두사를 붙여 쓴다.",
+      "notFor": [
+        "신고하는 쪽(사용자 화면 · 신고 접수)은 이 패키지에 없다 — 앱이 자기 신고 단추를 둔다",
+        "백엔드 moderation(+ -jdbc)의 skeleton.moderation.admin.enabled=true 와 moderation.read · moderation.manage 권한이 있어야 열린다(검사는 서버, can 은 화면용)",
+        "게시판 글 · 댓글의 자체 숨김 · 승인(board 의 moderation)은 board 가 맡는다"
+      ],
+      "keywords": {
+        "ko": ["신고 관리", "신고 대기열", "콘텐츠 숨김", "신고 처리", "운영자 숨기기"],
+        "en": ["moderation", "report queue", "content reports", "hide content", "admin moderation"]
       }
     },
     {
@@ -1428,6 +1479,52 @@
       "keywords": {
         "ko": ["미리보기", "기기 틀", "폰 미리보기", "크게 보기", "방문자처럼 보기"],
         "en": ["preview", "device frame", "phone preview", "zoom preview", "responsive preview"]
+      }
+    },
+    {
+      "patterns": [],
+      "stories": [
+        "packages/screening/src/admin/AdminScreeningLogs.stories.tsx",
+        "packages/screening/src/admin/AdminScreeningTerms.stories.tsx"
+      ],
+      "docs": ["packages/screening/README.md"],
+      "entryPoints": [
+        "createScreeningAdminApi",
+        "SCREENING_PERMISSIONS",
+        "@skeleton/screening/admin#AdminScreeningTerms",
+        "@skeleton/screening/admin#AdminScreeningStats",
+        "@skeleton/screening/admin#AdminScreeningRejections",
+        "@skeleton/screening/admin#koScreeningLabels"
+      ],
+      "needs": ["api-client", "time", "ui"],
+      "backend": {
+        "modules": ["screening", "screening-jdbc"],
+        "oneOfModules": [],
+        "optionalModules": [],
+        "basePaths": ["/api/v1/admin/screening"],
+        "docs": ["docs/modules/screening.md", "docs/modules/screening-jdbc.md"]
+      },
+      "status": "experimental",
+      "id": "screening",
+      "kind": "package",
+      "package": "@skeleton/screening",
+      "path": "packages/screening",
+      "stampFlag": {
+        "flag": "--packages screening",
+        "included": "flag",
+        "autoIncludes": ["api-client", "auth", "legal", "theme", "time", "tokens", "ui"],
+        "alsoVia": [],
+        "optOut": null
+      },
+      "summary": "금칙어 검수 운영 화면(선택 내보내기 @skeleton/screening/admin) — 사전 목록(종류 · 원문 · 다듬은 꼴 · 종류로 거르기) · 낱말 더하기 / 빼기(길이 밖 400 안내) · 검수 통계(날 · 종류 · 낱말별 표) · 거절 기록(커서 더 보기). 단추는 can(key) 로 숨긴다(보기 screening.read · 바꾸기 screening.manage). API 기준 경로를 주입해 어드민이 앱별 접두사를 붙여 쓴다.",
+      "notFor": [
+        "글을 올리기 전에 검사하는 쪽(작성 화면 · 검사 호출)은 이 패키지에 없다 — 앱이 서버의 screening.check 를 쓴다",
+        "백엔드 screening(+ -jdbc)의 skeleton.screening.admin.enabled=true 와 screening.read · screening.manage 권한이 있어야 열린다(검사는 서버, can 은 화면용)",
+        "신고된 글의 처리는 moderation 이 맡는다"
+      ],
+      "keywords": {
+        "ko": ["금칙어", "금칙어 사전", "욕설 필터", "검수 통계", "거절 기록"],
+        "en": ["screening", "banned words", "profanity filter", "word blocklist", "admin screening"]
       }
     },
     {
@@ -4347,6 +4444,16 @@
       "need": "약관 · 개인정보 동의 (가입 체크박스 · 새 판 재동의 · 선택 동의 철회) — 문서와 동의 기록은 서버가 쥔다",
       "capabilities": ["legal"],
       "byHand": "백엔드 스타터는 legal 을 켠다(문서는 TEMPLATE — stage · prod 는 자기 문서가 있어야 기동). 프런트는 createLegalApi + createReconsentController(api-client 의 recoverForbidden 에 꽂는다) + <ReconsentGate> 를 앱 맨 위에, 가입 라우트의 signUp.renderConsents 에 <SignUpConsents>, 설정에 <ConsentSettings>. 서버 없이 정적 약관만이면 legal-documents(marketing)."
+    },
+    {
+      "need": "신고 처리 운영 화면 (신고 대기열 · 인정 · 기각 · 대상 가리기 · 풀기)",
+      "capabilities": ["moderation"],
+      "byHand": "백엔드 moderation(+ moderation-jdbc)에 skeleton.moderation.admin.enabled=true 를 켜고, 프런트는 @skeleton/moderation/admin 의 createModerationAdminApi(apiClient) + <AdminModerationQueue> · <AdminModerationTargets> 를 운영 화면에 둔다. 단추는 can(key) 로 숨기고 검사는 서버가 한다. 사용자 쪽 신고 단추는 앱이 만든다."
+    },
+    {
+      "need": "금칙어 사전 운영 화면 (낱말 더하기 · 빼기 · 걸린 횟수 · 거절 기록)",
+      "capabilities": ["screening"],
+      "byHand": "백엔드 screening 에 skeleton.screening.admin.enabled=true 를 켜고, 프런트는 @skeleton/screening/admin 의 createScreeningAdminApi(apiClient) + <AdminScreeningTerms> · <AdminScreeningStats> · <AdminScreeningRejections> 를 운영 화면에 둔다. 단추는 can(key) 로 숨기고 검사는 서버가 한다."
     }
   ],
   "examples": [

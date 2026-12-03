@@ -1,0 +1,36 @@
+.page {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  align-items: end;
+}
+
+.note {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}

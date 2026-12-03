@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — `@skeleton/app-control/admin` 운영자 화면 · 회원 목록 줄 연결 (2026-12-04)
+
+- `@skeleton/app-control` 선택 하위 경로 `/admin`: `createAppControlAdminApi(client, { basePath })`(기본 `/admin/app-control`, `state` · `setFlag` · `setMaintenance` · `setPlatform`) · `AppControlAdmin`(점검 모드 · 기능 스위치 켜고 끄기 · 플랫폼별 최소 버전, `can` 으로 잠금) · 훅 · ko/en 문구. 기본값 · 기존 내보내기는 그대로.
+- `@skeleton/auth/admin`: `AdminAccounts` · `AdminAccountsTable` 에 선택 prop `rowHref(account)` — 주면 이메일(없으면 아이디 · id)이 그 주소의 링크가 된다. 안 주면 그대로.
+- 문서: `capabilities.json` · `docs/ui-catalog.md` · `packages/app-control/README.md`.
+
+### Added — `@skeleton/screening` 금칙어 검수 운영 화면 (2026-12-04)
+
+- 새 패키지 `@skeleton/screening`(+ 선택 하위 경로 `/admin`): 백엔드 `modules/screening` 운영 컨트롤러 짝. `createScreeningAdminApi(client, { basePath })`(기본 `/admin/screening`, 어드민은 `/apps/{id}/…` 접두사 주입), `AdminScreeningTerms`(사전 · 더하기 · 빼기 · 길이 밖 400 안내), `AdminScreeningStats`(일별 표), `AdminScreeningRejections`(거절 기록 · 더 보기), 단추는 `can('screening.manage')` 로 숨김.
+- 문서: `capabilities.json` 항목 · `docs/ui-catalog.md` · `docs/repo-map.md` · `README.md` 표.
+
+### Added — `@skeleton/moderation` 신고 운영 화면 (2026-12-04)
+
+- 새 패키지 `@skeleton/moderation`(+ 선택 하위 경로 `/admin`): 백엔드 `modules/moderation` 운영 컨트롤러 짝. `createModerationAdminApi(client, { basePath })`(기본 `/admin/moderation`, 어드민은 `/apps/{id}/…` 접두사 주입), `AdminModerationQueue`(인정 · 기각 · 더 보기), `AdminModerationTargets`(상태 거르기 · 가리기 · 풀기 · 되살릴 수 없으면 풀기 막힘), 단추는 `can('moderation.manage')` 로 숨김.
+- `@skeleton/api-client` `ErrorCodes.MODERATION_NOT_RESTORABLE`(서버 `ModerationErrorCode.NOT_RESTORABLE`, 409).
+- 문서: `capabilities.json` 항목 · `docs/ui-catalog.md` · `docs/repo-map.md` · `README.md` 표.
+
 ### Added — PreviewViewer `initialTouch` (2026-11-25)
 
 - `PreviewViewer` 에 선택 prop `initialTouch` — 만지기를 고르기 전의 시작값(생략하면 지금처럼 꽉 찬 폰일 때만 켠 채). 본문을 스크롤해 읽는 화면은 `true` 로 열어 처음부터 안쪽이 스크롤된다(막이 휠을 틀 이동으로 먹지 않는다).

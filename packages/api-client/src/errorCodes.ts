@@ -169,6 +169,8 @@ export const ErrorCodes = {
   BROADCAST_INVALID_LINK: 'BROADCAST.INVALID_LINK',
   BROADCAST_INVALID_SCHEDULE: 'BROADCAST.INVALID_SCHEDULE',
   BROADCAST_TEST_TOO_SOON: 'BROADCAST.TEST_TOO_SOON',
+  // modules/moderation (신고 운영 /admin/moderation). NOT_RESTORABLE 409(되살릴 수 없는 대상은 운영자가 풀 수 없다 — 앱이 정한다). 열린 신고가 없는 처리는 공통 NOT_FOUND 404
+  MODERATION_NOT_RESTORABLE: 'MODERATION.NOT_RESTORABLE',
   // 푸시 클릭 열람 보고(POST /push/opened, 서비스 워커가 보낸다) — INVALID_OPEN_TOKEN 400(서명 · 이벤트 id 불일치 · 주인이 바뀐 기기)
   PUSH_INVALID_OPEN_TOKEN: 'PUSH.INVALID_OPEN_TOKEN',
 

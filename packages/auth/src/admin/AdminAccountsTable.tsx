@@ -46,6 +46,8 @@ export type AdminAccountsTableProps = {
   onRevokeRole: (id: string, role: string) => Promise<unknown>
   /** 2단계 인증 해제(사유 필수) - 주면 계정 줄 메뉴에 「2단계 해제」가 생기고(`can('mfa.reset')`), 서버가 거절하면(자기 자신 · 권한 상승 · 이미 꺼짐) 창 안에서 이유를 말한다 */
   onResetMfa?: (id: string, reason: string) => Promise<unknown>
+  /** 줄에서 계정 상세로 가는 주소 - 주면 이메일(없으면 아이디 · id)이 이 주소의 링크가 된다. 안 주면 지금처럼 글자만 */
+  rowHref?: (account: AdminAccount) => string
   formatDate?: (iso: string) => string
   /**
    * 「아이디」 열과 「아이디로 찾기」 칸을 그린다. 기본은 목록에 `loginId` 키가 하나라도 있는지(= 서버가 아이디를 켰는지) —
@@ -76,6 +78,7 @@ export function AdminAccountsTable({
   onRevokeRole,
   onResetMfa,
   formatDate = defaultFormat,
+  rowHref,
   showLoginId: showLoginIdProp,
   labels: given,
 }: AdminAccountsTableProps) {
@@ -217,7 +220,18 @@ export function AdminAccountsTable({
         // 쪽 제목(`AdminAccounts` 의 h1) 바로 아래라 h2 - 아이디 정확 일치는 결과가 비는 일이 흔하다
         empty={<EmptyState title={labels.adminEmpty} headingLevel={2} />}
         columns={[
-          { key: 'email', header: labels.adminColumns.email, render: (a) => a.email ?? '-' },
+          {
+            key: 'email',
+            header: labels.adminColumns.email,
+            render: (a) =>
+              rowHref ? (
+                <a className={styles.link} href={rowHref(a)}>
+                  {nameOf(a)}
+                </a>
+              ) : (
+                (a.email ?? '-')
+              ),
+          },
           ...(showLoginId
             ? [
                 {

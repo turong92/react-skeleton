@@ -70,7 +70,7 @@ const settle = async () => {
     await act(async () => void (await new Promise((r) => setTimeout(r, 0))))
 }
 async function mount(node: ReactNode) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } })
   host = document.createElement('div')
   document.body.append(host)
   root = createRoot(host)
@@ -140,6 +140,23 @@ describe('AdminModerationQueue', () => {
     expect(button('Load more')).toBeUndefined()
   })
 
+  it('keeps the rows already read when Load more fails, and retries that page', async () => {
+    const queue = vi
+      .fn()
+      .mockResolvedValueOnce({ items: [item()], nextCursor: 'c1' })
+      .mockRejectedValueOnce(new Error('boom'))
+      .mockRejectedValueOnce(new Error('boom'))
+      .mockResolvedValueOnce({ items: [item({ targetId: 'p2' })], nextCursor: null })
+    await mount(<AdminModerationQueue api={fakeApi({ queue })} />)
+    await press('Load more')
+    expect(text()).toContain('p1')
+    expect(text()).toContain(defaultModerationLabels.loadMoreFailed)
+    await press(defaultModerationLabels.retry)
+    expect(queue).toHaveBeenLastCalledWith({ cursor: 'c1', limit: 50 })
+    expect(text()).toContain('p2')
+    expect(text()).not.toContain(defaultModerationLabels.loadMoreFailed)
+  })
+
   it('says so when nothing is waiting', async () => {
     await mount(
       <AdminModerationQueue
@@ -185,8 +202,13 @@ describe('AdminModerationTargets', () => {
     const api = fakeApi({ targets })
     await mount(<AdminModerationTargets api={api} />)
     const unhide = button(/^Unhide/) as HTMLButtonElement
-    expect(unhide.disabled).toBe(true)
-    expect(text()).toContain(defaultModerationLabels.targets.notRestorable)
+    expect(unhide.disabled).toBe(false)
+    expect(unhide.getAttribute('aria-disabled')).toBe('true')
+    const reason = document.getElementById(unhide.getAttribute('aria-describedby')!)
+    expect(reason?.textContent).toBe(defaultModerationLabels.targets.notRestorable)
+    act(() => unhide.click())
+    await settle()
+    expect(api.unhide).not.toHaveBeenCalled()
   })
 
   it('shows the not-restorable message when the server answers 409, and reloads the list', async () => {
@@ -199,6 +221,17 @@ describe('AdminModerationTargets', () => {
     await press(/^Unhide/)
     expect(text()).toContain(defaultModerationLabels.errors.notRestorable)
     expect(targets.mock.calls.length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('keeps the rows already read when Load more fails', async () => {
+    const targets = vi
+      .fn()
+      .mockResolvedValueOnce({ items: [target()], nextCursor: 'c1' })
+      .mockRejectedValue(new Error('boom'))
+    await mount(<AdminModerationTargets api={fakeApi({ targets })} />)
+    await press('Load more')
+    expect(text()).toContain('p1')
+    expect(text()).toContain(defaultModerationLabels.loadMoreFailed)
   })
 
   it('hides every action button without moderation.manage', async () => {

@@ -5,6 +5,7 @@ export const koScreeningLabels: ScreeningLabels = {
   loadFailed: '불러오지 못했어요. 다시 시도해 주세요.',
   retry: '다시 시도',
   loadMore: '더 보기',
+  loadMoreFailed: '더 불러오지 못했어요. 다시 시도해 주세요.',
   errors: {
     invalidTerm:
       '이 낱말은 더할 수 없어요. 다듬은 뒤의 길이와, 종류 이름(글자로 시작, 글자·숫자·. _ - 만)을 확인해 주세요.',
@@ -21,6 +22,7 @@ export const koScreeningLabels: ScreeningLabels = {
     columns: { kind: '종류', term: '낱말', normalized: '다듬은 꼴', actions: '처리' },
     addKind: '종류',
     addTerm: '낱말',
+    emptyInput: '종류와 낱말을 모두 적어 주세요.',
     add: '더하기',
     remove: '빼기',
     removeTitle: (kind, term) => `빼기: ${kind} ${term}`,

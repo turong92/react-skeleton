@@ -67,7 +67,7 @@ const settle = async () => {
     await act(async () => void (await new Promise((r) => setTimeout(r, 0))))
 }
 async function mount(node: ReactNode) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } })
   host = document.createElement('div')
   document.body.append(host)
   root = createRoot(host)
@@ -116,6 +116,15 @@ describe('AdminScreeningTerms', () => {
     await press('Add')
     expect(api.addTerm).toHaveBeenCalledWith({ kind: 'profanity', term: 'new one' })
     expect(vi.mocked(api.terms).mock.calls.length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('does not block Add when a field is empty: it stays pressable, says why and sends nothing', async () => {
+    const api = fakeApi()
+    await mount(<AdminScreeningTerms api={api} />)
+    expect((button('Add') as HTMLButtonElement).disabled).toBe(false)
+    await press('Add')
+    expect(api.addTerm).not.toHaveBeenCalled()
+    expect(text()).toContain(defaultScreeningLabels.terms.emptyInput)
   })
 
   it('removes the row it was pressed on', async () => {
@@ -176,6 +185,17 @@ describe('AdminScreeningStats', () => {
 })
 
 describe('AdminScreeningRejections', () => {
+  it('keeps the rows already read when Load more fails', async () => {
+    const rejections = vi
+      .fn()
+      .mockResolvedValueOnce({ items: [rejection()], nextCursor: 'c1' })
+      .mockRejectedValue(new Error('boom'))
+    await mount(<AdminScreeningRejections api={fakeApi({ rejections })} />)
+    await press('Load more')
+    expect(text()).toContain('post:77')
+    expect(text()).toContain(defaultScreeningLabels.loadMoreFailed)
+  })
+
   it('lists rejections and opens the next page with the cursor the server gave', async () => {
     const rejections = vi
       .fn()

@@ -5,6 +5,7 @@ export const defaultModerationLabels: ModerationLabels = {
   loadFailed: 'Could not load. Please try again.',
   retry: 'Try again',
   loadMore: 'Load more',
+  loadMoreFailed: 'Could not load more. Please try again.',
   status: { OPEN: 'Visible', HIDDEN: 'Hidden' },
   hiddenBy: { AUTO: 'Automatically', OPERATOR: 'By an operator' },
   errors: {

@@ -12,8 +12,9 @@ import {
   AdminScreeningRejections,
 } from '@skeleton/screening/admin'
 
-// 앱 하나만 다루면 기본 경로(/admin/screening), 어드민이 여러 앱을 다루면 앱별 접두사를 준다
-const api = createScreeningAdminApi(apiClient, { basePath: `/apps/${appId}/admin/screening` })
+// 기본 경로(/admin/screening). 어드민이 여러 프로젝트를 다루면 프로젝트마다 apiClient 를 따로 만든다:
+// const apiClient = createApiClient({ ...config, baseUrl: `/apps/${appId}/api/v1` })
+const api = createScreeningAdminApi(apiClient)
 
 <AdminScreeningTerms api={api} can={can} />
 <AdminScreeningStats api={api} />

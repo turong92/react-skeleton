@@ -4438,6 +4438,16 @@
       "need": "약관 · 개인정보 동의 (가입 체크박스 · 새 판 재동의 · 선택 동의 철회) — 문서와 동의 기록은 서버가 쥔다",
       "capabilities": ["legal"],
       "byHand": "백엔드 스타터는 legal 을 켠다(문서는 TEMPLATE — stage · prod 는 자기 문서가 있어야 기동). 프런트는 createLegalApi + createReconsentController(api-client 의 recoverForbidden 에 꽂는다) + <ReconsentGate> 를 앱 맨 위에, 가입 라우트의 signUp.renderConsents 에 <SignUpConsents>, 설정에 <ConsentSettings>. 서버 없이 정적 약관만이면 legal-documents(marketing)."
+    },
+    {
+      "need": "신고 처리 운영 화면 (신고 대기열 · 인정 · 기각 · 대상 가리기 · 풀기)",
+      "capabilities": ["moderation"],
+      "byHand": "백엔드 moderation(+ moderation-jdbc)에 skeleton.moderation.admin.enabled=true 를 켜고, 프런트는 @skeleton/moderation/admin 의 createModerationAdminApi(apiClient) + <AdminModerationQueue> · <AdminModerationTargets> 를 운영 화면에 둔다. 단추는 can(key) 로 숨기고 검사는 서버가 한다. 사용자 쪽 신고 단추는 앱이 만든다."
+    },
+    {
+      "need": "금칙어 사전 운영 화면 (낱말 더하기 · 빼기 · 걸린 횟수 · 거절 기록)",
+      "capabilities": ["screening"],
+      "byHand": "백엔드 screening 에 skeleton.screening.admin.enabled=true 를 켜고, 프런트는 @skeleton/screening/admin 의 createScreeningAdminApi(apiClient) + <AdminScreeningTerms> · <AdminScreeningStats> · <AdminScreeningRejections> 를 운영 화면에 둔다. 단추는 can(key) 로 숨기고 검사는 서버가 한다."
     }
   ],
   "examples": [

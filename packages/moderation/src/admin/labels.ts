@@ -4,6 +4,8 @@ export type ModerationLabels = {
   loadFailed: string
   retry: string
   loadMore: string
+  /** 「더 보기」가 실패했을 때 표 아래 한 줄(받은 줄은 그대로 둔다) */
+  loadMoreFailed: string
   status: { OPEN: string; HIDDEN: string }
   hiddenBy: { AUTO: string; OPERATOR: string }
   errors: {

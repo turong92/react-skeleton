@@ -30,7 +30,7 @@ export function AdminScreeningRejections({
     <div className={styles.page}>
       {list.isPending ? (
         <Skeleton label={labels.loading} />
-      ) : list.isError ? (
+      ) : list.isError && rows.length === 0 ? (
         <Alert
           tone="danger"
           action={
@@ -61,17 +61,30 @@ export function AdminScreeningRejections({
               { key: 'terms', header: t.columns.terms, render: (row) => row.terms },
             ]}
           />
-          {list.hasNextPage && (
-            <div>
-              <Button
-                variant="secondary"
-                onClick={() => void list.fetchNextPage()}
-                loading={list.isFetchingNextPage}
-                loadingLabel={labels.loading}
-              >
-                {labels.loadMore}
-              </Button>
-            </div>
+          {list.isFetchNextPageError ? (
+            <Alert
+              tone="danger"
+              action={
+                <Button variant="secondary" size="sm" onClick={() => void list.fetchNextPage()}>
+                  {labels.retry}
+                </Button>
+              }
+            >
+              {labels.loadMoreFailed}
+            </Alert>
+          ) : (
+            list.hasNextPage && (
+              <div>
+                <Button
+                  variant="secondary"
+                  onClick={() => void list.fetchNextPage()}
+                  loading={list.isFetchingNextPage}
+                  loadingLabel={labels.loading}
+                >
+                  {labels.loadMore}
+                </Button>
+              </div>
+            )
           )}
         </>
       )}

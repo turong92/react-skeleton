@@ -32,6 +32,7 @@ export function AdminScreeningTerms({
   const [kindFilter, setKindFilter] = useState('')
   const [kind, setKind] = useState('')
   const [term, setTerm] = useState('')
+  const [tried, setTried] = useState(false)
   const [failure, setFailure] = useState<unknown>(null)
   const manage = can(SCREENING_PERMISSIONS.manage)
   const all = list.data ?? []
@@ -41,6 +42,11 @@ export function AdminScreeningTerms({
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    if (!kind.trim() || !term.trim()) {
+      setTried(true)
+      return
+    }
+    setTried(false)
     setFailure(null)
     add.mutate(
       { kind: kind.trim(), term: term.trim() },
@@ -59,17 +65,17 @@ export function AdminScreeningTerms({
     <div className={styles.page}>
       {manage && (
         <form className={styles.toolbar} onSubmit={submit}>
-          <Field label={t.addKind}>
+          <Field label={t.addKind} error={tried && !kind.trim() ? t.emptyInput : undefined}>
             {(control) => (
               <Input {...control} value={kind} onChange={(event) => setKind(event.target.value)} />
             )}
           </Field>
-          <Field label={t.addTerm}>
+          <Field label={t.addTerm} error={tried && !term.trim() ? t.emptyInput : undefined}>
             {(control) => (
               <Input {...control} value={term} onChange={(event) => setTerm(event.target.value)} />
             )}
           </Field>
-          <Button type="submit" disabled={busy || !kind.trim() || !term.trim()}>
+          <Button type="submit" loading={add.isPending} loadingLabel={labels.loading}>
             {t.add}
           </Button>
         </form>

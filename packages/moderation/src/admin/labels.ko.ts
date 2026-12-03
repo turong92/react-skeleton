@@ -5,6 +5,7 @@ export const koModerationLabels: ModerationLabels = {
   loadFailed: '불러오지 못했어요. 다시 시도해 주세요.',
   retry: '다시 시도',
   loadMore: '더 보기',
+  loadMoreFailed: '더 불러오지 못했어요. 다시 시도해 주세요.',
   status: { OPEN: '보이는 중', HIDDEN: '가려짐' },
   hiddenBy: { AUTO: '자동', OPERATOR: '운영자' },
   errors: {

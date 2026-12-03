@@ -60,7 +60,7 @@ export function AdminModerationQueue({
       {failure !== null && <Alert tone="danger">{moderationErrorMessage(failure, labels)}</Alert>}
       {list.isPending ? (
         <Skeleton label={labels.loading} />
-      ) : list.isError ? (
+      ) : list.isError && rows.length === 0 ? (
         <Alert
           tone="danger"
           action={
@@ -156,17 +156,30 @@ export function AdminModerationQueue({
                 : []),
             ]}
           />
-          {list.hasNextPage && (
-            <div>
-              <Button
-                variant="secondary"
-                onClick={() => void list.fetchNextPage()}
-                loading={list.isFetchingNextPage}
-                loadingLabel={labels.loading}
-              >
-                {labels.loadMore}
-              </Button>
-            </div>
+          {list.isFetchNextPageError ? (
+            <Alert
+              tone="danger"
+              action={
+                <Button variant="secondary" size="sm" onClick={() => void list.fetchNextPage()}>
+                  {labels.retry}
+                </Button>
+              }
+            >
+              {labels.loadMoreFailed}
+            </Alert>
+          ) : (
+            list.hasNextPage && (
+              <div>
+                <Button
+                  variant="secondary"
+                  onClick={() => void list.fetchNextPage()}
+                  loading={list.isFetchingNextPage}
+                  loadingLabel={labels.loading}
+                >
+                  {labels.loadMore}
+                </Button>
+              </div>
+            )
           )}
         </>
       )}

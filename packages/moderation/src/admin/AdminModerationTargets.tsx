@@ -1,6 +1,6 @@
 import { formatInstant } from '@skeleton/time'
 import { Alert, Badge, Button, EmptyState, Field, Select, Skeleton, Table } from '@skeleton/ui'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { ModerationAdminApi } from '../moderationApi'
 import { allowAll, MODERATION_PERMISSIONS, type CanFn } from '../permissions'
 import { MODERATION_STATUSES, type ModerationStatus, type ModerationTarget } from '../types'
@@ -41,6 +41,9 @@ export function AdminModerationTargets({
     unhide: useModerationAction(api, (ref) => api.unhide(ref)),
   }
   const [failure, setFailure] = useState<unknown>(null)
+  const idBase = useId()
+  const reasonId = (row: ModerationTarget) =>
+    `${idBase}-${encodeURIComponent(row.kind)}-${encodeURIComponent(row.id)}`
   const rows = list.data?.pages.flatMap((page) => page.items) ?? []
   const busy = actions.hide.isPending || actions.unhide.isPending
   const manage = can(MODERATION_PERMISSIONS.manage)
@@ -73,7 +76,7 @@ export function AdminModerationTargets({
       {failure !== null && <Alert tone="danger">{moderationErrorMessage(failure, labels)}</Alert>}
       {list.isPending ? (
         <Skeleton label={labels.loading} />
-      ) : list.isError ? (
+      ) : list.isError && rows.length === 0 ? (
         <Alert
           tone="danger"
           action={
@@ -143,14 +146,21 @@ export function AdminModerationTargets({
                             <Button
                               variant="secondary"
                               size="sm"
-                              disabled={busy || !row.restorable}
+                              disabled={busy}
                               aria-label={t.unhideTitle(row.kind, row.id)}
-                              onClick={() => act('unhide', row)}
+                              {...(row.restorable
+                                ? { onClick: () => act('unhide', row) }
+                                : {
+                                    'aria-disabled': true,
+                                    'aria-describedby': reasonId(row),
+                                  })}
                             >
                               {t.unhide}
                             </Button>
                             {!row.restorable && (
-                              <span className={styles.note}>{t.notRestorable}</span>
+                              <span id={reasonId(row)} className={styles.note}>
+                                {t.notRestorable}
+                              </span>
                             )}
                           </div>
                         ),
@@ -159,17 +169,30 @@ export function AdminModerationTargets({
                 : []),
             ]}
           />
-          {list.hasNextPage && (
-            <div>
-              <Button
-                variant="secondary"
-                onClick={() => void list.fetchNextPage()}
-                loading={list.isFetchingNextPage}
-                loadingLabel={labels.loading}
-              >
-                {labels.loadMore}
-              </Button>
-            </div>
+          {list.isFetchNextPageError ? (
+            <Alert
+              tone="danger"
+              action={
+                <Button variant="secondary" size="sm" onClick={() => void list.fetchNextPage()}>
+                  {labels.retry}
+                </Button>
+              }
+            >
+              {labels.loadMoreFailed}
+            </Alert>
+          ) : (
+            list.hasNextPage && (
+              <div>
+                <Button
+                  variant="secondary"
+                  onClick={() => void list.fetchNextPage()}
+                  loading={list.isFetchingNextPage}
+                  loadingLabel={labels.loading}
+                >
+                  {labels.loadMore}
+                </Button>
+              </div>
+            )
           )}
         </>
       )}

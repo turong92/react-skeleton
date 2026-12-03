@@ -26,7 +26,7 @@ export type ModerationAdminApi = {
 }
 
 export type ModerationAdminApiOptions = {
-  /** 운영 컨트롤러의 경로(기본 `/admin/moderation`, `/api/v1` 은 클라이언트의 baseUrl). 어드민 서버는 `/apps/{id}/admin/moderation` 처럼 앞에 붙여 넘긴다. 모듈의 `admin.enabled` 가 꺼져 있으면 404 */
+  /** 운영 컨트롤러의 경로(기본 `/admin/moderation`, `/api/v1` 은 클라이언트의 baseUrl). 여러 프로젝트를 다루는 어드민은 프로젝트마다 `apiClient` 를 `baseUrl: /apps/{id}/api/v1` 로 만들어 넘기고 이 값은 기본으로 둔다(서버 경로 모드는 `/apps/{id}/api/v1/...` 를 `/api/v1/...` 로 읽는다). 모듈의 `admin.enabled` 가 꺼져 있으면 404 */
   basePath?: string
 }
 

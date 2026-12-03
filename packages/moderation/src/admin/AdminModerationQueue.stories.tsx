@@ -7,7 +7,7 @@ import { createFakeModerationAdmin } from './stories/fakeModerationAdmin'
 
 /**
  * 신고 대기열 - 열린 신고가 있는 대상 하나가 한 줄(신고 수 · 사유 · 신고 때 본문) + 인정 · 기각(`moderation.manage` 가 있을 때만).
- * 어드민은 `createModerationAdminApi(client, { basePath: '/apps/<id>/admin/moderation' })` 처럼 기준 경로를 넘긴다.
+ * 어드민은 프로젝트마다 apiClient(`baseUrl: /apps/<id>/api/v1`)를 만들어 `createModerationAdminApi(client)` 로 넘긴다.
  */
 const meta = {
   title: 'Packages/moderation/admin/AdminModerationQueue',

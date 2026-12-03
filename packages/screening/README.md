@@ -21,6 +21,8 @@ const api = createScreeningAdminApi(apiClient)
 <AdminScreeningRejections api={api} />
 ```
 
+여러 프로젝트를 한 어드민에서 다루면 프로젝트마다 apiClient 를 따로 만든다 - 화면의 쿼리 키(`api.basePath`)가 클라이언트 baseUrl 을 포함하므로 한 QueryClient 에서도 프로젝트끼리 캐시가 섞이지 않는다(같은 apiClient 로 `basePath` 만 바꿔 쓰지 않는다).
+
 ## 공개 표면
 
 | 이름                                                                | 하는 일                                                                                                                           |

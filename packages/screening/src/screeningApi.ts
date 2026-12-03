@@ -11,7 +11,7 @@ import type {
 } from './types'
 
 export type ScreeningAdminApi = {
-  /** 주입된 기준 경로(끝 `/` 없이) - 화면의 캐시 키가 앱마다 갈리도록 쓴다 */
+  /** 기준 경로의 전체 주소(클라이언트 baseUrl 포함, 끝 `/` 없이) - 화면의 캐시 키가 앱마다 갈리도록 쓴다 */
   basePath: string
   /** `GET {basePath}/terms?kind` (`screening.read`) - 사전 전체(쪽 없음) */
   terms(query?: TermsQuery): Promise<ScreeningTerm[]>
@@ -35,12 +35,12 @@ const defined = (params: Record<string, string | number | undefined>) =>
 
 /** 금칙어 검수 운영 호출 모음. 토큰은 클라이언트의 `getAuthHeaders` 가 붙인다 */
 export function createScreeningAdminApi(
-  client: Pick<ApiClient, 'value' | 'list' | 'noContent' | 'cursor'>,
+  client: Pick<ApiClient, 'value' | 'list' | 'noContent' | 'cursor' | 'endpoint'>,
   { basePath = '/admin/screening' }: ScreeningAdminApiOptions = {},
 ): ScreeningAdminApi {
   const base = basePath.replace(/\/+$/, '')
   return {
-    basePath: base,
+    basePath: client.endpoint(base),
     terms: (query = {}) =>
       client.list<ScreeningTerm>(`${base}/terms`, { params: defined({ ...query }) }),
     addTerm: (ref) =>

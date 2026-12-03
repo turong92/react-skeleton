@@ -4,11 +4,12 @@ import { createScreeningAdminApi } from './screeningApi'
 
 type Call = { kind: string; path: string; request?: ApiRequest }
 
-function recording(nextCursor: string | null = null) {
+function recording(nextCursor: string | null = null, origin = '/api/v1') {
   const calls: Call[] = []
   return {
     calls,
     client: {
+      endpoint: (path: string) => `${origin}/${path.replace(/^\/+/, '')}`,
       value: async (path: string, request?: ApiRequest) => {
         calls.push({ kind: 'value', path, request })
         return {} as never
@@ -69,8 +70,14 @@ describe('createScreeningAdminApi', () => {
     const { client, calls } = recording('next')
     const api = createScreeningAdminApi(client, { basePath: '/apps/story/admin/screening/' })
     const page = await api.rejections()
-    expect(api.basePath).toBe('/apps/story/admin/screening')
+    expect(api.basePath).toBe('/api/v1/apps/story/admin/screening')
     expect(calls[0]?.path).toBe('/apps/story/admin/screening/rejections')
     expect(page).toEqual({ items: [{ id: 1 }], nextCursor: 'next' })
+  })
+
+  it('keeps two projects apart: the scope includes the client base URL', () => {
+    const a = createScreeningAdminApi(recording(null, '/apps/a/api/v1').client)
+    const b = createScreeningAdminApi(recording(null, '/apps/b/api/v1').client)
+    expect(a.basePath).not.toBe(b.basePath)
   })
 })

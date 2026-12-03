@@ -7,7 +7,7 @@ import { createFakeScreeningAdmin } from './stories/fakeScreeningAdmin'
 
 /**
  * 금칙어 사전 - 종류 · 원문 · 다듬은 꼴, 낱말 더하기 · 빼기(`screening.manage` 가 있을 때만).
- * 어드민은 `createScreeningAdminApi(client, { basePath: '/apps/<id>/admin/screening' })` 처럼 기준 경로를 넘긴다.
+ * 어드민은 프로젝트마다 apiClient(`baseUrl: /apps/<id>/api/v1`)를 만들어 `createScreeningAdminApi(client)` 로 넘긴다.
  */
 const meta = {
   title: 'Packages/screening/admin/AdminScreeningTerms',

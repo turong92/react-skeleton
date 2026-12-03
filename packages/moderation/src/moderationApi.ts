@@ -9,7 +9,7 @@ import type {
 } from './types'
 
 export type ModerationAdminApi = {
-  /** 주입된 기준 경로(끝 `/` 없이) - 화면의 캐시 키가 앱마다 갈리도록 쓴다 */
+  /** 기준 경로의 전체 주소(클라이언트 baseUrl 포함, 끝 `/` 없이) - 화면의 캐시 키가 앱마다 갈리도록 쓴다 */
   basePath: string
   /** `GET {basePath}/queue?kind&cursor&limit` (`moderation.read`) - 열린 신고가 있는 대상, 최근 신고 순 */
   queue(query?: QueueQuery): Promise<CursorPage<QueueItem>>
@@ -35,7 +35,7 @@ const defined = (params: Record<string, string | number | undefined>) =>
 
 /** 신고 운영 호출 모음. 토큰은 클라이언트의 `getAuthHeaders` 가 붙인다 */
 export function createModerationAdminApi(
-  client: Pick<ApiClient, 'value' | 'cursor'>,
+  client: Pick<ApiClient, 'value' | 'cursor' | 'endpoint'>,
   { basePath = '/admin/moderation' }: ModerationAdminApiOptions = {},
 ): ModerationAdminApi {
   const base = basePath.replace(/\/+$/, '')
@@ -49,7 +49,7 @@ export function createModerationAdminApi(
       { method: 'POST' },
     )
   return {
-    basePath: base,
+    basePath: client.endpoint(base),
     queue: (query = {}) => page<QueueItem>(`${base}/queue`, { ...query }),
     targets: (query = {}) => page<ModerationTarget>(`${base}/targets`, { ...query }),
     uphold: (ref) => act(ref, 'uphold'),

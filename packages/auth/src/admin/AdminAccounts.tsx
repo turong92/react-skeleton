@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react'
 import { authErrorMessage } from '../screens/errors'
 import { mergeLabels, type AuthLabels } from '../screens/labels'
 import { useResource } from '../screens/useResource'
+import type { AdminAccount } from '../account/types'
 import { AccountStateNotice } from '../screens/AccountStateNotice'
 import { AdminAccountsTable, type AdminAccountsQueryState } from './AdminAccountsTable'
 import { adminBlocked } from './adminErrors'
@@ -21,6 +22,8 @@ export type AdminAccountsProps = {
    */
   mfaReset?: boolean
   pageSize?: number
+  /** 줄에서 계정 상세로 가는 주소 - `AdminAccountsTable` 의 같은 이름 prop. 안 주면 링크 없음 */
+  rowHref?: (account: AdminAccount) => string
   formatDate?: (iso: string) => string
   /** 차단 안내의 「문의」 링크 */
   supportHref?: string
@@ -35,6 +38,7 @@ export function AdminAccounts({
   can,
   mfaReset = false,
   pageSize = 20,
+  rowHref,
   formatDate,
   supportHref,
   labels: given,
@@ -91,6 +95,7 @@ export function AdminAccounts({
           onGrantRole={(id, role) => after(() => api.grantRole(id, role))()}
           onRevokeRole={(id, role) => after(() => api.revokeRole(id, role))()}
           onResetMfa={mfaReset ? (id, reason) => api.resetMfa(id, reason) : undefined}
+          rowHref={rowHref}
           formatDate={formatDate}
           showLoginId={loginIdOn}
           labels={given}

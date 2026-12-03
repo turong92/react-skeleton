@@ -3,11 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "재배포 없이 끄고 켜는 것들 — 백엔드 modules/app-control 짝: createAppControlApi(`GET /app/config`: 점검 · 클라이언트에 보이는 기능 스위치 · 플랫폼별 버전 정책), useAppConfig(창에 돌아오면 다시 읽고, 점검 중에는 풀릴 때까지 주기적으로), useFeature(스위치 읽기), useAppState / AppControlGate(점검 화면 · 강제 새로고침 화면 · 닫을 수 있는 새 버전 안내). 버전은 숫자 칸으로 비교(1.10 > 1.9). 문구는 모두 prop(ko/en 사전 포함)",
+  "description": "재배포 없이 끄고 켜는 것들 — 백엔드 modules/app-control 짝: createAppControlApi(`GET /app/config`: 점검 · 클라이언트에 보이는 기능 스위치 · 플랫폼별 버전 정책), useAppConfig(창에 돌아오면 다시 읽고, 점검 중에는 풀릴 때까지 주기적으로), useFeature(스위치 읽기), useAppState / AppControlGate(점검 화면 · 강제 새로고침 화면 · 닫을 수 있는 새 버전 안내). 버전은 숫자 칸으로 비교(1.10 > 1.9). 문구는 모두 prop(ko/en 사전 포함). 선택 운영 화면 @skeleton/app-control/admin(createAppControlAdminApi · AppControlAdmin: 스위치 켜고 끄기 · 점검 모드 · 플랫폼별 최소 버전, 기준 경로 주입, can(key) 로 단추 숨김)",
   "exports": {
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./admin": {
+      "types": "./src/admin/index.ts",
+      "default": "./src/admin/index.ts"
     }
   },
   "types": "./src/index.ts",

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — `@skeleton/app-control/admin` 운영자 화면 · 회원 목록 줄 연결 (2026-12-04)
+
+- `@skeleton/app-control` 선택 하위 경로 `/admin`: `createAppControlAdminApi(client, { basePath })`(기본 `/admin/app-control`, `state` · `setFlag` · `setMaintenance` · `setPlatform`) · `AppControlAdmin`(점검 모드 · 기능 스위치 켜고 끄기 · 플랫폼별 최소 버전, `can` 으로 잠금) · 훅 · ko/en 문구. 기본값 · 기존 내보내기는 그대로.
+- `@skeleton/auth/admin`: `AdminAccounts` · `AdminAccountsTable` 에 선택 prop `rowHref(account)` — 주면 이메일(없으면 아이디 · id)이 그 주소의 링크가 된다. 안 주면 그대로.
+- 문서: `capabilities.json` · `docs/ui-catalog.md` · `packages/app-control/README.md`.
+
 ### Added — `@skeleton/screening` 금칙어 검수 운영 화면 (2026-12-04)
 
 - 새 패키지 `@skeleton/screening`(+ 선택 하위 경로 `/admin`): 백엔드 `modules/screening` 운영 컨트롤러 짝. `createScreeningAdminApi(client, { basePath })`(기본 `/admin/screening`, 어드민은 `/apps/{id}/…` 접두사 주입), `AdminScreeningTerms`(사전 · 더하기 · 빼기 · 길이 밖 400 안내), `AdminScreeningStats`(일별 표), `AdminScreeningRejections`(거절 기록 · 더 보기), 단추는 `can('screening.manage')` 로 숨김.

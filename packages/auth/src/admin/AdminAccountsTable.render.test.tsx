@@ -69,6 +69,14 @@ describe('AdminAccountsTable', () => {
     expect(out).toContain('Search by email')
     expect(out).toContain('Accounts')
   })
+  it('links each row to its detail when rowHref is given, and stays plain text otherwise', () => {
+    const linked = renderToStaticMarkup(
+      <AdminAccountsTable {...base} rowHref={(a) => `/members/${a.id}`} />,
+    )
+    expect(linked).toMatch(/<a [^>]*href="\/members\/acc_1"[^>]*>a@b\.c<\/a>/)
+    expect(linked).toMatch(/<a [^>]*href="\/members\/acc_2"[^>]*>x@y\.z<\/a>/)
+    expect(renderToStaticMarkup(<AdminAccountsTable {...base} />)).not.toContain('href=')
+  })
   it('says so when nothing matches', () => {
     expect(renderToStaticMarkup(<AdminAccountsTable {...base} accounts={[]} />)).toContain(
       'No accounts match.',

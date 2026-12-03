@@ -135,7 +135,10 @@
     },
     {
       "patterns": [],
-      "stories": ["packages/app-control/src/AppControlGate.stories.tsx"],
+      "stories": [
+        "packages/app-control/src/AppControlGate.stories.tsx",
+        "packages/app-control/src/admin/AppControlAdmin.stories.tsx"
+      ],
       "docs": ["packages/app-control/README.md"],
       "entryPoints": [
         "createAppControlApi",
@@ -149,7 +152,10 @@
         "koAppControlLabels",
         "mergeAppControlLabels",
         "isMaintenanceError",
-        "watchMaintenance"
+        "watchMaintenance",
+        "@skeleton/app-control/admin#createAppControlAdminApi",
+        "@skeleton/app-control/admin#AppControlAdmin",
+        "@skeleton/app-control/admin#koAppControlAdminLabels"
       ],
       "needs": ["api-client", "ui"],
       "backend": {
@@ -175,9 +181,9 @@
         "alsoVia": [],
         "optOut": null
       },
-      "summary": "재배포 없이 끄고 켜기 — 점검 모드 · 기능 스위치 · 최소 버전. 앱 맨 위의 AppControlGate 가 점검 중이면 점검 화면(안내 문구 · 끝 예정), 최소 버전 미만이면 닫을 수 없는 새로고침 화면, 권장 버전 미만이면 닫을 수 있는 띠를 보이고 아니면 그대로 children. useFeature(api, key) 로 운영자가 클라이언트에 보이기로 한 스위치를 읽는다. 창에 돌아오면 다시 읽고 점검 중엔 풀릴 때까지 주기적으로 읽는다. 버전은 숫자 칸으로 비교한다(1.10 > 1.9). 설정을 못 읽어도 막지 않는다.",
+      "summary": "재배포 없이 끄고 켜기 — 점검 모드 · 기능 스위치 · 최소 버전. 앱 맨 위의 AppControlGate 가 점검 중이면 점검 화면(안내 문구 · 끝 예정), 최소 버전 미만이면 닫을 수 없는 새로고침 화면, 권장 버전 미만이면 닫을 수 있는 띠를 보이고 아니면 그대로 children. useFeature(api, key) 로 운영자가 클라이언트에 보이기로 한 스위치를 읽는다. 창에 돌아오면 다시 읽고 점검 중엔 풀릴 때까지 주기적으로 읽는다. 버전은 숫자 칸으로 비교한다(1.10 > 1.9). 설정을 못 읽어도 막지 않는다. 선택 내보내기 @skeleton/app-control/admin 은 운영자 화면 — AppControlAdmin(스위치 켜고 끄기 · 새 스위치 · 점검 모드 안내 문구와 끝 예정 · 플랫폼별 최소 · 권장 버전 · 스토어 주소)과 createAppControlAdminApi(기준 경로 주입). 단추는 can(key) 로 숨긴다(보기 app-control.read · 바꾸기 app-control.write).",
       "notFor": [
-        "운영자 화면(스위치 · 점검 · 버전 정책 바꾸기) — 서버의 /api/v1/admin/app-control 은 있지만 이 패키지에 화면은 없다(앱이 Switch · Form 으로)",
+        "스위치 삭제 · 플랫폼 삭제 · 부분 수정(PATCH) — 운영자 화면은 서버 경로의 읽기 · PUT(스위치 · 점검 · 플랫폼 저장)만 부른다",
         "사용자 · 비율 단위 단계적 공개 — 스위치는 켜짐 / 꺼짐 둘뿐이다",
         "모바일 앱의 강제 업데이트(스토어로 보내기) — 모바일은 flutter-skeleton 의 app-control 패키지다. 이쪽의 「강제」는 새로고침이다",
         "서버가 낡은 클라이언트의 요청을 거절하지는 않는다 — 최소 버전은 클라이언트가 설정을 읽어 판정한다",

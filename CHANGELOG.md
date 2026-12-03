@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — `@skeleton/screening` 금칙어 검수 운영 화면 (2026-12-04)
+
+- 새 패키지 `@skeleton/screening`(+ 선택 하위 경로 `/admin`): 백엔드 `modules/screening` 운영 컨트롤러 짝. `createScreeningAdminApi(client, { basePath })`(기본 `/admin/screening`, 어드민은 `/apps/{id}/…` 접두사 주입), `AdminScreeningTerms`(사전 · 더하기 · 빼기 · 길이 밖 400 안내), `AdminScreeningStats`(일별 표), `AdminScreeningRejections`(거절 기록 · 더 보기), 단추는 `can('screening.manage')` 로 숨김.
+- 문서: `capabilities.json` 항목 · `docs/ui-catalog.md` · `docs/repo-map.md` · `README.md` 표.
+
 ### Added — `@skeleton/moderation` 신고 운영 화면 (2026-12-04)
 
 - 새 패키지 `@skeleton/moderation`(+ 선택 하위 경로 `/admin`): 백엔드 `modules/moderation` 운영 컨트롤러 짝. `createModerationAdminApi(client, { basePath })`(기본 `/admin/moderation`, 어드민은 `/apps/{id}/…` 접두사 주입), `AdminModerationQueue`(인정 · 기각 · 더 보기), `AdminModerationTargets`(상태 거르기 · 가리기 · 풀기 · 되살릴 수 없으면 풀기 막힘), 단추는 `can('moderation.manage')` 로 숨김.

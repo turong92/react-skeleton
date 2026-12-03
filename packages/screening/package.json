@@ -1,0 +1,36 @@
+{
+  "name": "@skeleton/screening",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "금칙어 검수 운영 화면 — 백엔드 modules/screening 의 화면 짝. 클라이언트(createScreeningAdminApi: 사전 목록 · 낱말 더하기/빼기 · 검수 통계 · 거절 기록, 기준 경로 주입)와 선택 운영 화면 @skeleton/screening/admin(AdminScreeningTerms · AdminScreeningStats · AdminScreeningRejections, TanStack Query 훅). 단추는 can(key) 로 숨긴다",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./admin": {
+      "types": "./src/admin/index.ts",
+      "default": "./src/admin/index.ts"
+    }
+  },
+  "types": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run --pool forks --testTimeout 30000 --hookTimeout 60000",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@skeleton/api-client": "workspace:*",
+    "@skeleton/time": "workspace:*",
+    "@skeleton/ui": "workspace:*"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.0.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tanstack/react-query": "^5.99.2",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5"
+  }
+}

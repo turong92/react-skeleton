@@ -1,0 +1,11 @@
+.page {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  align-items: end;
+}

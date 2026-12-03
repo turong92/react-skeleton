@@ -1,0 +1,48 @@
+import type { ModerationLabels } from './labels'
+
+export const koModerationLabels: ModerationLabels = {
+  loading: '불러오는 중',
+  loadFailed: '불러오지 못했어요. 다시 시도해 주세요.',
+  retry: '다시 시도',
+  loadMore: '더 보기',
+  status: { OPEN: '보이는 중', HIDDEN: '가려짐' },
+  hiddenBy: { AUTO: '자동', OPERATOR: '운영자' },
+  errors: {
+    notRestorable: '되살릴 수 없는 글이라 계속 가려 둬요.',
+    alreadyHandled: '이미 처리된 신고예요. 목록을 새로 읽었어요.',
+    forbidden: '이 일을 할 권한이 없어요.',
+    notEnabled: '서버에서 이 도구가 꺼져 있어요.',
+    generic: '문제가 생겼어요. 다시 시도해 주세요.',
+  },
+  queue: {
+    caption: '신고된 글',
+    empty: '처리를 기다리는 신고가 없어요.',
+    columns: {
+      target: '대상',
+      reports: '신고 수',
+      reasons: '사유',
+      snapshot: '신고 때 본문',
+      status: '상태',
+      actions: '처리',
+    },
+    noSnapshot: '-',
+    reasonCount: (reason, count) => `${reason} ${count}건`,
+    uphold: '인정',
+    dismiss: '기각',
+    upholdTitle: (kind, id) => `인정: ${kind} ${id}`,
+    dismissTitle: (kind, id) => `기각: ${kind} ${id}`,
+  },
+  targets: {
+    caption: '신고 대상',
+    empty: '아직 대상이 없어요.',
+    filter: '상태',
+    allStatuses: '전체',
+    columns: { target: '대상', status: '상태', updated: '바뀐 때', actions: '처리' },
+    updatedBy: (who) => who,
+    hide: '가리기',
+    unhide: '풀기',
+    hideTitle: (kind, id) => `가리기: ${kind} ${id}`,
+    unhideTitle: (kind, id) => `풀기: ${kind} ${id}`,
+    notRestorable: '되살릴 수 없어요',
+  },
+}

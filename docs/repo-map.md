@@ -47,6 +47,7 @@ packages/                     # 서로를 이름으로만 부른다. 각자 pack
 ├── captcha-turnstile/        # loadTurnstile · <Turnstile> · useTurnstileToken · attachTurnstileToken
 ├── ads/                      # 웹 보상형 광고(GPT rewarded) — createWebRewardedApi(`/ads/web-rewarded`: 세션 열기 · 보상 요청) · loadGoogletag · createFakeGoogletag(소리 없는 가짜) · createRewardedAd(동의 → 재생 → 보상 흐름, 손짓 안에서만 재생) · useRewardedAd · RewardedAdPrompt(동의 창). 백엔드 modules/ads-web-rewarded 짝
 ├── seo/                      # buildHeadSpec(제목 템플릿 · 설명 · canonical · OG/Twitter · hreflang · JSON-LD) · renderHeadHtml(서버) · applyHead/useSeo/<Seo>(브라우저) · sitemapXml · robotsTxt · @skeleton/seo/vite 의 seoFiles(빌드가 sitemap.xml · robots.txt)
+├── moderation/               # 신고 운영 `@skeleton/moderation/admin` — createModerationAdminApi(basePath 주입) · AdminModerationQueue(인정 · 기각) · AdminModerationTargets(가리기 · 풀기, 409 안내) · `can`; 백엔드 modules/moderation 짝
 ├── marketing/                # Hero · FeatureGrid · FaqAccordion · Testimonial · CtaBand · SiteFooter · PricingTable(plans 데이터 · 월/연) · createConsentStore + ConsentBanner(추적 코드 없음) · LegalDocumentPage(판 바꾸기 · 템플릿 표시) · NotFoundPage/ServerErrorPage/MaintenancePage + src/patterns/ 의 Patterns/Landing · Pricing · LegalDocument · NotFound
 ├── time/                     # formatInstant/formatDate/formatDual · todayInZone · createServerClock · 국가→시간대
 ├── theme/                    # theme.ts · ThemeToggle · ThemedToaster · PRE_PAINT_SCRIPT + @skeleton/theme/vite(themePrePaint)

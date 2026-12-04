@@ -13,6 +13,11 @@ export type AdminAccountQuery = {
 export type AdminAccountsApi = {
   list(query?: AdminAccountQuery): Promise<ApiPageResponse<AdminAccount>>
   get(id: string): Promise<AdminAccount>
+  /**
+   * 비밀번호 계정 만들기(`POST /admin/accounts` → 201 + 계정 요약, 권한 `account.create`) - 이메일은 확인된 것으로 친다.
+   * 409 이메일 중복·차단 · 400 이메일 모양·비밀번호 정책 · 403 권한 없음
+   */
+  create(input: CreateAdminAccountInput): Promise<AdminAccount>
   suspend(id: string, reason?: string): Promise<void>
   unsuspend(id: string): Promise<void>
   /** 삭제 유예 기간 안의 계정 되살리기 */
@@ -27,6 +32,8 @@ export type AdminAccountsApi = {
   /** 이 운영자가 줄 수 있는 역할(`account.roles`) - 역할 모듈(`authz`)이 없는 서버도 답한다. 전권 역할의 `permissions` 는 `['*']` */
   assignableRoles(): Promise<AssignableRole[]>
 }
+
+export type CreateAdminAccountInput = { email: string; password: string }
 
 export type AssignableRole = { name: string; permissions: string[] }
 
@@ -55,6 +62,7 @@ export function createAdminAccountsApi(
         ),
       }),
     get: (id) => client.value(`/admin/accounts/${seg(id)}`),
+    create: (input) => client.value('/admin/accounts', { method: 'POST', json: input }),
     suspend: (id, reason) => post(`/admin/accounts/${seg(id)}/suspend`, reason ? { reason } : {}),
     resetMfa: (id, reason) => post(`/admin/mfa/accounts/${seg(id)}/reset`, { reason }),
     unsuspend: (id) => post(`/admin/accounts/${seg(id)}/unsuspend`),

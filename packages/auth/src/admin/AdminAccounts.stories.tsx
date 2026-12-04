@@ -370,3 +370,25 @@ export const EmptyLookupKeepsTheBox: Story = {
     await expect(canvas.getByRole('searchbox', { name: /^Find by username/ })).toHaveValue('nobody')
   },
 }
+
+const createApi = {
+  list: async () => idPage(withIds),
+  create: async () => withIds[0],
+} as unknown as AdminAccountsApi
+
+/** 「계정 만들기」는 `allowCreate` 로 켠 화면에만 - 이메일 · 비밀번호를 받고, 만들면 입력창이 닫히고 `onCreated` 가 불린다 */
+export const CreateAccount: StoryObj = {
+  render: () => <AdminAccounts api={createApi} assignableRoles={['ADMIN']} allowCreate />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Create account' }))
+    const dialog = within(await canvas.findByRole('dialog'))
+    // 꺼진 단추로 막지 않는다 - 비어 있으면 누를 수 있고, 무엇이 비었는지 말한다
+    await expect(dialog.getByRole('button', { name: 'Create' })).toBeEnabled()
+    await userEvent.click(dialog.getByRole('button', { name: 'Create' }))
+    await expect(await dialog.findByText('Enter your email address')).toBeVisible()
+    await userEvent.type(dialog.getByLabelText(/Email/), 'new@example.com')
+    await userEvent.type(dialog.getByLabelText(/^Password/), 'pw-1234567')
+    await userEvent.click(dialog.getByRole('button', { name: 'Create' }))
+    await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull())
+  },
+}

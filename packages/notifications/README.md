@@ -77,6 +77,7 @@ SSE 심장박동(백엔드 `notification-sse` 의 `heartbeat`)을 켰다면 `use
 | `<AdminBroadcastDetail api id onEdit onDeleted … />`                     | 상세 — 상태 · 통계(예상 대상 · 넘긴 사람 · 알림함 저장 / 읽음 · 푸시 넣음 / 성공 / 실패 / 보내지 않음 / **클릭**) · 상태별 단추(예약 풀기 · 취소 · 이어 보내기 · 지우기, 확인 창) · 만든 · 보낸 · 취소한 사람과 시각                                                          |
 | `koBroadcastAdminLabels` · `defaultBroadcastAdminLabels`                 | 문구 전부는 `labels` prop(기본 영어). 종류 이름은 앱이 `typeLabels` 로 준다(서버는 코드만 안다)                                                                                                                                                                               |
 
+- **「나에게 테스트」 단추 끄기.** `<AdminBroadcastEditor allowTest={false} />` 면 단추와 그 안내가 사라진다(기본 `true`). 푸시 같은 채널이 없어 테스트가 어디에도 도착하지 않는 앱(일만 넣는 운영 도구)이 쓴다.
 - **푸시 클릭은 알림함 읽음과 따로 센다.** 클릭 칸은 `@skeleton/push` 의 서비스 워커가 보고한 열람(`channels.push.opened`)이고 「성공 대비 %」를 힌트로 보인다. 알림함 읽음은 저장 대비 %.
 - **임시 저장은 한 번만 만든다.** 「나에게 테스트」 → 「보내기」처럼 이어 눌러도 초안은 하나(이미 만든 id 로 고친다).
 - 상태를 바꾸는 호출(`send` · `unschedule` · `cancel` · `resume`)은 본문을 읽지 않는다(성공이면 상세를 다시 읽는다).

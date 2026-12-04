@@ -473,6 +473,19 @@ export type AuthLabels = TwoFactorLabels & {
   deletionExpiredBody: string
   // 관리자
   adminTitle: string
+  /** 「계정 만들기」 - 열기 단추와 입력창 제목 */
+  adminCreateOpen: string
+  adminCreateSubmit: string
+  /** 409 - 이미 있거나 차단된 이메일 */
+  adminCreateTaken: string
+  /** 400 - 이메일 모양이나 비밀번호 규칙 위반 */
+  adminCreateInvalid: string
+  /** 403 - `account.create` 권한 없음 */
+  adminCreateForbidden: string
+  /** 계정은 만들어졌는데 앱이 붙인 뒷일(`onCreated`)이 실패했다 */
+  adminCreateFollowUpFailed: string
+  /** 뒷일만 다시 해 보는 단추 */
+  adminCreateRetry: string
   adminSearch: string
   /** 관리자 표의 「아이디로 찾기」 칸 - 정확히 일치만 찾는다(조각 검색은 없다). 로그인 아이디를 켠 서버에서만 그린다 */
   adminSearchLoginId: string
@@ -958,6 +971,14 @@ export const defaultAuthLabels: AuthLabels = asDefault({
   deletionExpiredTitle: 'Time ran out',
   deletionExpiredBody: 'Time ran out. Please sign in again.',
   adminTitle: 'Accounts',
+  adminCreateOpen: 'Create account',
+  adminCreateSubmit: 'Create',
+  adminCreateTaken: 'That email is already in use or not allowed.',
+  adminCreateInvalid: 'Check the email and the password rules.',
+  adminCreateForbidden: 'You are not allowed to create accounts.',
+  adminCreateFollowUpFailed:
+    'The account was created, but the follow-up step failed. Try that step again.',
+  adminCreateRetry: 'Try again',
   adminSearch: 'Search by email',
   adminSearchLoginId: 'Find by username (exact match)',
   adminFindLoginId: 'Find',

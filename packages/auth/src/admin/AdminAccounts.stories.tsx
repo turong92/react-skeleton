@@ -382,7 +382,10 @@ export const CreateAccount: StoryObj = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole('button', { name: 'Create account' }))
     const dialog = within(await canvas.findByRole('dialog'))
-    await expect(dialog.getByRole('button', { name: 'Create' })).toBeDisabled()
+    // 꺼진 단추로 막지 않는다 - 비어 있으면 누를 수 있고, 무엇이 비었는지 말한다
+    await expect(dialog.getByRole('button', { name: 'Create' })).toBeEnabled()
+    await userEvent.click(dialog.getByRole('button', { name: 'Create' }))
+    await expect(await dialog.findByText('Enter your email address')).toBeVisible()
     await userEvent.type(dialog.getByLabelText(/Email/), 'new@example.com')
     await userEvent.type(dialog.getByLabelText(/^Password/), 'pw-1234567')
     await userEvent.click(dialog.getByRole('button', { name: 'Create' }))

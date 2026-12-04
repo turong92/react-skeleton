@@ -468,6 +468,9 @@ export const koAuthLabels: AuthLabels = {
   adminCreateTaken: '이미 쓰고 있거나 쓸 수 없는 이메일이에요.',
   adminCreateInvalid: '이메일이나 비밀번호 규칙을 확인해 주세요.',
   adminCreateForbidden: '계정을 만들 권한이 없어요.',
+  adminCreateFollowUpFailed:
+    '계정은 만들었어요. 이어서 하는 일만 실패했어요. 그 일만 다시 해 보세요.',
+  adminCreateRetry: '다시 해 보기',
   adminSearch: '이메일로 찾기',
   adminSearchLoginId: '아이디로 찾기 (정확히 일치)',
   adminFindLoginId: '찾기',

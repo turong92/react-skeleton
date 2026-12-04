@@ -482,6 +482,10 @@ export type AuthLabels = TwoFactorLabels & {
   adminCreateInvalid: string
   /** 403 - `account.create` 권한 없음 */
   adminCreateForbidden: string
+  /** 계정은 만들어졌는데 앱이 붙인 뒷일(`onCreated`)이 실패했다 */
+  adminCreateFollowUpFailed: string
+  /** 뒷일만 다시 해 보는 단추 */
+  adminCreateRetry: string
   adminSearch: string
   /** 관리자 표의 「아이디로 찾기」 칸 - 정확히 일치만 찾는다(조각 검색은 없다). 로그인 아이디를 켠 서버에서만 그린다 */
   adminSearchLoginId: string
@@ -972,6 +976,9 @@ export const defaultAuthLabels: AuthLabels = asDefault({
   adminCreateTaken: 'That email is already in use or not allowed.',
   adminCreateInvalid: 'Check the email and the password rules.',
   adminCreateForbidden: 'You are not allowed to create accounts.',
+  adminCreateFollowUpFailed:
+    'The account was created, but the follow-up step failed. Try that step again.',
+  adminCreateRetry: 'Try again',
   adminSearch: 'Search by email',
   adminSearchLoginId: 'Find by username (exact match)',
   adminFindLoginId: 'Find',

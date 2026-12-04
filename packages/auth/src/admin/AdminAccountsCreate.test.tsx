@@ -15,6 +15,7 @@ HTMLDialogElement.prototype.showModal = function () {
 HTMLDialogElement.prototype.close = function () {
   this.removeAttribute('open')
 }
+Element.prototype.scrollIntoView = function () {}
 
 const account = (over: Partial<AdminAccount> = {}): AdminAccount => ({
   id: 'acc_1',
@@ -79,9 +80,7 @@ async function mount(props: Partial<AdminAccountsProps> & { api: AdminAccountsAp
   host = document.createElement('div')
   document.body.append(host)
   root = createRoot(host)
-  act(() =>
-    root!.render(<AdminAccounts assignableRoles={[]} labels={koAuthLabels} {...props} />),
-  )
+  act(() => root!.render(<AdminAccounts assignableRoles={[]} labels={koAuthLabels} {...props} />))
   await settle()
 }
 const button = (name: string) =>
@@ -154,24 +153,81 @@ describe('AdminAccounts: 계정 만들기', () => {
   it('400 keeps the dialog open and says to check the password', async () => {
     const api = fakeApi({
       create: vi.fn(async () => {
-        throw failure('ACCOUNT.PASSWORD_POLICY', 400)
+        throw failure('COMMON.VALIDATION_FAILED', 400)
       }),
     })
     await mount({ api, allowCreate: true })
     await fill()
     await press(koAuthLabels.adminCreateSubmit)
+    expect(document.querySelector('dialog[open]')).not.toBeNull()
     expect(text()).toContain(koAuthLabels.adminCreateInvalid)
+  })
+
+  it('400 password policy lists which rules were broken', async () => {
+    const api = fakeApi({
+      create: vi.fn(async () => {
+        throw new ApiRequestError(
+          {
+            code: 'ACCOUNT.PASSWORD_POLICY',
+            status: 400,
+            title: 'x',
+            timestamp: '2026-12-03T00:00:00Z',
+            data: { violations: ['TOO_SHORT', 'NEEDS_DIGIT'] },
+          },
+          't',
+          's',
+          'p',
+        )
+      }),
+    })
+    await mount({ api, allowCreate: true })
+    await fill()
+    await press(koAuthLabels.adminCreateSubmit)
+    expect(text()).toContain(koAuthLabels.passwordRule.TOO_SHORT)
+    expect(text()).toContain(koAuthLabels.passwordRule.NEEDS_DIGIT)
   })
 
   it('403 says the operator may not create accounts', async () => {
     const api = fakeApi({
       create: vi.fn(async () => {
-        throw failure('AUTH.FORBIDDEN', 403)
+        throw failure('COMMON.FORBIDDEN', 403)
       }),
     })
     await mount({ api, allowCreate: true })
     await fill()
     await press(koAuthLabels.adminCreateSubmit)
     expect(text()).toContain(koAuthLabels.adminCreateForbidden)
+  })
+
+  it('the submit button is not disabled when empty - pressing it names what is missing', async () => {
+    const api = fakeApi()
+    await mount({ api, allowCreate: true })
+    await press(koAuthLabels.adminCreateOpen)
+    expect(button(koAuthLabels.adminCreateSubmit)!.hasAttribute('disabled')).toBe(false)
+    await press(koAuthLabels.adminCreateSubmit)
+    expect(api.create).not.toHaveBeenCalled()
+    expect(text()).toContain(koAuthLabels.problemEmailMissing)
+    expect(text()).toContain(koAuthLabels.problemPasswordMissing)
+  })
+
+  it('when onCreated fails the account is already made: list reloads, a separate notice shows, retry calls only onCreated', async () => {
+    const api = fakeApi()
+    const onCreated = vi
+      .fn()
+      .mockRejectedValueOnce(failure('COMMON.FORBIDDEN', 403))
+      .mockResolvedValueOnce(undefined)
+    await mount({ api, allowCreate: true, onCreated })
+    await fill()
+    await press(koAuthLabels.adminCreateSubmit)
+    expect(api.create).toHaveBeenCalledTimes(1)
+    expect(api.list).toHaveBeenCalledTimes(2) // 만들어진 계정이 곧바로 목록에
+    expect(document.querySelector('dialog[open]')).not.toBeNull()
+    expect(text()).toContain(koAuthLabels.adminCreateFollowUpFailed)
+    expect(text()).not.toContain(koAuthLabels.adminCreateForbidden) // 뒷일의 403 을 「만들 권한 없음」으로 말하지 않는다
+    expect(document.querySelector('dialog[open] input')).toBeNull() // 입력칸 · 비밀번호가 남지 않는다
+    await press(koAuthLabels.adminCreateRetry)
+    expect(api.create).toHaveBeenCalledTimes(1) // 다시 만들지 않는다
+    expect(onCreated).toHaveBeenCalledTimes(2)
+    expect(document.querySelector('dialog[open]')).toBeNull()
   })
 })

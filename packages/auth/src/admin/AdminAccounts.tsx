@@ -26,7 +26,7 @@ export type AdminAccountsProps = {
    * 「계정 만들기」 단추와 입력창을 둔다(기본 꺼짐 - 백엔드가 `POST /admin/accounts` 를 연 앱만). 단추는 `can('account.create')` 일 때만 보인다
    */
   allowCreate?: boolean
-  /** 계정을 만든 직후(목록을 새로 받기 전) - 앱이 역할 부여 같은 뒷일을 붙인다. 던지면 입력창이 오류를 보이고 열린 채 남는다 */
+  /** 계정을 만든 직후 - 앱이 역할 부여 같은 뒷일을 붙인다(목록은 이미 새로 받는 중). 던지면 「계정은 만들었고 뒷일만 실패」를 알리고 창이 열린 채 남으며, 다시 누르면 이 콜백만 다시 부른다 */
   onCreated?: (account: AdminAccount) => void | Promise<void>
   pageSize?: number
   /** 줄에서 계정 상세로 가는 주소 - `AdminAccountsTable` 의 같은 이름 prop. 안 주면 링크 없음 */
@@ -92,12 +92,9 @@ export function AdminAccounts({
         <CreateAccountDialog
           labels={labels}
           onClose={() => setCreating(false)}
-          onCreate={async (input) => {
-            const created = await api.create(input)
-            await onCreated?.(created)
-            setCreating(false)
-            list.reload()
-          }}
+          create={api.create}
+          afterCreate={onCreated}
+          onListChanged={list.reload}
         />
       )}
       {list.error ? (

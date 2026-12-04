@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — `@skeleton/notifications` 공지 편집기 `allowTest` (2026-12-04)
+
+- `<AdminBroadcastEditor allowTest={false} />` 면 「나에게 테스트」 단추와 광고 테스트 안내를 숨긴다. 기본 `true`(지금과 같음).
+
 ### Added — `@skeleton/auth/admin` 「계정 만들기」 (2026-12-04)
 
 - `createAdminAccountsApi(...).create({ email, password })`(`POST /admin/accounts` → 201 + 계정 요약, 권한 `account.create`) · `AdminAccounts` 의 `allowCreate`(기본 꺼짐 — 켜도 `can('account.create')` 일 때만 단추가 보인다) · `onCreated(account)`. 409 · 400 · 403 은 입력창 안에서 말한다. 새 문구 키 `adminCreate*` 5개(`AuthLabels` 를 통째로 만드는 앱은 채운다), `AdminAccountsApi` 에 `create` 가 더해졌다(가짜를 만드는 앱은 더한다).

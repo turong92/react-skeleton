@@ -55,6 +55,8 @@ export type AdminBroadcastEditorProps = {
   workspaceChoices?: readonly Choice[]
   /** 종류 코드 → 보이는 이름(앱이 정한 종류 목록). 없으면 코드 그대로 */
   typeLabels?: Record<string, string>
+  /** 「나에게 테스트」 단추를 둔다(기본 true). 푸시 같은 채널이 없어 테스트가 어디에도 도착하지 않는 앱은 끈다 */
+  allowTest?: boolean
   /** 임시 저장했다 */
   onSaved?: (id: string) => void
   /** 보내기(또는 예약)가 받아들여졌다 - 보통 상세로 간다 */
@@ -138,6 +140,7 @@ function EditorForm({
   roleChoices,
   workspaceChoices,
   typeLabels = {},
+  allowTest = true,
   onSaved,
   onSent,
   onCancel,
@@ -395,26 +398,28 @@ function EditorForm({
           </Field>
         )}
         {nightWarning && <Alert tone="warning">{t.nightWarning}</Alert>}
-        {advertising && <Alert tone="info">{t.testAdvertising}</Alert>}
+        {advertising && allowTest && <Alert tone="info">{t.testAdvertising}</Alert>}
         <div className={styles.row}>
           <Button type="submit" disabled={busy}>
             {draft.scheduled ? t.sendScheduled : t.send}
           </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={busy}
-            onClick={guarded(
-              () =>
-                void run(async () => {
-                  const saved = await save()
-                  await mutations.sendTest.mutateAsync(saved)
-                  setNotice(t.testSent)
-                }),
-            )}
-          >
-            {t.test}
-          </Button>
+          {allowTest && (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={busy}
+              onClick={guarded(
+                () =>
+                  void run(async () => {
+                    const saved = await save()
+                    await mutations.sendTest.mutateAsync(saved)
+                    setNotice(t.testSent)
+                  }),
+              )}
+            >
+              {t.test}
+            </Button>
+          )}
           <Button
             type="button"
             variant="secondary"

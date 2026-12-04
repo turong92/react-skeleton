@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — `@skeleton/auth/admin` 「계정 만들기」 (2026-12-04)
+
+- `createAdminAccountsApi(...).create({ email, password })`(`POST /admin/accounts` → 201 + 계정 요약, 권한 `account.create`) · `AdminAccounts` 의 `allowCreate`(기본 꺼짐 — 켜도 `can('account.create')` 일 때만 단추가 보인다) · `onCreated(account)`. 409 · 400 · 403 은 입력창 안에서 말한다. 새 문구 키 `adminCreate*` 5개(`AuthLabels` 를 통째로 만드는 앱은 채운다), `AdminAccountsApi` 에 `create` 가 더해졌다(가짜를 만드는 앱은 더한다).
+
 ### Added — `@skeleton/app-control/admin` 운영자 화면 · 회원 목록 줄 연결 (2026-12-04)
 
 - `@skeleton/app-control` 선택 하위 경로 `/admin`: `createAppControlAdminApi(client, { basePath })`(기본 `/admin/app-control`, `state` · `setFlag` · `setMaintenance` · `setPlatform`) · `AppControlAdmin`(점검 모드 · 기능 스위치 켜고 끄기 · 플랫폼별 최소 버전, `can` 으로 잠금) · 훅 · ko/en 문구. 기본값 · 기존 내보내기는 그대로.

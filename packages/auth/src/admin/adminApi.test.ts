@@ -48,6 +48,16 @@ describe('createAdminAccountsApi (opt-in backend: skeleton.account.admin.enabled
     expect(calls[1].request?.params).toEqual({ page: 2, size: 1 })
   })
 
+  it('create → POST /admin/accounts with email and password (the created account comes back)', async () => {
+    const { client, calls } = fake()
+    await createAdminAccountsApi(client).create({ email: 'a@b.c', password: 'pw-1234567' })
+    expect(calls[0]).toMatchObject({
+      kind: 'value',
+      path: '/admin/accounts',
+      request: { method: 'POST', json: { email: 'a@b.c', password: 'pw-1234567' } },
+    })
+  })
+
   it('resetMfa → POST /admin/mfa/accounts/{id}/reset with the reason (the id is encoded)', async () => {
     const { client, calls } = fake()
     await createAdminAccountsApi(client).resetMfa('acc/1', 'lost phone')

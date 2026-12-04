@@ -1,4 +1,4 @@
-import { Alert, PageHeader, Skeleton } from '@skeleton/ui'
+import { Alert, Button, PageHeader, Skeleton } from '@skeleton/ui'
 import { useCallback, useState } from 'react'
 import { authErrorMessage } from '../screens/errors'
 import { mergeLabels, type AuthLabels } from '../screens/labels'
@@ -8,6 +8,7 @@ import { AccountStateNotice } from '../screens/AccountStateNotice'
 import { AdminAccountsTable, type AdminAccountsQueryState } from './AdminAccountsTable'
 import { adminBlocked } from './adminErrors'
 import type { AdminAccountsApi } from './adminApi'
+import { CreateAccountDialog } from './CreateAccountDialog'
 import type { RoleChoice } from './rowActions'
 
 export type AdminAccountsProps = {
@@ -21,6 +22,12 @@ export type AdminAccountsProps = {
    * 줄 메뉴에 「2단계 해제」를 둔다(기본 꺼짐 - 백엔드 `auth-mfa` 의 `admin.enabled` 와 `mfa.reset` 권한을 켠 앱만). 메뉴는 `can('mfa.reset')` 일 때만 보인다
    */
   mfaReset?: boolean
+  /**
+   * 「계정 만들기」 단추와 입력창을 둔다(기본 꺼짐 - 백엔드가 `POST /admin/accounts` 를 연 앱만). 단추는 `can('account.create')` 일 때만 보인다
+   */
+  allowCreate?: boolean
+  /** 계정을 만든 직후(목록을 새로 받기 전) - 앱이 역할 부여 같은 뒷일을 붙인다. 던지면 입력창이 오류를 보이고 열린 채 남는다 */
+  onCreated?: (account: AdminAccount) => void | Promise<void>
   pageSize?: number
   /** 줄에서 계정 상세로 가는 주소 - `AdminAccountsTable` 의 같은 이름 prop. 안 주면 링크 없음 */
   rowHref?: (account: AdminAccount) => string
@@ -37,6 +44,8 @@ export function AdminAccounts({
   callerPermissions,
   can,
   mfaReset = false,
+  allowCreate = false,
+  onCreated,
   pageSize = 20,
   rowHref,
   formatDate,
@@ -62,6 +71,8 @@ export function AdminAccounts({
   const list = useResource(load)
   const sawLoginId = list.data?.values.some((a) => a.loginId !== undefined) === true
   if (sawLoginId && !loginIdOn) setLoginIdOn(true) // 렌더 중 같은 컴포넌트의 상태를 맞추는 정해진 방법
+  const [creating, setCreating] = useState(false)
+  const canCreate = allowCreate && (can ? can('account.create') : true)
   const after = (task: () => Promise<unknown>) => async () => {
     await task()
     list.reload()
@@ -71,7 +82,24 @@ export function AdminAccounts({
     return <AccountStateNotice kind="blocked" supportHref={supportHref} labels={given} />
   return (
     <div>
-      <PageHeader title={labels.adminTitle} />
+      <PageHeader
+        title={labels.adminTitle}
+        actions={
+          canCreate && <Button onClick={() => setCreating(true)}>{labels.adminCreateOpen}</Button>
+        }
+      />
+      {creating && (
+        <CreateAccountDialog
+          labels={labels}
+          onClose={() => setCreating(false)}
+          onCreate={async (input) => {
+            const created = await api.create(input)
+            await onCreated?.(created)
+            setCreating(false)
+            list.reload()
+          }}
+        />
+      )}
       {list.error ? (
         <Alert tone="danger">{authErrorMessage(list.error, labels).message}</Alert>
       ) : !list.data ? (

@@ -436,7 +436,7 @@ React + TypeScript + Vite 프런트 스켈레톤(pnpm 워크스페이스) — �
 - 주요 진입점: `createStorageApi` · `createUploader` · `useUpload` · `validateFile` · `storageEndpoints` · `createXhrTransport` · `ImageUploadField` · `StoredImage` · `useFilePreview`
 - 보고 따라 할 스토리: `packages/storage/src/ImageUploadField.stories.tsx` · `packages/storage/src/StoredImage.stories.tsx` · `packages/storage/src/useUpload.stories.tsx` · `packages/ui/src/FilePicker/FilePicker.stories.tsx` · `packages/ui/src/Progress/Progress.stories.tsx`
 - 문서: `packages/storage/README.md`
-- 쓰지 않는 경우: 이미지 리사이즈 · 변환은 이 패키지가 하지 않는다 — 서버 storage-image 모듈이 변환본을 만들고 StoredImage 가 그린다 / 업로드 화면 한 장(Pattern)은 없다 — 사진은 ImageUploadField, 그 밖의 파일은 FilePicker + useUpload + Progress 를 상세 화면의 한 구역으로 조립한다
+- 쓰지 않는 경우: 표시용 변환본(srcset · 여러 크기)은 이 패키지가 만들지 않는다 — 서버 storage-image 모듈이 만들고 StoredImage 가 그린다(올리기 전 브라우저에서 WebP 로 줄이는 건 createUploader 의 webp 옵션) / 업로드 화면 한 장(Pattern)은 없다 — 사진은 ImageUploadField, 그 밖의 파일은 FilePicker + useUpload + Progress 를 상세 화면의 한 구역으로 조립한다
 - 키워드: 파일 업로드, 이미지 업로드, 첨부파일, 프리사인, 대용량 업로드, 멀티파트, S3, 사진 업로드, 썸네일, 미리보기, 업로드 검사 / file upload, image upload, attachment, presigned url, multipart, s3, r2, upload progress, photo upload, thumbnail, image preview, srcset, upload inspection
 
 ### `payment` — 결제 한 벌 — 장부 API(주문 만들기 · 승인 · 내 결제 내역 · 환불 요청/거둠) · TanStack Query 훅(CONFIRMING 동안만 되묻는 useOrder) · 토스 결제창 열기(openCheckout) · 돌아온 주소 읽기(readCheckoutReturn) · 오류 코드, 화면 부품(상태 알약 · 결제 내역 · 결과 · 한 건 + 환불 줄 · 환불 요청 창 · 테스트 결제 표시 — 문구는 labels prop, 한국어는 koPaymentLabels, 카드는 「현대카드 ····1234」), 구독(자동결제 — 플랜 카드 · 카드 등록 창 열기 openBillingAuth · 내 구독 카드 · 해지 확인 창 · 백엔드 payment.subscription.enabled 가 켜진 앱만), 그리고 장부 없이 쓰는 얇은 호출(승인/취소/환불 경로는 앱이 정한다).

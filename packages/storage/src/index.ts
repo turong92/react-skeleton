@@ -33,6 +33,7 @@ export type {
 export { createXhrTransport } from './xhrTransport'
 export type { PutRequest, PutResponse, UploadTransport } from './xhrTransport'
 export { createUploader } from './uploader'
+export type { WebpOptions } from './webpResize'
 export type {
   MultipartOptions,
   UploadOptions,

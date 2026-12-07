@@ -13,6 +13,7 @@ import type {
   UploadInspection,
 } from './storageApi'
 import { validateFile, type StorageFileRules } from './validateFile'
+import { resizeToWebp, type WebpOptions } from './webpResize'
 import { createXhrTransport, type UploadTransport } from './xhrTransport'
 
 export type UploadProgress = { loaded: number; total: number; fraction: number }
@@ -59,6 +60,13 @@ export type UploaderOptions = {
    * 서버가 거절하면 {@link UploadRejectedError}. `api.complete` 가 없으면 만들 때 던진다.
    */
   complete?: boolean
+  /**
+   * 정지 이미지(JPEG · PNG · 멈춘 WebP 등)를 브라우저에서 WebP 로 줄여 올린다 — 기본 꺼짐(없으면 원본 그대로).
+   * `{}` 면 기본값(1600×1600 상자, quality 82). GIF · 움직이는 이미지 · 이미지가 아닌 파일은 그대로,
+   * 어떤 실패든 원본을 올린다. 변환은 검증 전에 하므로 `rules` · presign · 크기는 변환된 파일 기준이다.
+   * 인코더(`@jsquash/webp` wasm)는 처음 변환할 때 동적으로 받는다.
+   */
+  webp?: WebpOptions
 }
 
 const MIB = 1024 * 1024
@@ -86,6 +94,17 @@ const throwIfAborted = (signal?: AbortSignal) => {
   if (signal?.aborted) throw new UploadAbortedError()
 }
 
+/** 취소가 오면 `work` 를 기다리지 않고 바로 던진다(wasm 받기처럼 멈출 수 있는 일 앞에서). `work` 는 거절하지 않는 것만 */
+function abortable<T>(work: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return work
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(new UploadAbortedError())
+    if (signal.aborted) return onAbort()
+    signal.addEventListener('abort', onAbort, { once: true })
+    void work.then(resolve).finally(() => signal.removeEventListener('abort', onAbort))
+  })
+}
+
 /**
  * 업로드 흐름: 검증(클라이언트 규칙 → 서버 `validate`) → presign → 브라우저가 저장소로 직접 PUT(진행률 · 취소)
  * → 객체 키(+ 공개 주소). 큰 파일은 멀티파트(조각 presign → 조각 PUT → complete, 실패 · 취소 시 서버에 abort).
@@ -98,6 +117,7 @@ export function createUploader({
   multipart = {},
   publicUrl,
   complete = false,
+  webp,
 }: UploaderOptions): Uploader {
   if (complete && !api.complete)
     throw new Error(
@@ -237,7 +257,9 @@ export function createUploader({
   }
 
   return {
-    async upload(file, options = {}) {
+    async upload(input, options = {}) {
+      throwIfAborted(options.signal)
+      const file = webp ? await abortable(resizeToWebp(input, webp), options.signal) : input
       throwIfAborted(options.signal)
       const issues = validateFile(file, rules)
       if (issues.length > 0) throw new StorageValidationError(issues)

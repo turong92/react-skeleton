@@ -80,8 +80,14 @@ export function BroadcastPreview({
                 {appName} · {labels.now}
               </div>
               <div className={styles.title}>
-                {prefix && <span className={styles.ad}>{prefix} </span>}
-                {shownTitle || emptyTitle}
+                {shownTitle ? (
+                  `${prefix ? `${prefix} ` : ''}${shownTitle}`
+                ) : (
+                  <>
+                    {prefix ? `${prefix} ` : ''}
+                    {emptyTitle}
+                  </>
+                )}
               </div>
               {/* 서버는 본문 + 줄바꿈 + 수신거부를 한 덩어리로 보내고, 접힌 알림은 그 전체를 2줄로 자른다 */}
               <div className={styles.body}>

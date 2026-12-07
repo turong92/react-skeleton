@@ -76,11 +76,6 @@
   white-space: nowrap;
 }
 
-.ad {
-  font-weight: 800;
-  color: var(--red);
-}
-
 .body {
   display: -webkit-box;
   overflow: hidden;

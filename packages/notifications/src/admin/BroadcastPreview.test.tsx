@@ -43,6 +43,11 @@ describe('BroadcastPreview', () => {
     expect(html.match(/수신거부: 설정 &gt; 알림/g)).toHaveLength(2)
   })
 
+  it('광고 표기는 제목과 같은 글자로 이어진다(따로 색을 입힌 칸이 아니다)', () => {
+    const html = render({ advertising: true })
+    expect(html).toContain('>(광고) 새 이야기가 올라왔어요<')
+  })
+
   it('광고 표기를 안 주면 「(광고)」 가 기본이다', () => {
     expect(render({ advertising: true })).toContain('(광고)')
   })

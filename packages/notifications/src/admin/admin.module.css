@@ -72,3 +72,21 @@
   gap: var(--space-sm);
   margin: 0;
 }
+
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xl);
+  align-items: flex-start;
+}
+
+.split > form {
+  flex: 1 1 24rem;
+}
+
+.split > aside {
+  position: sticky;
+  top: var(--space-lg);
+  flex: 0 1 22rem;
+  min-width: 16rem;
+}

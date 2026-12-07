@@ -95,6 +95,19 @@ export type BroadcastAdminLabels = {
     send: string
     sendScheduled: string
   }
+  /** 쓰기 화면 옆 미리보기(받는 사람에게 보일 모양) */
+  preview: {
+    title: string
+    pushHeading: string
+    inboxHeading: string
+    now: string
+    emptyTitle: string
+    emptyBody: string
+    /** 폰 알림 카드의 낭독 이름 */
+    pushLabel: string
+    /** 폰 카드 밑 한 줄 안내 - 기기마다 줄바꿈이 다르다 */
+    wrapNote: string
+  }
   confirm: {
     sendTitle: string
     scheduleTitle: string

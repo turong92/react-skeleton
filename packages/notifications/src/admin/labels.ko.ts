@@ -99,6 +99,16 @@ export const koBroadcastAdminLabels: BroadcastAdminLabels = {
     send: '보내기',
     sendScheduled: '예약하기',
   },
+  preview: {
+    title: '받는 사람에게 이렇게 보여요',
+    pushHeading: '폰 알림',
+    inboxHeading: '앱 안 알림함',
+    now: '지금',
+    emptyTitle: '제목을 쓰면 여기에 보여요',
+    emptyBody: '내용을 쓰면 여기에 보여요',
+    pushLabel: '폰 알림 미리보기',
+    wrapNote: '기기마다 줄바꿈이 조금 달라요',
+  },
   confirm: {
     sendTitle: '이 공지를 보낼까요?',
     scheduleTitle: '이 공지를 예약할까요?',

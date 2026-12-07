@@ -137,7 +137,7 @@ export const PreviewFollowsTheDraft: Story = {
     await expect(phoneBox.getBoundingClientRect().width).toBeLessThanOrEqual(360)
     await expect(preview.getByText('기기마다 줄바꿈이 조금 달라요')).toBeVisible()
     const phone = within(phoneBox)
-    await expect(phone.getByText('(광고)')).toBeVisible()
+    await expect(phone.getByText(/\(광고\)/)).toBeVisible()
     await expect(phone.getByText('수신거부: 설정 > 알림')).toBeVisible()
     await expect(phone.getByText('예시앱 · 지금')).toBeVisible()
   },

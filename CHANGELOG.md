@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — `@skeleton/inquiry/admin` 답장 확인 · 원문 보기 권한 (2026-12-07)
+
+- 답장은 「보내기」 뒤 확인 창을 한 번 거친다(`labels.detail.reply.confirm`). `INQUIRY_PERMISSIONS.reveal`(`inquiry.reveal`) — `can` 이 거절하면 「보기」가 숨는다(기본 모두 허용). 상세는 `id` 가 바뀌면 원문 · 답장 초안 · 오류를 비운다. 정의 목록의 `dd` 에 짝 `dt`(`labels.detail.account`)를 맞췄다.
+
+### Added — 문의 · 작업 큐 운영 화면 (2026-12-07)
+
+- `@skeleton/inquiry/admin`: `AdminInquiries`(상태 필터 · 쪽) · `AdminInquiryDetail`(본문 · 이메일 「보기」 열람 · 답장 · 처리 표시, 이미 답이 있으면 409 안내) · `InquiryAdminApi`(주입) · `INQUIRY_PERMISSIONS` · `koInquiryAdminLabels`. inquiry 가 `@skeleton/time` 에 의존한다.
+- 새 패키지 `@skeleton/job-queue`(`/admin`): `AdminJobs`(상태 · 종류 필터 · 쪽) · `AdminJobDetail`(DEAD 다시 시도, `canRetry`) · `JobAdminApi`(주입) · `koJobQueueLabels`. 백엔드 `job-queue-jdbc` 짝.
+- `@skeleton/api-client` `ErrorCodes`: `INQUIRY_ALREADY_REPLIED` · `JOB_NOT_FOUND` · `JOB_NOT_RETRYABLE`.
+- 문서: `capabilities.json` · `docs/ui-catalog.md` · 두 패키지 README.
+
 ### Added — `@skeleton/notifications/admin` 공지 쓰기 미리보기 (2026-12-07)
 
 - `<AdminBroadcastEditor preview={{ appName, appIcon?, advertisingPrefix?, optOutText? }} />` — 쓰기 칸 옆에 폰 알림 카드(푸시 채널을 고른 경우)와 앱 안 알림함 한 줄을 입력대로 바로 보인다. 광고 종류면 제목 앞 표기와 수신거부 줄 포함. `preview` 를 안 주면 지금과 같다. `BroadcastPreview` 내보냄, 문구 키 `preview` 묶음 추가(`BroadcastAdminLabels` 를 통째로 만드는 앱은 채운다).

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — `@skeleton/inquiry/admin` 답장 확인 · 원문 보기 권한 (2026-12-07)
+
+- 답장은 「보내기」 뒤 확인 창을 한 번 거친다(`labels.detail.reply.confirm`). `INQUIRY_PERMISSIONS.reveal`(`inquiry.reveal`) — `can` 이 거절하면 「보기」가 숨는다(기본 모두 허용). 상세는 `id` 가 바뀌면 원문 · 답장 초안 · 오류를 비운다. 정의 목록의 `dd` 에 짝 `dt`(`labels.detail.account`)를 맞췄다.
+
 ### Added — 문의 · 작업 큐 운영 화면 (2026-12-07)
 
 - `@skeleton/inquiry/admin`: `AdminInquiries`(상태 필터 · 쪽) · `AdminInquiryDetail`(본문 · 이메일 「보기」 열람 · 답장 · 처리 표시, 이미 답이 있으면 409 안내) · `InquiryAdminApi`(주입) · `INQUIRY_PERMISSIONS` · `koInquiryAdminLabels`. inquiry 가 `@skeleton/time` 에 의존한다.

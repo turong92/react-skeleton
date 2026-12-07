@@ -40,7 +40,7 @@ const turnstile = useTurnstileToken()
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `AdminInquiries`                                          | 목록 — 상태(기본 처리 전 · 처리됨 · 전체)로 거르고 쪽을 넘긴다. 줄마다 가린 이메일 · 「열기」(`onOpen(id)`, 라우팅은 앱)                      |
 | `AdminInquiryDetail`                                      | 상세 — 본문 · 가린 이메일(「보기」를 눌러야 원문, 서버가 열람을 기록한다) · 답장 쓰기 · 처리 표시. 문의당 답은 하나라 답이 있으면 칸이 사라진다 |
-| `INQUIRY_PERMISSIONS`                                     | `inquiry.read` · `inquiry.handle`. `can(key)` 가 `handle` 을 거절하면 답장 칸과 처리 단추가 숨는다 — 판정은 서버가 다시 한다                 |
+| `INQUIRY_PERMISSIONS`                                     | `inquiry.read` · `inquiry.handle` · `inquiry.reveal`. `can(key)` 가 `handle` 을 거절하면 답장 칸과 처리 단추가, `reveal` 을 거절하면 「보기」가 숨는다. 답장은 보내기 전에 한 번 더 묻는다(되돌릴 수 없다) — 판정은 서버가 다시 한다                 |
 | `useInquiryAdminList` · `useInquiryAdminDetail` · `useInquiryAdminMutation` | TanStack Query 훅(staleTime 60초 · 재시도 1회). 바꾸고 나면(실패해도) 이 `basePath` 의 조회를 다시 읽는다                          |
 | `defaultInquiryAdminLabels` · `koInquiryAdminLabels`      | 문구(prop `labels` 로 일부만 바꿔도 된다)                                                                                                   |
 

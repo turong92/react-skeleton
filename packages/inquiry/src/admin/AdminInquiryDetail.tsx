@@ -1,6 +1,6 @@
 import { ApiRequestError, ErrorCodes } from '@skeleton/api-client'
 import { formatInstant } from '@skeleton/time'
-import { Alert, Badge, Button, Field, Skeleton, Textarea } from '@skeleton/ui'
+import { Alert, Badge, Button, ConfirmDialog, Field, Skeleton, Textarea } from '@skeleton/ui'
 import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import type { InquiryAdminApi } from './adminApi'
@@ -24,7 +24,12 @@ export type AdminInquiryDetailProps = {
  * 문의 한 건 - 본문 · 가린 이메일(「보기」를 누르면 원문, 서버가 열람을 기록) · 답 · 처리 상태.
  * 이미 답이 달렸으면(409) 안내하고 다시 읽는다. 백엔드 `inquiry.read` · `inquiry.handle`
  */
-export function AdminInquiryDetail({
+export function AdminInquiryDetail(props: AdminInquiryDetailProps) {
+  // 문의가 바뀌면 열어 본 원문 · 쓰던 답장 · 오류를 이어 쓰지 않는다
+  return <InquiryDetailBody key={props.id} {...props} />
+}
+
+function InquiryDetailBody({
   api,
   id,
   can = allowAll,
@@ -40,7 +45,9 @@ export function AdminInquiryDetail({
   const reveal = useMutation({ mutationFn: () => api.revealReplyEmail(id) })
   const [draft, setDraft] = useState('')
   const [failure, setFailure] = useState<unknown>(null)
+  const [confirming, setConfirming] = useState(false)
   const handle = can(INQUIRY_PERMISSIONS.handle)
+  const mayReveal = can(INQUIRY_PERMISSIONS.reveal)
 
   if (detail.isPending) return <Skeleton label={labels.loading} />
   if (detail.isError) {
@@ -63,12 +70,14 @@ export function AdminInquiryDetail({
   }
 
   const row = detail.data
-  const send = (event: FormEvent) => {
+  const ask = (event: FormEvent) => {
     event.preventDefault()
-    const body = draft.trim()
-    if (!body) return
+    if (draft.trim()) setConfirming(true)
+  }
+  const send = () => {
+    setConfirming(false)
     setFailure(null)
-    reply.mutate(body, { onSuccess: () => setDraft(''), onError: setFailure })
+    reply.mutate(draft.trim(), { onSuccess: () => setDraft(''), onError: setFailure })
   }
   const showEmail = () => {
     setFailure(null)
@@ -87,7 +96,9 @@ export function AdminInquiryDetail({
         <dd>{labels.kind[row.kind]}</dd>
         <dt>{t.status}</dt>
         <dd>
-          <Badge tone={row.status === 'NEW' ? 'warning' : 'success'}>{labels.status[row.status]}</Badge>
+          <Badge tone={row.status === 'NEW' ? 'warning' : 'success'}>
+            {labels.status[row.status]}
+          </Badge>
         </dd>
         <dt>{t.created}</dt>
         <dd>{formatTime(row.createdAt)}</dd>
@@ -101,6 +112,7 @@ export function AdminInquiryDetail({
         <dd>{row.lang}</dd>
         <dt>{t.context}</dt>
         <dd>{row.context ?? '-'}</dd>
+        <dt>{t.account}</dt>
         <dd>{row.signedIn ? t.signedIn : t.guest}</dd>
         <dt>{t.email}</dt>
         <dd>
@@ -109,7 +121,7 @@ export function AdminInquiryDetail({
           ) : (
             <span className={styles.inline}>
               <span>{reveal.data ?? row.replyEmailMasked}</span>
-              {reveal.data === undefined && (
+              {mayReveal && reveal.data === undefined && (
                 <Button
                   variant="secondary"
                   size="sm"
@@ -135,7 +147,7 @@ export function AdminInquiryDetail({
         </section>
       ) : (
         handle && (
-          <form className={styles.page} onSubmit={send}>
+          <form className={styles.page} onSubmit={ask}>
             <Field label={t.reply.label}>
               {(control) => (
                 <Textarea
@@ -156,12 +168,27 @@ export function AdminInquiryDetail({
                 {t.reply.send}
               </Button>
             </div>
+            <ConfirmDialog
+              open={confirming}
+              onClose={() => setConfirming(false)}
+              onConfirm={send}
+              title={t.reply.confirm.title}
+              description={t.reply.confirm.description}
+              confirmLabel={t.reply.confirm.confirm}
+              cancelLabel={t.reply.confirm.cancel}
+              loadingLabel={labels.loading}
+            />
           </form>
         )
       )}
       {handle && (
         <div>
-          <Button variant="secondary" loading={status.isPending} loadingLabel={labels.loading} onClick={flip}>
+          <Button
+            variant="secondary"
+            loading={status.isPending}
+            loadingLabel={labels.loading}
+            onClick={flip}
+          >
             {row.status === 'NEW' ? t.markDone : t.markNew}
           </Button>
         </div>

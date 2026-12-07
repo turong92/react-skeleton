@@ -24,7 +24,14 @@ export type InquiryAdminLabels = {
     empty: string
     filter: string
     allStatuses: string
-    columns: { created: string; kind: string; body: string; email: string; status: string; open: string }
+    columns: {
+      created: string
+      kind: string
+      body: string
+      email: string
+      status: string
+      open: string
+    }
     open: string
     openTitle: (id: number) => string
     pagination: { label: string; previous: string; next: string; page: (n: number) => string }
@@ -36,6 +43,7 @@ export type InquiryAdminLabels = {
     handled: string
     language: string
     context: string
+    account: string
     signedIn: string
     guest: string
     body: string
@@ -50,6 +58,8 @@ export type InquiryAdminLabels = {
       label: string
       send: string
       sentAt: (when: string) => string
+      /** 보내기 전 확인 창 - 되돌릴 수 없다는 것을 말한다 */
+      confirm: { title: string; description: string; confirm: string; cancel: string }
     }
   }
 }

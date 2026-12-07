@@ -43,6 +43,7 @@ export const defaultInquiryAdminLabels: InquiryAdminLabels = {
     handled: 'Handled',
     language: 'Language',
     context: 'Sent from',
+    account: 'Account',
     signedIn: 'Signed in',
     guest: 'Guest',
     body: 'Message',
@@ -57,6 +58,13 @@ export const defaultInquiryAdminLabels: InquiryAdminLabels = {
       label: 'Your reply',
       send: 'Send reply',
       sentAt: (when) => `Replied ${when}`,
+      confirm: {
+        title: 'Send this reply?',
+        description:
+          'Once it is sent you cannot edit or take it back, and this inquiry gets no second reply.',
+        confirm: 'Send it',
+        cancel: 'Keep editing',
+      },
     },
   },
 }

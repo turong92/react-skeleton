@@ -88,7 +88,11 @@ export function AdminInquiries({
             rowKey={(row) => String(row.id)}
             empty={<EmptyState title={t.empty} headingLevel={2} />}
             columns={[
-              { key: 'created', header: t.columns.created, render: (row) => formatTime(row.createdAt) },
+              {
+                key: 'created',
+                header: t.columns.created,
+                render: (row) => formatTime(row.createdAt),
+              },
               { key: 'kind', header: t.columns.kind, render: (row) => labels.kind[row.kind] },
               {
                 key: 'body',

@@ -43,6 +43,7 @@ export const koInquiryAdminLabels: InquiryAdminLabels = {
     handled: '처리한 때',
     language: '언어',
     context: '보낸 곳',
+    account: '계정',
     signedIn: '로그인함',
     guest: '비로그인',
     body: '내용',
@@ -57,6 +58,12 @@ export const koInquiryAdminLabels: InquiryAdminLabels = {
       label: '답장 내용',
       send: '답장 보내기',
       sentAt: (when) => `${when}에 답했어요`,
+      confirm: {
+        title: '이 답장을 보낼까요?',
+        description: '한 번 보내면 고치거나 거둘 수 없고, 이 문의에는 다시 답할 수 없어요.',
+        confirm: '보낼게요',
+        cancel: '더 고칠게요',
+      },
     },
   },
 }

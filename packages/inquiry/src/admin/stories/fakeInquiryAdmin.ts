@@ -65,7 +65,12 @@ export function createFakeInquiryAdmin(initial: AdminInquiry[] = seed()) {
     basePath: '/admin/inquiries',
     list: async ({ status, page, size }) => {
       const matched = rows.filter((r) => !status || r.status === status)
-      return { items: matched.slice(page * size, (page + 1) * size), total: matched.length, page, size }
+      return {
+        items: matched.slice(page * size, (page + 1) * size),
+        total: matched.length,
+        page,
+        size,
+      }
     },
     get: async (id) => find(id),
     reply: async (id, body) => {
@@ -73,7 +78,8 @@ export function createFakeInquiryAdmin(initial: AdminInquiry[] = seed()) {
       if (row.reply) throw problem(409, ErrorCodes.INQUIRY_ALREADY_REPLIED)
       return put({ ...row, status: 'DONE', handledAt: at, reply: { body, at } })
     },
-    setStatus: async (id, status) => put({ ...find(id), status, handledAt: status === 'DONE' ? at : null }),
+    setStatus: async (id, status) =>
+      put({ ...find(id), status, handledAt: status === 'DONE' ? at : null }),
     revealReplyEmail: async (id) => {
       find(id)
       return 'hana@example.com'

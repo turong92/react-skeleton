@@ -65,13 +65,16 @@ export const LoadFailed: Story = {
 }
 
 export const DetailRevealAndReply: StoryObj<typeof AdminInquiryDetail> = {
-  render: () => <AdminInquiryDetail api={createFakeInquiryAdmin().api} id={3} labels={koInquiryAdminLabels} />,
+  render: () => (
+    <AdminInquiryDetail api={createFakeInquiryAdmin().api} id={3} labels={koInquiryAdminLabels} />
+  ),
   play: async ({ canvas, userEvent }) => {
     await expect(await canvas.findByText('ha***@example.com')).toBeVisible()
     await userEvent.click(canvas.getByRole('button', { name: '보기' }))
     await expect(await canvas.findByText('hana@example.com')).toBeVisible()
     await userEvent.type(canvas.getByLabelText('답장 내용'), '곧 고칠게요.')
     await userEvent.click(canvas.getByRole('button', { name: '답장 보내기' }))
+    await userEvent.click(await canvas.findByRole('button', { name: '보낼게요' }))
     await expect(await canvas.findByText(/에 답했어요/)).toBeVisible()
   },
 }

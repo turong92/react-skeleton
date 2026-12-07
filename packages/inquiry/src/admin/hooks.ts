@@ -30,8 +30,7 @@ export const useInquiryAdminList = (
 ) =>
   useQuery({
     queryKey: inquiryAdminKeys.list(api.basePath, status, page),
-    queryFn: () =>
-      api.list({ ...(status ? { status } : {}), page, size: INQUIRY_ADMIN_PAGE_SIZE }),
+    queryFn: () => api.list({ ...(status ? { status } : {}), page, size: INQUIRY_ADMIN_PAGE_SIZE }),
     ...READ,
   })
 

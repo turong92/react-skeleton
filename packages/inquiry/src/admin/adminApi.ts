@@ -7,7 +7,11 @@ import type { AdminInquiry, AdminInquiryPage, AdminInquiryStatus } from './types
 export type InquiryAdminApi = {
   basePath: string
   /** `status` 가 없으면 전체. `page` 는 0 부터 */
-  list: (query: { status?: AdminInquiryStatus; page: number; size: number }) => Promise<AdminInquiryPage>
+  list: (query: {
+    status?: AdminInquiryStatus
+    page: number
+    size: number
+  }) => Promise<AdminInquiryPage>
   get: (id: number) => Promise<AdminInquiry>
   /** 답을 남기고 처리됨으로 바꾼다. 이미 답이 있으면 409 `INQUIRY.ALREADY_REPLIED` */
   reply: (id: number, body: string) => Promise<AdminInquiry>

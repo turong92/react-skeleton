@@ -113,6 +113,32 @@ export const AdvertisingTypeWarnsAboutConsentAndNight: Story = {
   },
 }
 
+/** `preview` 를 주면 쓰기 칸 옆에 받는 사람에게 보일 모양이 뜬다 - 광고 종류면 표기·수신거부 줄, 푸시를 고르면 폰 알림 카드 */
+export const PreviewFollowsTheDraft: Story = {
+  render: (args) => (
+    <AdminBroadcastEditor
+      {...args}
+      api={createFakeBroadcastAdmin().api}
+      preview={{ appName: '예시앱', optOutText: '수신거부: 설정 > 알림' }}
+    />
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const preview = within(
+      await canvas.findByRole('complementary', { name: '받는 사람에게 이렇게 보여요' }),
+    )
+    // 푸시를 안 골랐으니 알림함 줄만 있다
+    await expect(preview.queryByRole('group', { name: '폰 알림 미리보기' })).toBeNull()
+    await userEvent.type(await canvas.findByLabelText(/^제목/), '새 소식')
+    await expect(preview.getByText('새 소식')).toBeVisible()
+    await userEvent.selectOptions(canvas.getByLabelText(/^종류/), '팁 소식 (광고)')
+    await userEvent.click(canvas.getByRole('checkbox', { name: /푸시/ }))
+    const phone = within(await preview.findByRole('group', { name: '폰 알림 미리보기' }))
+    await expect(phone.getByText('(광고)')).toBeVisible()
+    await expect(phone.getByText('수신거부: 설정 > 알림')).toBeVisible()
+    await expect(phone.getByText('예시앱 · 지금')).toBeVisible()
+  },
+}
+
 export const TestSendSavesADraftOnce: Story = {
   render: (args) => {
     const fake = createFakeBroadcastAdmin()

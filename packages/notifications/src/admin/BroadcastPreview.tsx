@@ -36,10 +36,14 @@ export function BroadcastPreview({
   labels,
 }: BroadcastPreviewProps) {
   const { appName, appIcon, advertisingPrefix = '(광고)', optOutText } = branding
+  // 서버 `brand()` 와 같게 - 제목은 다듬어 보내고 본문은 그대로 보낸다. 표기·수신거부 줄이 이미 있으면 다시 붙이지 않는다
   const shownTitle = title.trim()
-  const shownBody = body.trim()
-  const prefix = advertising ? advertisingPrefix : ''
-  const optOut = advertising && optOutText ? optOutText : ''
+  const shownBody = body.trim() ? body : ''
+  const prefixText = advertisingPrefix.trim()
+  const prefix =
+    advertising && prefixText && !shownTitle.startsWith(prefixText) ? advertisingPrefix : ''
+  const optOut = advertising && optOutText && !shownBody.endsWith(optOutText) ? optOutText : ''
+  const emptyTitle = <span className={styles.placeholder}>{labels.emptyTitle}</span>
 
   const item: NotificationItem = {
     id: 'preview',
@@ -48,7 +52,7 @@ export function BroadcastPreview({
     topic: 'preview',
     type: 'preview',
     severity: 'INFO',
-    title: [prefix, shownTitle || labels.emptyTitle].filter(Boolean).join(' '),
+    title: shownTitle || labels.emptyTitle,
     message: null,
     payload: {},
     createdAt: new Date(0).toISOString(),
@@ -63,7 +67,7 @@ export function BroadcastPreview({
       {push && (
         <section className={styles.section}>
           <h3 className={styles.sub}>{labels.pushHeading}</h3>
-          <div className={styles.phone} role="img" aria-label={labels.pushLabel}>
+          <div className={styles.phone} role="group" aria-label={labels.pushLabel}>
             <div className={styles.noti}>
               <div className={styles.icon} aria-hidden="true">
                 {typeof appIcon === 'string' ? (
@@ -77,11 +81,7 @@ export function BroadcastPreview({
               </div>
               <div className={styles.title}>
                 {prefix && <span className={styles.ad}>{prefix} </span>}
-                {shownTitle ? (
-                  shownTitle
-                ) : (
-                  <span className={styles.placeholder}>{labels.emptyTitle}</span>
-                )}
+                {shownTitle || emptyTitle}
               </div>
               <div className={styles.body}>
                 {shownBody ? (
@@ -102,6 +102,12 @@ export function BroadcastPreview({
             items={[item]}
             formatTime={() => labels.now}
             describe={() => ({
+              title: (
+                <>
+                  {prefix && `${prefix} `}
+                  {shownTitle || emptyTitle}
+                </>
+              ),
               message:
                 shownBody || optOut ? (
                   <>

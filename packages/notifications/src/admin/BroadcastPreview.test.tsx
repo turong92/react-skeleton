@@ -60,6 +60,33 @@ describe('BroadcastPreview', () => {
     expect(html).toContain(labels.emptyBody)
   })
 
+  it('빈 제목 안내는 폰 카드와 알림함 모두에서 흐린 글씨다', () => {
+    const html = render({ title: '', body: 'x' })
+    const dim = new RegExp(`<span class="[^"]*placeholder[^"]*">${labels.emptyTitle}</span>`, 'g')
+    expect(html.match(dim)).toHaveLength(2)
+  })
+
+  it('폰 카드는 그림이 아니라 묶음(group)으로 낭독된다', () => {
+    const html = render()
+    expect(html).toContain('role="group"')
+    expect(html).not.toContain('role="img"')
+  })
+
+  it('서버처럼 제목에 광고 표기가 이미 있거나 본문 끝에 수신거부 줄이 이미 있으면 다시 붙이지 않는다', () => {
+    const html = render({
+      advertising: true,
+      title: '[AD] 새 소식',
+      body: '본문\n수신거부: 설정',
+      branding: { appName: '예시앱', advertisingPrefix: '[AD]', optOutText: '수신거부: 설정' },
+    })
+    expect(html.match(/\[AD\]/g)).toHaveLength(2)
+    expect(html.match(/수신거부: 설정/g)).toHaveLength(2)
+  })
+
+  it('본문은 다듬지 않은 보낼 값 그대로 그린다', () => {
+    expect(render({ body: '  들여쓴 본문' })).toContain('  들여쓴 본문')
+  })
+
   it('앱 아이콘 주소를 주면 이미지로, 안 주면 앱 이름 첫 글자로 그린다', () => {
     expect(render({ branding: { appName: '예시앱', appIcon: '/icon.png' } })).toContain(
       'src="/icon.png"',

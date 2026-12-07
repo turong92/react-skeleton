@@ -78,7 +78,7 @@ SSE 심장박동(백엔드 `notification-sse` 의 `heartbeat`)을 켰다면 `use
 | `koBroadcastAdminLabels` · `defaultBroadcastAdminLabels`                 | 문구 전부는 `labels` prop(기본 영어). 종류 이름은 앱이 `typeLabels` 로 준다(서버는 코드만 안다)                                                                                                                                                                               |
 
 - **「나에게 테스트」 단추 끄기.** `<AdminBroadcastEditor allowTest={false} />` 면 단추와 그 안내가 사라진다(기본 `true`). 푸시 같은 채널이 없어 테스트가 어디에도 도착하지 않는 앱(일만 넣는 운영 도구)이 쓴다.
-- **미리보기.** `<AdminBroadcastEditor preview={{ appName, appIcon?, advertisingPrefix?, optOutText? }} />` 면 쓰기 칸 옆에 받는 사람에게 보일 모양이 뜬다 — 폰 알림 카드(푸시 채널을 골랐을 때만)와 앱 안 알림함 한 줄(`NotificationList` 그대로). 입력 · 종류 · 채널에 따라 바로 바뀌고, 광고 종류면 서버가 붙이는 대로 제목 앞 표기와 본문 끝 수신거부 줄이 붙는다. `advertisingPrefix`(기본 「(광고)」)·`optOutText` 는 서버의 `advertising.title-prefix` · `body-suffix` 와 같은 값을 앱이 준다(`/options` 에 없다). `preview` 를 안 주면 미리보기가 없다. 낱개는 `BroadcastPreview`, 문구는 `labels.preview`.
+- **미리보기.** `<AdminBroadcastEditor preview={{ appName, appIcon?, advertisingPrefix?, optOutText? }} />` 면 쓰기 칸 옆에 받는 사람에게 보일 모양이 뜬다 — 폰 알림 카드(푸시 채널을 골랐을 때만)와 앱 안 알림함 한 줄(`NotificationList` 그대로). 입력 · 종류 · 채널에 따라 바로 바뀌고, 광고 종류면 서버가 붙이는 대로 제목 앞 표기와 본문 끝 수신거부 줄이 붙는다. `advertisingPrefix`(기본 「(광고)」 - 서버 기본값을 따름)·`optOutText` 는 서버의 `advertising.title-prefix` · `body-suffix` 와 같은 값을 앱이 준다(`/options` 에 없다). `preview` 를 안 주면 미리보기가 없다. 낱개는 `BroadcastPreview`, 문구는 `labels.preview`.
 - **푸시 클릭은 알림함 읽음과 따로 센다.** 클릭 칸은 `@skeleton/push` 의 서비스 워커가 보고한 열람(`channels.push.opened`)이고 「성공 대비 %」를 힌트로 보인다. 알림함 읽음은 저장 대비 %.
 - **임시 저장은 한 번만 만든다.** 「나에게 테스트」 → 「보내기」처럼 이어 눌러도 초안은 하나(이미 만든 id 로 고친다).
 - 상태를 바꾸는 호출(`send` · `unschedule` · `cancel` · `resume`)은 본문을 읽지 않는다(성공이면 상세를 다시 읽는다).

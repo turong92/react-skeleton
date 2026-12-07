@@ -30,5 +30,18 @@ const turnstile = useTurnstileToken()
 - 백엔드 사람 확인은 기본이 **통과**다. 켜지 않았다면 `captcha` 를 주지 않는다(서버가 토큰을 보지 않는다).
 - `context` 는 앱이 붙이는 ≤100자 문자열이다(어느 화면에서 왔는지) — 서버는 뜻을 모르고 운영자 목록에 그대로 보인다.
 - 오류 코드는 `INQUIRY.INVALID` · `INQUIRY.CAPTCHA_FAILED` · `INQUIRY.TOO_MANY`(`@skeleton/api-client` 의 `ErrorCodes`).
-- 운영자 화면(목록 · 처리 표시)은 이 패키지에 없다 — 서버의 `GET /api/v1/admin/inquiries` · `PUT …/{id}/status` 를 앱이 `Table` 로 만든다.
-- 스토리: `Packages/inquiry/ContactForm` · `Packages/inquiry/FaqList`.
+- 스토리: `Packages/inquiry/ContactForm` · `Packages/inquiry/FaqList` · `Packages/inquiry/admin/AdminInquiries`.
+
+## 운영 화면 `@skeleton/inquiry/admin`
+
+운영자가 문의를 읽고 답한다. 데이터는 `InquiryAdminApi`(`list` · `get` · `reply` · `setStatus` · `revealReplyEmail`)로 받는다 — HTTP 모양을 이 패키지가 정하지 않는다. 서버의 `GET /api/v1/admin/inquiries` 는 쪽 없이 줄 수 있고 이메일 원문을 그대로 주므로, 앱이 어댑터에서 이메일을 가리고(`replyEmailMasked`) 원문은 `revealReplyEmail` 로만 내준다. 어드민이 DB 를 직접 읽는다면 그쪽에서 채워도 된다.
+
+| 이름                                                      | 하는 일                                                                                                                                     |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AdminInquiries`                                          | 목록 — 상태(기본 처리 전 · 처리됨 · 전체)로 거르고 쪽을 넘긴다. 줄마다 가린 이메일 · 「열기」(`onOpen(id)`, 라우팅은 앱)                      |
+| `AdminInquiryDetail`                                      | 상세 — 본문 · 가린 이메일(「보기」를 눌러야 원문, 서버가 열람을 기록한다) · 답장 쓰기 · 처리 표시. 문의당 답은 하나라 답이 있으면 칸이 사라진다 |
+| `INQUIRY_PERMISSIONS`                                     | `inquiry.read` · `inquiry.handle`. `can(key)` 가 `handle` 을 거절하면 답장 칸과 처리 단추가 숨는다 — 판정은 서버가 다시 한다                 |
+| `useInquiryAdminList` · `useInquiryAdminDetail` · `useInquiryAdminMutation` | TanStack Query 훅(staleTime 60초 · 재시도 1회). 바꾸고 나면(실패해도) 이 `basePath` 의 조회를 다시 읽는다                          |
+| `defaultInquiryAdminLabels` · `koInquiryAdminLabels`      | 문구(prop `labels` 로 일부만 바꿔도 된다)                                                                                                   |
+
+오류: 답이 이미 있으면(409 `INQUIRY.ALREADY_REPLIED`) 안내하고 상세를 다시 읽는다. 없는 문의(404 `INQUIRY.NOT_FOUND`)와, 목록 조회의 404(운영 경로가 꺼진 서버)는 따로 말한다. 403 은 권한 없음.

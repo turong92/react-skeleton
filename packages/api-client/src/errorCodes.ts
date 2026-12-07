@@ -236,6 +236,12 @@ export const ErrorCodes = {
   INQUIRY_CAPTCHA_FAILED: 'INQUIRY.CAPTCHA_FAILED',
   INQUIRY_TOO_MANY: 'INQUIRY.TOO_MANY',
   INQUIRY_NOT_FOUND: 'INQUIRY.NOT_FOUND',
+  /** 운영: 이미 답한 문의에 또 답함 409 */
+  INQUIRY_ALREADY_REPLIED: 'INQUIRY.ALREADY_REPLIED',
+
+  // modules/job-queue-jdbc JobErrorCode — 운영: 없는 작업 404 · DEAD 가 아닌 작업을 다시 시도 409
+  JOB_NOT_FOUND: 'JOB.NOT_FOUND',
+  JOB_NOT_RETRYABLE: 'JOB.NOT_RETRYABLE',
 } as const
 
 export type ErrorCodeValue = (typeof ErrorCodes)[keyof typeof ErrorCodes]

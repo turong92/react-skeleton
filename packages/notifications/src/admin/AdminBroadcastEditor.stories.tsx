@@ -139,6 +139,33 @@ export const PreviewFollowsTheDraft: Story = {
   },
 }
 
+/** 제목이 비면 알림함 줄과 폰 카드 모두 안내 문구가 제목보다 흐린 색이다(계산된 색으로 잰다) */
+export const PreviewEmptyTitleHintIsDim: Story = {
+  render: (args) => (
+    <AdminBroadcastEditor
+      {...args}
+      api={createFakeBroadcastAdmin().api}
+      preview={{ appName: '예시앱' }}
+    />
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const preview = within(
+      await canvas.findByRole('complementary', { name: '받는 사람에게 이렇게 보여요' }),
+    )
+    const colorOf = (el: Element) => getComputedStyle(el).color
+    const hint = '제목을 쓰면 여기에 보여요'
+    await userEvent.click(await canvas.findByRole('checkbox', { name: /푸시/ }))
+    const hints = await preview.findAllByText(hint)
+    await expect(hints).toHaveLength(2)
+    const hintColors = hints.map(colorOf)
+    await userEvent.type(await canvas.findByLabelText(/^제목/), '새 소식')
+    const titles = preview.getAllByText('새 소식')
+    await expect(titles).toHaveLength(2)
+    // 안내는 같은 자리에 쓴 제목과 색이 달라야 한다(알림함 · 폰 카드 차례로)
+    titles.forEach((t, i) => expect(hintColors[i]).not.toBe(colorOf(t)))
+  },
+}
+
 export const TestSendSavesADraftOnce: Story = {
   render: (args) => {
     const fake = createFakeBroadcastAdmin()

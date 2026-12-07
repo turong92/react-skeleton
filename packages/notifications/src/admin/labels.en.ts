@@ -109,6 +109,7 @@ export const defaultBroadcastAdminLabels: BroadcastAdminLabels = {
     emptyTitle: 'Write a title and it shows up here',
     emptyBody: 'The message shows up here',
     pushLabel: 'Phone notification preview',
+    wrapNote: 'Line breaks differ a little from device to device',
   },
   confirm: {
     sendTitle: 'Send this announcement?',

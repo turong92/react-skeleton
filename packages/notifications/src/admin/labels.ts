@@ -105,6 +105,8 @@ export type BroadcastAdminLabels = {
     emptyBody: string
     /** 폰 알림 카드의 낭독 이름 */
     pushLabel: string
+    /** 폰 카드 밑 한 줄 안내 - 기기마다 줄바꿈이 다르다 */
+    wrapNote: string
   }
   confirm: {
     sendTitle: string

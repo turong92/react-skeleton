@@ -107,6 +107,7 @@ export const koBroadcastAdminLabels: BroadcastAdminLabels = {
     emptyTitle: '제목을 쓰면 여기에 보여요',
     emptyBody: '내용을 쓰면 여기에 보여요',
     pushLabel: '폰 알림 미리보기',
+    wrapNote: '기기마다 줄바꿈이 조금 달라요',
   },
   confirm: {
     sendTitle: '이 공지를 보낼까요?',

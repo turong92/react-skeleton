@@ -132,7 +132,11 @@ export const PreviewFollowsTheDraft: Story = {
     await expect(preview.getByText('새 소식')).toBeVisible()
     await userEvent.selectOptions(canvas.getByLabelText(/^종류/), '팁 소식 (광고)')
     await userEvent.click(canvas.getByRole('checkbox', { name: /푸시/ }))
-    const phone = within(await preview.findByRole('group', { name: '폰 알림 미리보기' }))
+    const phoneBox = await preview.findByRole('group', { name: '폰 알림 미리보기' })
+    // 칸이 넓어도 실제 폰 폭(360px)을 넘지 않는다
+    await expect(phoneBox.getBoundingClientRect().width).toBeLessThanOrEqual(360)
+    await expect(preview.getByText('기기마다 줄바꿈이 조금 달라요')).toBeVisible()
+    const phone = within(phoneBox)
     await expect(phone.getByText('(광고)')).toBeVisible()
     await expect(phone.getByText('수신거부: 설정 > 알림')).toBeVisible()
     await expect(phone.getByText('예시앱 · 지금')).toBeVisible()

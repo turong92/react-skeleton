@@ -83,6 +83,21 @@ describe('BroadcastPreview', () => {
     expect(html.match(/수신거부: 설정/g)).toHaveLength(2)
   })
 
+  it('폰 카드 밑에 기기마다 줄바꿈이 다르다는 안내가 한 줄 있고, 푸시가 아니면 없다', () => {
+    expect(render()).toContain(labels.wrapNote)
+    expect(render({ push: false })).not.toContain(labels.wrapNote)
+  })
+
+  it('수신거부 줄은 본문과 같은 덩어리(2줄 자르기 안)에 들어간다', () => {
+    const html = render({
+      advertising: true,
+      branding: { appName: '예시앱', optOutText: '수신거부: 설정' },
+    })
+    const body = /<div class="[^"]*_body_[^"]*">(.*?)<\/div>/.exec(html)![1]!
+    expect(body).toContain('오늘 밤 열 시에 만나요')
+    expect(body).toContain('수신거부: 설정')
+  })
+
   it('본문은 다듬지 않은 보낼 값 그대로 그린다', () => {
     expect(render({ body: '  들여쓴 본문' })).toContain('  들여쓴 본문')
   })

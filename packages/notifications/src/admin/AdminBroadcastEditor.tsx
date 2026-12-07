@@ -22,6 +22,7 @@ import {
   useBroadcastOptions,
   useSettled,
 } from './hooks'
+import { BroadcastPreview, type BroadcastPreviewBranding } from './BroadcastPreview'
 import type { BroadcastAdminLabels } from './labels'
 import { allowAll, BROADCAST_PERMISSIONS, type CanFn } from './permissions'
 import type { Broadcast, BroadcastInput, BroadcastOptions } from './types'
@@ -57,6 +58,8 @@ export type AdminBroadcastEditorProps = {
   typeLabels?: Record<string, string>
   /** 「나에게 테스트」 단추를 둔다(기본 true). 푸시 같은 채널이 없어 테스트가 어디에도 도착하지 않는 앱은 끈다 */
   allowTest?: boolean
+  /** 받는 사람에게 보일 모양(폰 알림 · 앱 안 알림함)을 쓰기 칸 옆에 보인다. 앱 이름 · 아이콘 · 광고 표기를 앱이 채운다 - 없으면 미리보기를 안 그린다 */
+  preview?: BroadcastPreviewBranding
   /** 임시 저장했다 */
   onSaved?: (id: string) => void
   /** 보내기(또는 예약)가 받아들여졌다 - 보통 상세로 간다 */
@@ -141,6 +144,7 @@ function EditorForm({
   workspaceChoices,
   typeLabels = {},
   allowTest = true,
+  preview,
   onSaved,
   onSent,
   onCancel,
@@ -250,160 +254,179 @@ function EditorForm({
   return (
     <div className={styles.page}>
       <PageHeader title={id ? t.editTitle : t.createTitle} />
-      <form
-        className={styles.form}
-        onSubmit={(event) => {
-          event.preventDefault()
-          guarded(() => setConfirming(true))()
-        }}
-      >
-        {error && <Alert tone="danger">{error}</Alert>}
-        {notice && <Alert tone="success">{notice}</Alert>}
-        {showProblems && problems.length > 0 && (
-          <Alert tone="warning" title={t.problems.title}>
-            {problems.join(' ')}
-          </Alert>
-        )}
-        <Field label={t.type} required>
-          {(control) => (
-            <Select
-              {...control}
-              value={draft.type}
-              onChange={(event) => patch({ type: event.target.value })}
-            >
-              {options.types.map((x) => (
-                <option key={x.type} value={x.type}>
-                  {typeLabels[x.type] ?? x.type}
-                </option>
-              ))}
-            </Select>
+      <div className={preview ? styles.split : undefined}>
+        <form
+          className={styles.form}
+          onSubmit={(event) => {
+            event.preventDefault()
+            guarded(() => setConfirming(true))()
+          }}
+        >
+          {error && <Alert tone="danger">{error}</Alert>}
+          {notice && <Alert tone="success">{notice}</Alert>}
+          {showProblems && problems.length > 0 && (
+            <Alert tone="warning" title={t.problems.title}>
+              {problems.join(' ')}
+            </Alert>
           )}
-        </Field>
-        {advertising && <Alert tone="info">{t.advertisingNotice}</Alert>}
-        <Field label={t.title} required>
-          {(control) => (
-            <Input
-              {...control}
-              value={draft.title}
-              maxLength={TITLE_MAX}
-              onChange={(event) => patch({ title: event.target.value })}
-            />
-          )}
-        </Field>
-        <Field label={t.body} hint={t.bodyCount(draft.body.length, BODY_MAX)}>
-          {(control) => (
-            <Textarea
-              {...control}
-              value={draft.body}
-              maxLength={BODY_MAX}
-              rows={5}
-              onChange={(event) => patch({ body: event.target.value })}
-            />
-          )}
-        </Field>
-        <Field label={t.link} hint={t.linkHint}>
-          {(control) => (
-            <Input
-              {...control}
-              value={draft.link}
-              autoComplete="off"
-              spellCheck={false}
-              onChange={(event) => patch({ link: event.target.value })}
-            />
-          )}
-        </Field>
-        <fieldset className={styles.group}>
-          <legend>{t.audience}</legend>
-          <Field label={t.audienceKind}>
+          <Field label={t.type} required>
             {(control) => (
               <Select
                 {...control}
-                value={draft.audienceKind}
-                onChange={(event) => patch({ audienceKind: event.target.value, audienceParam: '' })}
+                value={draft.type}
+                onChange={(event) => patch({ type: event.target.value })}
               >
-                {options.audiences.map((a) => (
-                  <option key={a.kind} value={a.kind}>
-                    {labels.audienceKinds[a.kind] ?? a.kind}
+                {options.types.map((x) => (
+                  <option key={x.type} value={x.type}>
+                    {typeLabels[x.type] ?? x.type}
                   </option>
                 ))}
               </Select>
             )}
           </Field>
-          {paramKind !== 'NONE' && (
-            <ParamField
-              label={t.audienceParam[paramKind]}
-              value={draft.audienceParam}
-              choices={
-                paramKind === 'ROLE'
-                  ? roleChoices
-                  : paramKind === 'WORKSPACE'
-                    ? workspaceChoices
-                    : undefined
-              }
-              onChange={(audienceParam) => patch({ audienceParam })}
-            />
-          )}
-          <p className={styles.count} role="status">
-            {!audienceReady
-              ? ''
-              : !countCurrent || count.isPending
-                ? t.audienceCountLoading
-                : count.isError
-                  ? t.audienceCountFailed
-                  : t.audienceCount(count.data.count)}
-          </p>
-        </fieldset>
-        <fieldset className={styles.group}>
-          <legend>{t.channels}</legend>
-          <Checkbox label={t.inboxAlways} checked disabled readOnly />
-          {options.channels.map((channel) => (
-            <Checkbox
-              key={channel}
-              label={channelName(channel)}
-              description={pushLocked(channel) ? t.pushLocked : undefined}
-              checked={channels.includes(channel)}
-              disabled={pushLocked(channel)}
-              onChange={(event) =>
-                patch({
-                  channels: event.target.checked
-                    ? [...channels, channel]
-                    : channels.filter((c) => c !== channel),
-                })
-              }
-            />
-          ))}
-        </fieldset>
-        <Field label={t.when}>
-          {(control) => (
-            <Select
-              {...control}
-              value={draft.scheduled ? 'schedule' : 'now'}
-              onChange={(event) => patch({ scheduled: event.target.value === 'schedule' })}
-            >
-              <option value="now">{t.now}</option>
-              <option value="schedule">{t.schedule}</option>
-            </Select>
-          )}
-        </Field>
-        {draft.scheduled && (
-          <Field label={t.scheduledAt} hint={t.scheduledAtHint(timeZone)} required>
+          {advertising && <Alert tone="info">{t.advertisingNotice}</Alert>}
+          <Field label={t.title} required>
             {(control) => (
               <Input
                 {...control}
-                type="datetime-local"
-                value={draft.scheduledAt}
-                onChange={(event) => patch({ scheduledAt: event.target.value })}
+                value={draft.title}
+                maxLength={TITLE_MAX}
+                onChange={(event) => patch({ title: event.target.value })}
               />
             )}
           </Field>
-        )}
-        {nightWarning && <Alert tone="warning">{t.nightWarning}</Alert>}
-        {advertising && allowTest && <Alert tone="info">{t.testAdvertising}</Alert>}
-        <div className={styles.row}>
-          <Button type="submit" disabled={busy}>
-            {draft.scheduled ? t.sendScheduled : t.send}
-          </Button>
-          {allowTest && (
+          <Field label={t.body} hint={t.bodyCount(draft.body.length, BODY_MAX)}>
+            {(control) => (
+              <Textarea
+                {...control}
+                value={draft.body}
+                maxLength={BODY_MAX}
+                rows={5}
+                onChange={(event) => patch({ body: event.target.value })}
+              />
+            )}
+          </Field>
+          <Field label={t.link} hint={t.linkHint}>
+            {(control) => (
+              <Input
+                {...control}
+                value={draft.link}
+                autoComplete="off"
+                spellCheck={false}
+                onChange={(event) => patch({ link: event.target.value })}
+              />
+            )}
+          </Field>
+          <fieldset className={styles.group}>
+            <legend>{t.audience}</legend>
+            <Field label={t.audienceKind}>
+              {(control) => (
+                <Select
+                  {...control}
+                  value={draft.audienceKind}
+                  onChange={(event) =>
+                    patch({ audienceKind: event.target.value, audienceParam: '' })
+                  }
+                >
+                  {options.audiences.map((a) => (
+                    <option key={a.kind} value={a.kind}>
+                      {labels.audienceKinds[a.kind] ?? a.kind}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+            {paramKind !== 'NONE' && (
+              <ParamField
+                label={t.audienceParam[paramKind]}
+                value={draft.audienceParam}
+                choices={
+                  paramKind === 'ROLE'
+                    ? roleChoices
+                    : paramKind === 'WORKSPACE'
+                      ? workspaceChoices
+                      : undefined
+                }
+                onChange={(audienceParam) => patch({ audienceParam })}
+              />
+            )}
+            <p className={styles.count} role="status">
+              {!audienceReady
+                ? ''
+                : !countCurrent || count.isPending
+                  ? t.audienceCountLoading
+                  : count.isError
+                    ? t.audienceCountFailed
+                    : t.audienceCount(count.data.count)}
+            </p>
+          </fieldset>
+          <fieldset className={styles.group}>
+            <legend>{t.channels}</legend>
+            <Checkbox label={t.inboxAlways} checked disabled readOnly />
+            {options.channels.map((channel) => (
+              <Checkbox
+                key={channel}
+                label={channelName(channel)}
+                description={pushLocked(channel) ? t.pushLocked : undefined}
+                checked={channels.includes(channel)}
+                disabled={pushLocked(channel)}
+                onChange={(event) =>
+                  patch({
+                    channels: event.target.checked
+                      ? [...channels, channel]
+                      : channels.filter((c) => c !== channel),
+                  })
+                }
+              />
+            ))}
+          </fieldset>
+          <Field label={t.when}>
+            {(control) => (
+              <Select
+                {...control}
+                value={draft.scheduled ? 'schedule' : 'now'}
+                onChange={(event) => patch({ scheduled: event.target.value === 'schedule' })}
+              >
+                <option value="now">{t.now}</option>
+                <option value="schedule">{t.schedule}</option>
+              </Select>
+            )}
+          </Field>
+          {draft.scheduled && (
+            <Field label={t.scheduledAt} hint={t.scheduledAtHint(timeZone)} required>
+              {(control) => (
+                <Input
+                  {...control}
+                  type="datetime-local"
+                  value={draft.scheduledAt}
+                  onChange={(event) => patch({ scheduledAt: event.target.value })}
+                />
+              )}
+            </Field>
+          )}
+          {nightWarning && <Alert tone="warning">{t.nightWarning}</Alert>}
+          {advertising && allowTest && <Alert tone="info">{t.testAdvertising}</Alert>}
+          <div className={styles.row}>
+            <Button type="submit" disabled={busy}>
+              {draft.scheduled ? t.sendScheduled : t.send}
+            </Button>
+            {allowTest && (
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={busy}
+                onClick={guarded(
+                  () =>
+                    void run(async () => {
+                      const saved = await save()
+                      await mutations.sendTest.mutateAsync(saved)
+                      setNotice(t.testSent)
+                    }),
+                )}
+              >
+                {t.test}
+              </Button>
+            )}
             <Button
               type="button"
               variant="secondary"
@@ -412,34 +435,29 @@ function EditorForm({
                 () =>
                   void run(async () => {
                     const saved = await save()
-                    await mutations.sendTest.mutateAsync(saved)
-                    setNotice(t.testSent)
+                    setNotice(t.saved)
+                    onSaved?.(saved)
                   }),
               )}
             >
-              {t.test}
+              {t.saveDraft}
             </Button>
-          )}
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={busy}
-            onClick={guarded(
-              () =>
-                void run(async () => {
-                  const saved = await save()
-                  setNotice(t.saved)
-                  onSaved?.(saved)
-                }),
-            )}
-          >
-            {t.saveDraft}
-          </Button>
-          <Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>
-            {labels.cancel}
-          </Button>
-        </div>
-      </form>
+            <Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>
+              {labels.cancel}
+            </Button>
+          </div>
+        </form>
+        {preview && (
+          <BroadcastPreview
+            title={draft.title}
+            body={draft.body}
+            advertising={advertising}
+            push={channels.includes('push')}
+            branding={preview}
+            labels={labels.preview}
+          />
+        )}
+      </div>
       <ConfirmDialog
         open={confirming}
         title={draft.scheduled ? labels.confirm.scheduleTitle : labels.confirm.sendTitle}

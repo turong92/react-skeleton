@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — `@skeleton/notifications/admin` 공지 쓰기 미리보기 (2026-12-07)
+
+- `<AdminBroadcastEditor preview={{ appName, appIcon?, advertisingPrefix?, optOutText? }} />` — 쓰기 칸 옆에 폰 알림 카드(푸시 채널을 고른 경우)와 앱 안 알림함 한 줄을 입력대로 바로 보인다. 광고 종류면 제목 앞 표기와 수신거부 줄 포함. `preview` 를 안 주면 지금과 같다. `BroadcastPreview` 내보냄, 문구 키 `preview` 묶음 추가(`BroadcastAdminLabels` 를 통째로 만드는 앱은 채운다).
+
 ### Added — `@skeleton/notifications` 공지 편집기 `allowTest` (2026-12-04)
 
 - `<AdminBroadcastEditor allowTest={false} />` 면 「나에게 테스트」 단추와 광고 테스트 안내를 숨긴다. 기본 `true`(지금과 같음).

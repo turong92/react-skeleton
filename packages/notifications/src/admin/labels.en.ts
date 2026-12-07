@@ -101,6 +101,15 @@ export const defaultBroadcastAdminLabels: BroadcastAdminLabels = {
     send: 'Send',
     sendScheduled: 'Schedule',
   },
+  preview: {
+    title: 'How it looks to the recipient',
+    pushHeading: 'Phone notification',
+    inboxHeading: 'In-app inbox',
+    now: 'now',
+    emptyTitle: 'Write a title and it shows up here',
+    emptyBody: 'The message shows up here',
+    pushLabel: 'Phone notification preview',
+  },
   confirm: {
     sendTitle: 'Send this announcement?',
     scheduleTitle: 'Schedule this announcement?',

@@ -306,6 +306,12 @@
   --switch-track-on: var(--teal);
   --switch-thumb: var(--surface);
 
+  /* Component · IconToggle */
+  --icon-toggle-duo-track: var(--device-bezel);
+  --icon-toggle-duo-track-on: var(--amber);
+  --icon-toggle-duo-knob: var(--qr-bg);
+  --icon-toggle-duo-ink: var(--qr-fg);
+
   /* Component · Badge */
   --badge-radius: var(--radius-full);
 

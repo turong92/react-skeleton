@@ -198,6 +198,25 @@ describe.skipIf(!has('packages/ui'))('Button affordance', () => {
   })
 })
 
+describe.skipIf(!has('packages/ui'))('IconToggle affordance', () => {
+  // 보이는 트랙은 64×32 · 52×26 그대로 두고, 투명한 진짜 입력이 위아래로 넓어져 누르는 자리를 채운다 — md 44px, sm 36px(거친 포인터 44px)
+  const toggle = css('packages/ui/src/IconToggle/IconToggle.module.css')
+
+  it('the input that takes the press is at least 44px tall on md, 36px on sm (44px on coarse pointers)', () => {
+    expect(px(value(body('.input', toggle), 'min-height'))).toBeGreaterThanOrEqual(44)
+    const sm = body(`.root[data-size='sm'] .input`, toggle)
+    expect(px(value(sm, 'min-height'))).toBeGreaterThanOrEqual(36)
+    const coarse = toggle.slice(toggle.indexOf('@media (pointer: coarse)'))
+    expect(
+      px(value(body(`.root[data-size='sm'] .input`, coarse), 'min-height')),
+    ).toBeGreaterThanOrEqual(44)
+  })
+
+  it('colours come from part tokens (--switch-* · --icon-toggle-*), not borrowed ones', () => {
+    expect(toggle).not.toMatch(/var\(--(amber|border-strong|qr-bg|qr-fg|device-bezel|on-inverse)\)/)
+  })
+})
+
 describe.skipIf(!has('packages/ui'))('ChoiceGroup affordance', () => {
   // 선택 묶음도 눌리는 것이다 — 고른 것은 색만이 아니라 테두리 · 바탕 · 안쪽 선으로 분명하고, 안 고른 칸의 hover 는 고른 칸과 다르며, 잠긴 것은 흐려진다
   const choice = css('packages/ui/src/ChoiceGroup/ChoiceGroup.module.css')

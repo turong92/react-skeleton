@@ -13,14 +13,17 @@
   height: 26px;
 }
 
-/* 진짜 입력이 트랙 전체를 덮어 누르기 · Space · 포커스를 맡는다 */
+/* 진짜 입력이 트랙 전체를 덮어 누르기 · Space · 포커스를 맡는다. 보이는 크기는 그대로, 투명한 입력만 위아래로 넓어 누르는 자리가 44px 이다(sm 은 36px, 거친 포인터에서 44px) */
 .input {
   position: absolute;
-  inset: 0;
+  top: 50%;
+  left: 0;
   z-index: 1;
   width: 100%;
   height: 100%;
+  min-height: 44px;
   margin: 0;
+  transform: translateY(-50%);
   opacity: 0;
   cursor: inherit;
 }
@@ -28,9 +31,9 @@
 .track {
   position: absolute;
   inset: 0;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--switch-track);
   border-radius: var(--radius-full);
-  background: var(--border-strong);
+  background: var(--switch-track);
   transition:
     background-color 120ms ease,
     border-color 120ms ease;
@@ -45,7 +48,7 @@
   width: 26px;
   height: 26px;
   border-radius: var(--radius-full);
-  background: var(--on-inverse);
+  background: var(--switch-thumb);
   color: var(--text-muted);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 30%, transparent);
   transition: transform 140ms ease;
@@ -67,8 +70,8 @@
 }
 
 .input:checked + .track {
-  border-color: var(--teal);
-  background: var(--teal);
+  border-color: var(--switch-track-on);
+  background: var(--switch-track-on);
 }
 
 .input:checked + .track .knob {
@@ -80,33 +83,32 @@
   transform: translateX(26px);
 }
 
-/* 낮/밤 쌍 — 켜짐(낮)은 호박색 트랙, 꺼짐(밤)은 두 테마 모두 어두운 트랙(--device-bezel)에 밝은 노브.
-   노브 · 달 색은 두 테마에서 값이 같은 --qr-bg · --qr-fg 를 빌려 밤 노브가 다크에서 어두워지지 않게 한다 */
+/* 낮/밤 쌍 — 켜짐(낮)은 호박색 트랙, 꺼짐(밤)은 두 테마 모두 어두운 트랙에 흰 노브. 값은 부품 토큰(--icon-toggle-duo-*) */
 .root[data-tone='duo'] .track {
-  border-color: var(--device-bezel);
-  background: var(--device-bezel);
+  border-color: var(--icon-toggle-duo-track);
+  background: var(--icon-toggle-duo-track);
 }
 
 .root[data-tone='duo'] .knob {
-  background: var(--qr-bg);
-  color: var(--qr-fg);
+  background: var(--icon-toggle-duo-knob);
+  color: var(--icon-toggle-duo-ink);
 }
 
 .root[data-tone='duo'] .input:checked + .track {
-  border-color: var(--amber);
-  background: var(--amber);
+  border-color: var(--icon-toggle-duo-track-on);
+  background: var(--icon-toggle-duo-track-on);
 }
 
 .root[data-tone='duo'] .input:checked + .track .knob {
-  color: var(--amber);
+  color: var(--icon-toggle-duo-ink);
 }
 
 .root:has(.input:not(:disabled)):hover .track {
-  border-color: var(--teal);
+  border-color: var(--switch-track-on);
 }
 
 .root[data-tone='duo']:has(.input:not(:disabled)):hover .track {
-  border-color: var(--amber);
+  border-color: var(--icon-toggle-duo-track-on);
 }
 
 .input:focus-visible + .track {
@@ -124,6 +126,16 @@
 
 .input:disabled + .track {
   opacity: 0.48;
+}
+
+.root[data-size='sm'] .input {
+  min-height: 36px;
+}
+
+@media (pointer: coarse) {
+  .root[data-size='sm'] .input {
+    min-height: 44px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

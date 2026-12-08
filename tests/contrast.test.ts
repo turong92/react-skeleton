@@ -97,6 +97,21 @@ const PAIRS: Pair[] = [
   { fg: '--text-muted', bg: '--field-bg', min: BODY, use: 'input placeholder' },
   { fg: '--text-muted', bg: '--overlay-bg', min: BODY, use: 'combobox message · disabled option' },
   { fg: '--teal', bg: '--choice-selected-bg', min: BODY, use: 'selected choice check mark' },
+  // IconToggle — 노브 위 그림(기본 tone 은 Switch 손잡이 위, duo 는 흰 노브 위)과 duo 노브 · 꺼진 트랙의 경계
+  { fg: '--text-muted', bg: '--switch-thumb', min: UI, use: 'IconToggle icon (off)' },
+  { fg: '--teal', bg: '--switch-thumb', min: UI, use: 'IconToggle icon (on)' },
+  {
+    fg: '--icon-toggle-duo-ink',
+    bg: '--icon-toggle-duo-knob',
+    min: UI,
+    use: 'IconToggle duo icon',
+  },
+  {
+    fg: '--icon-toggle-duo-knob',
+    bg: '--icon-toggle-duo-track',
+    min: UI,
+    use: 'IconToggle duo knob vs night track',
+  },
   // 2단계 인증 QR - 테마와 상관없이 같은 흰 바탕 · 어두운 모듈
   { fg: '--qr-fg', bg: '--qr-bg', min: BODY, use: 'two-factor QR code' },
   // UI 경계 · 포커스

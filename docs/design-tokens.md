@@ -320,6 +320,17 @@ Progress 막대.
 
 Switch · SwitchRow.
 
+### Component · IconToggle
+
+| token | light | dark | reference | purpose |
+|---|---|---|---|---|
+| `--icon-toggle-duo-track` | `#17201c` | `#212b27` | `--device-bezel` | 꺼진(밤) 트랙 |
+| `--icon-toggle-duo-track-on` | `#975c0f` | `#e0a24a` | `--amber` | 켜진(낮) 트랙 · hover 테두리 |
+| `--icon-toggle-duo-knob` | `#ffffff` | = | `--qr-bg` | 노브 — 테마와 상관없이 흰색 |
+| `--icon-toggle-duo-ink` | `#111413` | = | `--qr-fg` | 노브 위 해 · 달 그림 — 흰 노브 위에서 두 테마 모두 대비가 높다 |
+
+IconToggle 의 낮/밤 쌍(tone=duo) — 기본 tone 은 Switch 의 손잡이(--switch-*)를 그대로 쓴다. 노브는 두 테마에서 같은 흰색이라 밤(꺼짐)이 다크에서도 어두운 트랙 위에 밝게 읽힌다.
+
 ### Component · Badge
 
 | token | light | dark | reference | purpose |

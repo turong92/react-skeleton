@@ -561,6 +561,13 @@ export const COMPONENT_PROPS: Record<string, (ctx: FixtureContext) => Record<str
     onChange: () => undefined,
   }),
   'ui#Switch': () => ({ label: 'Notify me' }),
+  'ui#IconToggle': () => ({
+    label: 'Sound',
+    checked: false,
+    onChange: noop,
+    onIcon: 'on',
+    offIcon: 'off',
+  }),
   'ui#Tabs': () => ({
     'aria-label': 'Sections',
     items: [

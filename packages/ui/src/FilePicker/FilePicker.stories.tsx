@@ -109,3 +109,40 @@ export const Dark: Story = {
     await expect(canvas.getByRole('alert')).toBeVisible()
   },
 }
+
+/** 큰 상자 없이 작은 버튼 하나 — 이미 내용이 있는 화면의 줄 안에 둔다. 형식 안내는 버튼의 `title` 과 설명으로만 간다 */
+export const Compact: Story = {
+  args: { compact: true, title: undefined },
+  play: async ({ canvas, args, userEvent }) => {
+    await expect(canvas.queryByRole('group')).toBeNull()
+    const input = canvas.getByLabelText('Choose file', { selector: 'input' }) as HTMLInputElement
+    let opened = 0
+    input.addEventListener('click', (event) => {
+      opened += 1
+      event.preventDefault() // 진짜 파일 창은 열지 않는다
+    })
+    const button = canvas.getByRole('button', { name: 'Choose file' })
+    await expect(button).toHaveAttribute('title', 'Images, PDF or text — up to 5 MB')
+    await expect(button).toHaveAccessibleDescription('Images, PDF or text — up to 5 MB')
+    await userEvent.click(button)
+    await expect(opened).toBe(1)
+    await userEvent.upload(input, file('a.txt'))
+    await expect(args.onFiles).toHaveBeenCalledTimes(1)
+  },
+}
+
+export const CompactLoading: Story = {
+  args: { compact: true, title: undefined, loading: true },
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByLabelText('Choose file', { selector: 'input' }) as HTMLInputElement
+    let opened = 0
+    input.addEventListener('click', (event) => {
+      opened += 1
+      event.preventDefault()
+    })
+    const button = canvas.getByRole('button', { name: /Choose file/ })
+    await expect(button).toBeDisabled()
+    await userEvent.click(button)
+    await expect(opened).toBe(0)
+  },
+}

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — `@skeleton/ui` IconToggle · FilePicker compact (2026-12-08)
+
+- `IconToggle`(노브에 상태 그림이 얹힌 슬라이드 스위치, `tone="duo"` 로 낮/밤 쌍 — 글자 라벨이 없는 조작용)과 `FilePicker` 의 `compact`(큰 끌어놓기 상자 없이 버튼 하나, `title` 생략 가능)를 더한다.
+
 ### Changed — `@skeleton/inquiry/admin` 답장 확인 · 원문 보기 권한 (2026-12-07)
 
 - 답장은 「보내기」 뒤 확인 창을 한 번 거친다(`labels.detail.reply.confirm`). `INQUIRY_PERMISSIONS.reveal`(`inquiry.reveal`) — `can` 이 거절하면 「보기」가 숨는다(기본 모두 허용). 상세는 `id` 가 바뀌면 원문 · 답장 초안 · 오류를 비운다. 정의 목록의 `dd` 에 짝 `dt`(`labels.detail.account`)를 맞췄다.

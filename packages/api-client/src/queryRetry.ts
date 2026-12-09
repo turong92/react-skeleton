@@ -6,6 +6,7 @@ const MAX_RETRIES = 3
  */
 export function retryUnlessClientError(failureCount: number, error: unknown): boolean {
   const status = (error as { apiError?: { status?: number } } | null)?.apiError?.status
-  if (status !== undefined && status >= 400 && status <= 499) return false
+  // 408 · 429 도 멈춘다: 즉시 재시도는 과부하를 키우고 `Retry-After` 를 따르는 재시도는 `createApiClient` 의 `retry` 옵션 몫이다
+  if (typeof status === 'number' && status >= 400 && status <= 499) return false
   return failureCount < MAX_RETRIES
 }

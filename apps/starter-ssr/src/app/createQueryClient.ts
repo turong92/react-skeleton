@@ -19,9 +19,12 @@ const isExpected = (
 export function createQueryClient({
   onError,
   staleTime,
+  server = false,
 }: {
   onError?: (error: unknown) => void
   staleTime?: number
+  /** 서버 렌더 — 재시도하지 않는다(prefetch 가 장애 때 상한까지 매달리고 백엔드 부하만 키운다). 재시도는 브라우저만 */
+  server?: boolean
 } = {}): QueryClient {
   // 캐시는 onError 에 (error, query …) 여러 인자를 넘긴다 — 핸들러에는 에러만 건넨다(쿼리가 정상으로 친 상태 코드는 거른다)
   const forward = (error: unknown) => onError?.(error)
@@ -36,7 +39,10 @@ export function createQueryClient({
     mutationCache: new MutationCache({ onError: forward }),
     // 4xx 는 다시 불러도 같은 답이다 — 재시도는 그 밖(5xx · 네트워크)만
     defaultOptions: {
-      queries: { retry: retryUnlessClientError, ...(staleTime === undefined ? {} : { staleTime }) },
+      queries: {
+        retry: server ? false : retryUnlessClientError,
+        ...(staleTime === undefined ? {} : { staleTime }),
+      },
     },
   })
 }

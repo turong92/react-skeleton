@@ -49,7 +49,7 @@ export async function render(
   const chain = routeMatches(routes, pathname)
   const status = chain.length === 0 || chain.at(-1)?.path === '*' ? 404 : 200
 
-  const queryClient = createQueryClient({ staleTime: QUERY_STALE_TIME_MS })
+  const queryClient = createQueryClient({ staleTime: QUERY_STALE_TIME_MS, server: true })
   const prefetches = chain.flatMap(
     (route) => handleOf(route)?.prefetch?.({ queryClient, api }) ?? [],
   )

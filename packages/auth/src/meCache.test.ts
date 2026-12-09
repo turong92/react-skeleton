@@ -17,59 +17,74 @@ const fakeStorage = () => {
 }
 const make = (storage = fakeStorage(), key = 'app.me') =>
   createMeCache<Me>({ storage, key, isValid: isMe, isEmpty: (me) => me.apps.length === 0 })
+const ann: Me = { email: 'a@example.com', apps: ['x'] }
 
 describe('createMeCache — last /me answer for the next first paint', () => {
-  it('reads back what was written', () => {
+  it('reads back what was written for the same account', () => {
     const cache = make()
-    cache.write({ email: 'a@example.com', apps: ['x'] })
-    expect(cache.read()).toEqual({ email: 'a@example.com', apps: ['x'] })
+    cache.write('A', ann)
+    expect(cache.read('A')).toEqual(ann)
   })
 
-  it('does not store an empty answer (the next first paint would be blank)', () => {
+  it('never hands one account the answer of another — and forgets it', () => {
     const storage = fakeStorage()
-    make(storage).write({ email: 'a@example.com', apps: [] })
+    const cache = make(storage)
+    cache.write('A', ann)
+    expect(cache.read('B')).toBeUndefined()
     expect(storage.map.size).toBe(0)
+    expect(cache.read(null)).toBeUndefined()
+  })
+
+  it('an empty answer is not stored, and wipes the older stored answer', () => {
+    const storage = fakeStorage()
+    const cache = make(storage)
+    cache.write('A', ann)
+    cache.write('A', { email: 'a@example.com', apps: [] })
+    expect(storage.map.size).toBe(0)
+    expect(cache.read('A')).toBeUndefined()
+  })
+
+  it('an empty value found in storage is dropped on read', () => {
+    const storage = fakeStorage()
+    storage.map.set('app.me', JSON.stringify({ accountId: 'A', value: { email: 'e', apps: [] } }))
+    expect(make(storage).read('A')).toBeUndefined()
   })
 
   it('clear() forgets the answer', () => {
     const cache = make()
-    cache.write({ email: 'a@example.com', apps: ['x'] })
+    cache.write('A', ann)
     cache.clear()
-    expect(cache.read()).toBeUndefined()
+    expect(cache.read('A')).toBeUndefined()
   })
 
   it('different keys (entrances) do not read each other', () => {
     const storage = fakeStorage()
-    make(storage, 'admin.me').write({ email: 'a@example.com', apps: ['x'] })
-    expect(make(storage, 'studio.me').read()).toBeUndefined()
+    make(storage, 'admin.me').write('A', ann)
+    expect(make(storage, 'studio.me').read('A')).toBeUndefined()
   })
 
   it('ignores corrupt or wrong-shaped values', () => {
     const storage = fakeStorage()
     storage.map.set('app.me', '{nope')
-    expect(make(storage).read()).toBeUndefined()
-    storage.map.set('app.me', JSON.stringify({ email: 1 }))
-    expect(make(storage).read()).toBeUndefined()
+    expect(make(storage).read('A')).toBeUndefined()
+    storage.map.set('app.me', JSON.stringify({ accountId: 'A', value: { email: 1 } }))
+    expect(make(storage).read('A')).toBeUndefined()
   })
 
   it('works without a storage (server render) and survives a throwing one', () => {
     const none = createMeCache<Me>({ storage: undefined, key: 'k', isValid: isMe })
-    none.write({ email: 'a', apps: ['x'] })
-    expect(none.read()).toBeUndefined()
-    const broken = {
-      getItem: () => {
-        throw new Error('blocked')
-      },
-      setItem: () => {
-        throw new Error('blocked')
-      },
-      removeItem: () => {
-        throw new Error('blocked')
-      },
+    none.write('A', ann)
+    expect(none.read('A')).toBeUndefined()
+    const blocked = () => {
+      throw new Error('blocked')
     }
-    const cache = createMeCache<Me>({ storage: broken, key: 'k', isValid: isMe })
-    expect(() => cache.write({ email: 'a', apps: ['x'] })).not.toThrow()
-    expect(cache.read()).toBeUndefined()
+    const cache = createMeCache<Me>({
+      storage: { getItem: blocked, setItem: blocked, removeItem: blocked },
+      key: 'k',
+      isValid: isMe,
+    })
+    expect(() => cache.write('A', ann)).not.toThrow()
+    expect(cache.read('A')).toBeUndefined()
     expect(() => cache.clear()).not.toThrow()
   })
 })

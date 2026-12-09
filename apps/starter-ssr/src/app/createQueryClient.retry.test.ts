@@ -9,8 +9,8 @@ const failingWith = (status: number) =>
       }),
     ),
   )
-const run = (queryFn: () => Promise<unknown>) =>
-  createQueryClient({ onError: vi.fn() })
+const run = (queryFn: () => Promise<unknown>, server = false) =>
+  createQueryClient({ onError: vi.fn(), server })
     .fetchQuery({ queryKey: ['retry'], queryFn, retryDelay: 0 })
     .catch(() => undefined)
 
@@ -25,5 +25,11 @@ describe('createQueryClient — default retry stops at 4xx', () => {
     const queryFn = failingWith(500)
     await run(queryFn)
     expect(queryFn).toHaveBeenCalledTimes(4)
+  })
+
+  it('on the server nothing is retried (prefetch must not hang on an outage)', async () => {
+    const queryFn = failingWith(500)
+    await run(queryFn, true)
+    expect(queryFn).toHaveBeenCalledTimes(1)
   })
 })

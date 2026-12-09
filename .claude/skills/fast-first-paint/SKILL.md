@@ -13,9 +13,9 @@ description: 새 화면·앱을 만들거나 "첫 화면이 늦다·빈 화면�
 2. **구역마다 따로 채운다.** `isPending` 하나로 화면 전체를 가리지 않는다. 구역마다 자기 쿼리와 자기 자리표시를 둔다.
 3. **요청은 병렬로.** 주소(`params`·검색어)에 있는 id 로 부를 수 있는 요청은 부모 응답을 기다리지 않는다. 앞 응답의 값이 정말 필요한 요청만 순서대로(`enabled`) 부른다.
 4. **권한 확인과 화면 데이터를 같이 부른다.** 내 정보(/me)가 오기 전에 화면 요청을 막지 않는다. 판정은 서버가 하고, 클라이언트에서 숨기는 건 보조다.
-   - 직전 /me 결과를 sessionStorage 에 두고 다음 방문엔 그걸로 먼저 그린 뒤 갱신한다(stale-while-revalidate). 키는 입구(앱·역할)별로 나눈다.
+   - 직전 /me 결과를 sessionStorage 에 두고(`@skeleton/auth` 의 `createMeCache` — 정본 사용 `apps/sample/src/auth/profileMeCache.ts`) 다음 방문엔 그걸로 먼저 그린 뒤 갱신한다(stale-while-revalidate). 키는 입구(앱·역할)별로 나눈다.
    - 빈 권한은 저장하지 않는다. /me 오류·로그인 요구·401 때는 지운다.
-5. **4xx 는 재시도하지 않고 전역 토스트도 띄우지 않는다.** /me 가 오기 전에 숨길 탭의 요청이 403 을 받을 수 있다. 그 쿼리는 `meta.quietStatuses` 로 조용히 하고(`createQueryClient` 가 거른다), `retry` 는 4xx 에서 멈추게 한다.
+5. **4xx 는 재시도하지 않고 전역 토스트도 띄우지 않는다.** /me 가 오기 전에 숨길 탭의 요청이 403 을 받을 수 있다. 그 쿼리는 `meta.quietStatuses` 로 조용히 하고(`createQueryClient` 가 거른다), `retry` 는 4xx 에서 멈춘다 — `createQueryClient` 가 `@skeleton/api-client` 의 `retryUnlessClientError` 를 쿼리 기본값으로 건다.
 6. **화면 코드와 데이터를 겹쳐 받는다.** lazy 화면이면 청크를 받는 동안 같은 `queryOptions` 로 데이터를 먼저 부른다(라우트 `loader` 나 링크 hover 에서 `queryClient.prefetchQuery`). 쿼리 키·함수는 화면과 prefetch 가 같은 `queryOptions` 하나를 쓴다.
 7. **첫 묶음은 가볍게.** 편집기·차트·지도·다른 앱 화면처럼 무거운 건 첫 화면에 안 보이면 `lazy` 로 뺀다. 탭·하위 화면도 lazy. 바꾼 뒤 `pnpm build` 출력에서 첫 청크 gzip 크기를 전후로 적는다.
 8. **콜드를 상시 인스턴스·주기 깨우기로 숨기지 않는다.** 화면에서 빨리 보이게 하고, 서버 기동 자체를 줄인다.

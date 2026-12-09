@@ -149,6 +149,8 @@ export const accountRoutes = createAuthRoutes({
 
 **로그아웃 · 계정 전환 때 서버 상태 비우기** — `onAccountChange(session, () => queryClient.clear())` 한 줄(앱의 `src/app/queryClient.ts`). 로그인한 계정이 사라지거나 바뀔 때마다(로그아웃 버튼 · 다른 탭의 로그아웃 · 갱신 실패 · 복구할 수 없는 401 · 링크 · 소셜로 다른 계정이 들어올 때) 불린다. 처음 로그인과 같은 계정의 토큰 갱신은 아니다. 쿼리 키에 계정이 없는 앱이 이전 사람의 데이터를 다음 사람에게 보이지 않게 한다.
 
+**직전 `/me` 로 첫 칠 (stale-while-revalidate)** — `createMeCache<T>({ storage: sessionStorage, key, isValid, isEmpty? })` → `read` · `write` · `clear`. `useQuery({ initialData: cache.read, initialDataUpdatedAt: 0 })` 로 직전 답을 먼저 그리고 곧장 새로 받는다. `queryFn` 이 성공하면 `write`(`isEmpty` 가 참인 빈 권한 · 빈 결과는 저장 안 함), 오류 · 로그인 요구면 `clear`, 로그아웃 · 401 · 계정 전환은 `onAccountChange(session, cache.clear)`. 키는 입구(앱 · 역할)마다 따로. 저장소는 앱이 넘긴다(`undefined` 면 아무것도 안 둔다 — 서버 렌더에서 import · 호출해도 안전). 정본 사용: `apps/sample/src/auth/profileMeCache.ts`. 판정은 늘 서버 — 캐시는 그리기용이다.
+
 **저장 키 이름공간** — 같은 출처에 앱 둘을 경로로 나눠 올려도 토큰 · 락이 섞이지 않게 `authStorageKeys('my-app')` 로 키를 만든다(`<ns>.accessToken` · `.refresh` · `.auth.refresh`(락) · `.returnTo` · `.social.` · `.social-link.`(제공자 왕복의 하려던 작업 · 계정) · `.signUp`). `createAuthRoutes({ namespace })` 에도 같은 이름을 준다. 생략하면 옛 이름 `skeleton`. 앱의 `AUTH_NAMESPACE` 는 `new-project.sh` 가 새 프로젝트 이름으로 찍는다.
 
 **일회용 링크 도착 화면** — 비밀번호 재설정과 링크 로그인뿐이다. 링크 로그인은 도착하면 바로(계약이 마운트 POST 를 허용). 읽은 토큰 · OAuth 코드는 `history.replaceState` 로 주소창에서 지운다(`scrubUrlParams`). 앱 껍데기에는 `<meta name="referrer" content="no-referrer">` 를 둔다(서버는 `Referer` 에 기대지 않는다 — CSRF 는 `X-Requested-With` 헤더 · SameSite · CORS).

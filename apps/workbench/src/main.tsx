@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { RouterProvider } from 'react-router-dom'
+import { retryUnlessClientError } from '@skeleton/api-client'
 import { initTheme, ThemedToaster } from '@skeleton/theme'
 import { ErrorBoundary } from '@skeleton/ui'
 import '@skeleton/tokens/tokens.css'
@@ -23,6 +24,8 @@ const queryClient = new QueryClient({
   mutationCache: new MutationCache({
     onError: (error) => showApiError(error),
   }),
+  // 4xx 는 다시 불러도 같은 답이다 — 재시도는 그 밖(5xx · 네트워크)만
+  defaultOptions: { queries: { retry: retryUnlessClientError } },
 })
 
 // 저장한 테마를 읽어 <html data-theme> 에 단다(@skeleton/theme 는 불러올 때 아무것도 하지 않는다)

@@ -1,3 +1,4 @@
+import { retryUnlessClientError } from '@skeleton/api-client'
 import { MutationCache, QueryCache, QueryClient, type Query } from '@tanstack/react-query'
 
 /** 이 쿼리가 「정상으로 칠」 상태 코드를 `meta.quietStatuses` 로 적었는가 — 예: legal 모듈이 없는 백엔드의 404 · 401 은 오류가 아니라 「그 기능이 없다」 */
@@ -33,6 +34,9 @@ export function createQueryClient({
   return new QueryClient({
     queryCache: new QueryCache({ onError: forwardQuery }),
     mutationCache: new MutationCache({ onError: forward }),
-    defaultOptions: staleTime === undefined ? undefined : { queries: { staleTime } },
+    // 4xx 는 다시 불러도 같은 답이다 — 재시도는 그 밖(5xx · 네트워크)만
+    defaultOptions: {
+      queries: { retry: retryUnlessClientError, ...(staleTime === undefined ? {} : { staleTime }) },
+    },
   })
 }

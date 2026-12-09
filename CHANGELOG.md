@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — 4xx 는 재시도하지 않는다 · 직전 `/me` 로 첫 칠 (2026-12-09)
+
+- `@skeleton/api-client` `retryUnlessClientError` — 앱들(`starter` · `starter-ssr` · `sample` · `workbench`)의 쿼리 기본 `retry` 가 4xx 는 멈추고 그 밖은 3번까지. `@skeleton/auth` `createMeCache`(저장소 주입 · 입구별 키 · 빈 답 미저장) + `sample` 의 `useMyProfile` 이 직전 `/account/me` 로 먼저 그리고 새로 받는다(오류 · 로그아웃 · 401 · 계정 전환 때 비움).
+
 ### Added — 레포 스킬 `fast-first-paint` (2026-12-09)
 
 - `.claude/skills/fast-first-paint/SKILL.md` — 첫 화면을 데이터 없이 틀부터 그리고(`Skeleton` 하나 공유), 구역마다 따로 채우고, 요청 · lazy 청크를 병렬로, 4xx 는 재시도 · 토스트 없이, 첫 묶음은 가볍게. 짝은 kotlin-skeleton 의 `cold-start`.

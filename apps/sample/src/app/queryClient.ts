@@ -14,6 +14,7 @@ import {
 } from '@skeleton/workspace'
 import { dropTeamNotes } from '../notes/queries'
 import { authSession } from '../auth/session'
+import { myProfileCache } from '../auth/profileMeCache'
 import { i18n } from '../i18n'
 import { createQueryClient } from './createQueryClient'
 import { refetchOnLanguageChange } from './refetchOnLanguage'
@@ -45,6 +46,7 @@ refetchOnLanguageChange(i18n, queryClient)
 // 같은 자리에서 이 기기가 기억하는 「마지막으로 쓴 프로필」도 지운다 — 기기를 같이 쓰는 다음 사람에게 남기지 않는다(`mine` 도 호출자마다 달라 캐시와 함께 비워야 한다)
 onAccountChange(authSession, () => {
   queryClient.clear()
+  myProfileCache.clear() // 직전 /account/me 답도 — 다음 사람의 첫 칠에 앞 사람 이름이 보이지 않게
   forgetAuthorMemory(browserLocalStorage())
   // 팀도 같다 - 「마지막에 쓴 팀」과, 앞 사람이 수락하지 않고 둔 초대 토큰(다음 사람이 /invite 에서 팀 이름 · 가린 이메일을 보지 않게)
   forgetLastWorkspace(workspaceLocalStorage())

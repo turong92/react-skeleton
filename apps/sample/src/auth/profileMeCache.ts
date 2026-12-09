@@ -22,7 +22,7 @@ function browserSessionStorage(): Storage | undefined {
 }
 
 /**
- * 직전 `/account/me` 답 — 다음 방문 첫 칠에 내 이름을 바로 그리는 데만 쓴다(`@skeleton/auth` 의 `createMeCache`: 계정 id 와 함께 저장, 다른 계정이면 읽지 않는다).
+ * 직전 `/account/me` 답 — 다음 방문 첫 칠에 먼저 그리는 값(이름 · 이메일 · 재인증 수단 판정)(`@skeleton/auth` 의 `createMeCache`: 계정 id 와 함께 저장, 다른 계정이면 읽지 않는다).
  * 로그아웃 · 401 · 계정 전환 때는 `queryClient.ts` 가 비운다
  */
 export const myProfileCache = createMeCache<AccountMe>({

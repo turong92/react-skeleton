@@ -96,8 +96,13 @@ function copy(root, target) {
     recursive: true,
     filter: (path) => {
       const name = basename(path)
+      const rel = relative(root, path).split('\\').join('/')
       // docs/superpowers — 이 레포의 작업 계획 · 스펙(찍어 낸 프로젝트의 것이 아니다). 이름이 아니라 루트 기준 경로로 거른다
-      if (relative(root, path).split('\\').join('/') === 'docs/superpowers') return false
+      if (rel === 'docs/superpowers') return false
+      // .claude 는 작업 폴더 · 개인 설정이라 빼되, 레포 스킬(.claude/skills)은 새 프로젝트에도 쓰이므로 가져간다
+      if (rel === '.claude') return true
+      if (rel.startsWith('.claude/'))
+        return rel === '.claude/skills' || rel.startsWith('.claude/skills/')
       return !SKIP_NAMES.has(name) && !name.endsWith('.local') && !name.endsWith('.tsbuildinfo')
     },
   })

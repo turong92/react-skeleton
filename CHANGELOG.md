@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — 레포 스킬 `fast-first-paint` (2026-12-09)
+
+- `.claude/skills/fast-first-paint/SKILL.md` — 첫 화면을 데이터 없이 틀부터 그리고(`Skeleton` 하나 공유), 구역마다 따로 채우고, 요청 · lazy 청크를 병렬로, 4xx 는 재시도 · 토스트 없이, 첫 묶음은 가볍게. 짝은 kotlin-skeleton 의 `cold-start`.
+- `scripts/new-project.sh` 가 `.claude` 중 `skills/` 만 새 프로젝트로 가져간다.
+
 ### Added — `@skeleton/ui` IconToggle · FilePicker compact (2026-12-08)
 
 - `IconToggle`(노브에 상태 그림이 얹힌 슬라이드 스위치, `tone="duo"` 로 낮/밤 쌍 — 글자 라벨이 없는 조작용)과 `FilePicker` 의 `compact`(큰 끌어놓기 상자 없이 버튼 하나, `title` 생략 가능)를 더한다.

@@ -8,12 +8,6 @@
   padding: 0 var(--space-md);
 }
 
-@media (pointer: coarse) {
-  .select {
-    min-height: var(--button-height-touch);
-  }
-}
-
 .select:focus {
   border-color: var(--field-focus-border);
   outline: 3px solid var(--field-focus-ring);

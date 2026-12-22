@@ -8,12 +8,6 @@
   padding: 0 var(--space-md);
 }
 
-@media (pointer: coarse) {
-  .input {
-    min-height: var(--button-height-touch);
-  }
-}
-
 .input::placeholder {
   color: var(--text-muted);
 }

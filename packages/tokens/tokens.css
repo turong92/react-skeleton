@@ -257,8 +257,9 @@
 [data-theme] {
   /* Component · Button */
   --button-radius: var(--radius-md);
-  --button-height: 32px;
-  --button-height-sm: 28px;
+  --button-height: 44px;
+  --button-height-sm: 36px;
+  --button-height-menu: 44px;
   --button-height-touch: 44px;
   --button-primary-bg: var(--inverse);
   --button-primary-fg: var(--on-inverse);
@@ -276,7 +277,7 @@
   --field-radius: var(--radius-md);
   --field-bg: var(--surface);
   --field-border: var(--border-field);
-  --field-height: 32px;
+  --field-height: 38px;
   --field-focus-border: var(--teal);
   --field-focus-ring: var(--teal-soft);
   --field-disabled-bg: var(--surface-muted);
@@ -294,6 +295,8 @@
   --table-line: var(--border-subtle);
 
   /* Component · Admin shell */
+  --admin-shell-control-height: 32px;
+  --admin-shell-control-height-sm: 28px;
   --admin-shell-rail-width: 232px;
   --admin-shell-rail-bg: var(--bg);
   --admin-shell-rail-text: var(--text);

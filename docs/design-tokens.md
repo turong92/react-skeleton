@@ -228,8 +228,9 @@ pnpm tokens:check   # 쓰지 않고 비교 — 생성물이 어긋났으면 종�
 | token | light | dark | reference | purpose |
 |---|---|---|---|---|
 | `--button-radius` | `6px` | = | `--radius-md` | 모서리 — 알약 버튼이면 {semantic.radius.radius-full} 이나 9999px |
-| `--button-height` | `32px` | = | `32px` | 기본 높이 |
-| `--button-height-sm` | `28px` | = | `28px` | 작은 단추 · 표 줄의 ⋯ 높이 |
+| `--button-height` | `44px` | = | `44px` | 기본 높이 |
+| `--button-height-sm` | `36px` | = | `36px` | 작은 단추 |
+| `--button-height-menu` | `44px` | = | `44px` | 표 줄의 ⋯ 높이 · 폭 |
 | `--button-height-touch` | `44px` | = | `44px` | 거친 포인터(터치)에서의 최소 높이 — 단추 · 입력칸 공통 |
 | `--button-primary-bg` | `#17201c` | `#e7ece9` | `--inverse` | 주 버튼 채움(Pagination 현재 쪽 포함) |
 | `--button-primary-fg` | `#ffffff` | `#111413` | `--on-inverse` | 주 버튼 글자 — primary-bg 를 바꾸면 대비가 맞는 글자색으로 함께 바꾼다 |
@@ -252,7 +253,7 @@ Button 과 버튼 모양 부품(CopyButton · Pagination · RowMenu 단추 · Di
 | `--field-radius` | `6px` | = | `--radius-md` | 모서리 |
 | `--field-bg` | `#ffffff` | `#161d1a` | `--surface` | 바탕 |
 | `--field-border` | `#7c8981` | `#66786f` | `--border-field` | 테두리 |
-| `--field-height` | `32px` | = | `32px` | 한 줄 입력칸 높이(거친 포인터에서는 button.height-touch) |
+| `--field-height` | `38px` | = | `38px` | 한 줄 입력칸 높이 |
 | `--field-focus-border` | `#0f766e` | `#5cd6c6` | `--teal` | 포커스 테두리 |
 | `--field-focus-ring` | `#dff5f0` | `#12332f` | `--teal-soft` | 포커스 바깥 링(outline) 색 |
 | `--field-disabled-bg` | `#eef2f0` | `#1d2622` | `--surface-muted` | 비활성 바탕 |
@@ -285,6 +286,8 @@ Table.
 
 | token | light | dark | reference | purpose |
 |---|---|---|---|---|
+| `--admin-shell-control-height` | `32px` | = | `32px` | 틀 안 단추 · 입력칸 높이(거친 포인터에서는 button.height-touch) |
+| `--admin-shell-control-height-sm` | `28px` | = | `28px` | 틀 안 작은 단추 · 표 줄의 ⋯ 높이(거친 포인터에서는 button.height-touch) |
 | `--admin-shell-rail-width` | `232px` | = | `232px` | 왼쪽 메뉴 폭 |
 | `--admin-shell-rail-bg` | `#f5f7f6` | `#0f1412` | `--bg` | 왼쪽 메뉴 바탕 |
 | `--admin-shell-rail-text` | `#2a2d2b` | `#d8dfda` | `--text` | 메뉴 글자 |

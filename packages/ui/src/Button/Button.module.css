@@ -37,17 +37,8 @@
 }
 
 @media (pointer: coarse) {
-  .button,
   .button[data-size='sm'] {
     min-height: var(--button-height-touch);
-  }
-
-  .button[data-size='lg'] {
-    min-height: 52px;
-  }
-
-  .button[data-variant='link'] {
-    min-height: 0;
   }
 }
 

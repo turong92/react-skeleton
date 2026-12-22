@@ -122,19 +122,38 @@ describe.skipIf(!has('packages/ui'))('Button affordance', () => {
     expect(value(rule, 'color')).toBe('var(--teal)')
   })
 
-  it('targets: md at least 32px and sm 28px with a mouse, both 44px on coarse pointers', () => {
-    const tokens = css('packages/tokens/tokens.css')
-    const height = (text: string) => {
-      const name = value(text, 'min-height')?.match(/^var\((--[\w-]+)\)$/)?.[1]
-      return px(name && value(tokens, name))
-    }
+  // 높이는 토큰 변수다 — 기본값은 tokens.css 에서 푼다
+  const tokens = css('packages/tokens/tokens.css')
+  const token = (ref: string | undefined) => {
+    const name = ref?.match(/^var\((--[\w-]+)\)$/)?.[1]
+    return name ? value(tokens, name) : undefined
+  }
+  const height = (text: string) => px(token(value(text, 'min-height')))
+
+  it('touch targets: md is at least 44px tall, sm at least 36px (44px on coarse pointers)', () => {
+    expect(height(body('.button', button))).toBeGreaterThanOrEqual(44)
+    expect(height(body(`.button[data-size='sm']`, button))).toBeGreaterThanOrEqual(36)
     const coarse = button.slice(button.indexOf('@media (pointer: coarse)'))
-    expect(height(body('.button', button))).toBeGreaterThanOrEqual(32)
-    expect(height(body(`.button[data-size='sm']`, button))).toBeGreaterThanOrEqual(28)
     expect(height(body(`.button[data-size='sm']`, coarse))).toBeGreaterThanOrEqual(44)
     const menu = css('packages/ui/src/RowMenu/RowMenu.module.css')
-    const menuCoarse = menu.slice(menu.indexOf('@media (pointer: coarse)'))
-    expect(height(body('.button', menuCoarse.slice(0, menuCoarse.indexOf('\n}'))))).toBe(44)
+    expect(height(body('.button', menu))).toBeGreaterThanOrEqual(44)
+  })
+
+  it('the compact heights stay inside AdminShell: 32/28px with a mouse, 44px on coarse pointers', () => {
+    const shell = css('packages/ui/src/AdminShell/AdminShell.module.css')
+    const coarseAt = shell.indexOf('@media (pointer: coarse)')
+    const mouse = body('.shell', shell.slice(0, coarseAt))
+    const touch = body('.shell', shell.slice(coarseAt))
+    const compact = {
+      '--button-height': '32px',
+      '--button-height-sm': '28px',
+      '--button-height-menu': '28px',
+      '--field-height': '32px',
+    }
+    for (const [name, size] of Object.entries(compact)) {
+      expect(token(value(mouse, name)), name).toBe(size)
+      expect(token(value(touch, name)), `${name} (coarse)`).toBe('44px')
+    }
   })
 
   it('every state is distinguishable: hover, active, focus-visible, and a dimmed disabled', () => {
@@ -186,6 +205,7 @@ describe.skipIf(!has('packages/ui'))('Button affordance', () => {
   const small: Array<[string, string, string]> = [
     ['CopyButton', 'CopyButton', '.button'],
     ['SectionIndex', 'SectionIndex', '.link'],
+    // RowMenu 의 높이는 토큰 변수라 위 「touch targets」 가 본다
     ['Dialog close', 'Dialog', '.close'],
     ['Pagination', 'Pagination', '.button'],
     ['Tabs', 'Tabs', '.tab'],

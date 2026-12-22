@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { Avatar } from '../Avatar/Avatar'
 import { PageHeader } from '../PageHeader/PageHeader'
 import { AdminShell, type AdminNavGroup } from './AdminShell'
@@ -43,6 +43,16 @@ const meta = {
   },
   args: {
     nav,
+    // 라우터 링크처럼 주소 이동을 막는다 — 그냥 `<a>` 를 누르면 스토리(시험) 화면이 다른 곳으로 가 버린다
+    renderLink: ({ onClick, ...props }) => (
+      <a
+        {...props}
+        onClick={(event) => {
+          event.preventDefault()
+          onClick()
+        }}
+      />
+    ),
     switcher: <strong>Acme Admin</strong>,
     user: (
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
@@ -69,6 +79,34 @@ export const Default: Story = {
   },
 }
 
+/**
+ * 브랜드 색 하나 덮기 — 앱 CSS 에 `:root:root { --teal: … }` 한 줄이면 현재 메뉴 · 고른 바탕 · 포커스가 따라온다.
+ * 여기서는 그 한 줄을 이 스토리에만 싣는다.
+ */
+export const BrandColour: Story = {
+  tags: ['!autodocs'], // 문서 화면에 실리면 다른 스토리까지 물든다
+  decorators: [
+    (Story) => (
+      <>
+        <style>{':root:root { --teal: #6d28d9; }'}</style>
+        <Story />
+      </>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const brand = 'rgb(109, 40, 217)'
+    const current = canvas.getByRole('link', { name: 'Accounts' })
+    await expect(getComputedStyle(current).color).toBe(brand)
+    await expect(getComputedStyle(current).borderLeftColor).toBe(brand)
+    // 옅은 바탕도 같은 색에서 섞는다(0.427 0.157 0.851 = #6d28d9)
+    await expect(getComputedStyle(current).backgroundColor).toMatch(/^color\(srgb 0\.42/)
+    await userEvent.tab()
+    const focused = canvas.getByRole('link', { name: 'Dashboard' })
+    await expect(focused).toHaveFocus()
+    await expect(getComputedStyle(focused).outlineColor).toBe(brand)
+  },
+}
+
 export const Phone: Story = {
   globals: { viewport: { value: 'phone' } },
   play: async ({ canvas }) => {
@@ -76,6 +114,6 @@ export const Phone: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
     const drawer = await canvas.findByRole('dialog', { name: 'Admin' })
     await userEvent.click(within(drawer).getByRole('link', { name: 'Roles' }))
-    await expect(canvas.queryByRole('dialog')).toBeNull()
+    await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull())
   },
 }

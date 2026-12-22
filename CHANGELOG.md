@@ -11,11 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `Icon` · `AdminShell` · `FilterBar` · `DescriptionList` · `DetailLayout`.
 - `Table captionHidden`, `Button icon`, `PageHeader badge`(+ 돌아가기 꺾쇠), `Field labelHidden`.
-- 바뀐 모양: 단추 · 입력칸 높이가 마우스에서는 32px(작은 단추 · ⋯ 는 28px), 터치에서는 44px. `⋯` 는 SVG.
+- 촘촘한 높이는 `AdminShell` 안에서만: 마우스에서 단추 · 입력칸 32px(작은 단추 · ⋯ 는 28px), 터치에서 44px. 틀 밖의 기본 높이는 그대로다(단추 44 · 작은 단추 36 · 입력칸 38 · ⋯ 44px).
+- 바뀐 모양: `⋯` 는 SVG.
+- Patterns 「Admin shell」(`apps/storybook/src/patterns/AdminShellPage.stories.tsx`).
 
 ### Changed — 어드민 재디자인 토큰 (2026-12-22)
 
-- 새 의미 토큰 `border-field`(입력칸 경계 3:1) · `border-subtle`(표 가로줄), 새 부품 토큰 `button.height*` · `field.height` · `table.*` · `admin-shell.*`. `field.border` 는 `border-field` 를 가리킨다.
+- 새 의미 토큰 `border-field`(입력칸 경계 3:1) · `border-subtle`(표 가로줄), 새 부품 토큰 `button.height*` · `field.height` · `table.*` · `admin-shell.*`(`control-height*` 포함). `field.border` 는 `border-field` 를 가리킨다.
 - `--shadow`(떠 있는 면) 가 더 작고 또렷해졌다.
 - 브랜드 색 덮는 법을 `docs/design-tokens.md` 에 적었다(`--teal` 하나).
 

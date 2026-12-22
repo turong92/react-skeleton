@@ -42,6 +42,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
+  /* 아주 긴 이메일이 표를 밀어 옆 칸을 화면 밖으로 내보내지 않게 */
+  overflow-wrap: anywhere;
 }
 
 .pictureGroup {

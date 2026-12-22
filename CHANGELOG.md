@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — `useNewBuild` · `appBuild()` 새 웹 버전 감지 (2026-12-22)
+
+`@skeleton/app-control/vite` 의 `appBuild()` 가 빌드 번호(`__APP_BUILD__`)와 `version.json` 을 내고, `@skeleton/app-control/deploy` 의 `useNewBuild` 가 화면이 다시 보일 때 · 주기마다 견준다. 기본 앱에는 연결하지 않았다.
+
 ### Added — `@skeleton/app-control/deploy` 옛 조각 파일 실패 시 새로고침 (2026-12-22)
 
 - `installStaleChunkReload()`: 배포 뒤 열려 있던 탭이 사라진 조각을 부르면(`vite:preloadError`) 1분에 한 번만 새로고침한다. `quietChunkErrors`(미리 받기) · `reloadOnceForNewVersion` · `isChunkLoadError`. 다른 앱에서 검증. 앱이 부를 때만 동작한다.

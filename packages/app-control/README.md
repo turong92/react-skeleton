@@ -36,6 +36,19 @@ installStaleChunkReload() // main.tsx 에서 한 번
 - `quietChunkErrors(task)` — 실패해도 무시하는 미리 받기를 감싼다(그 동안의 조각 실패는 새로고침하지 않는다)
 - `reloadOnceForNewVersion(...)` · `isChunkLoadError(error)` — 라우터의 오류 화면에서 직접 쓸 때
 
+**새 판이 배포됐는지 알기** — 서버 설정(`platforms.web`) 없이 번들만으로:
+
+```ts
+// vite.config.ts
+import { appBuild } from '@skeleton/app-control/vite' // plugins: [react(), appBuild()]
+// 화면
+import { useNewBuild } from '@skeleton/app-control/deploy'
+declare const __APP_BUILD__: string
+const stale = useNewBuild({ current: __APP_BUILD__ }) // 띠를 띄울지 새로고침할지는 앱이 정한다
+```
+
+`useNewBuild({ current, url = '/version.json', intervalMs = 5분 })` 는 화면이 다시 보일 때 · 창에 돌아올 때 · 주기마다 확인한다. dev 서버(`'dev'`)에서는 늘 false. `isNewerBuild(current, served)` 는 그 비교만.
+
 **점검**: 어느 API 호출이든 `503 APP_CONTROL.MAINTENANCE`(`Retry-After` 와 안내 문구)를 받을 수 있다 — `AppControlGate` 가 쿼리 · 변경의 그 실패를 보고(`watchMaintenance`, 설정 쿼리 자신은 제외) 설정을 바로 다시 읽어 점검 화면으로 바꾼다. 설정 경로만 점검 중에도 열려 있고, 풀리면 주기적으로 읽다가 돌아온다.
 **운영자 화면은 문 밖**: 점검을 끄는 화면이 점검 화면에 가려지면 안 된다 — 운영자 라우트는 `AppControlGate` 밖에 두거나 `bypass` 를 준다(서버도 `/api/v1/admin/**` · 로그인은 점검 중에 통과시킨다).
 

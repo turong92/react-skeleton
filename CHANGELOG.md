@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — 대시보드 짜임 부품 (2026-12-22)
+
+- `@skeleton/ui` `Split`: 판 하나를 세로 hairline 으로 나눈다(`columns` 비율). 판이 좁으면 위아래로 쌓인다.
+- `@skeleton/ui` `StatGroup`: `Stat` 여러 개를 상자 없이 한 줄에(넘치면 줄바꿈).
+- `@skeleton/ui` `StackedBar`: 부분/전체 비율 막대 + 숫자 범례.
+- Patterns 「Dashboard page」: 손볼 것 표, 나눈 판, 나란한 판 둘의 짜임으로 다시 짬(숫자 4칸 · 알림 카드는 없어짐).
+
 ### Changed — 단추 기본값 (2026-12-22)
 
 - 마우스 기본 높이 36px · `sm` 32px(전에는 44 · 36), 터치는 모두 44px. `AdminShell` 안의 32 · 28px 는 그대로고, 틀 안의 기본 크기 단추도 터치에서 44px 가 됐다.
@@ -26,7 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `SectionCard` 안의 `Table` 은 테두리 · 바탕 · 머리 띠를 겹치지 않는다. 표 머리 글자 굵기 700 → 600.
 - 어드민 기본 문구의 가운뎃점 이음을 쉼표로(app-control 스위치 수정자, dashboard 적재 시각, payment 가격 확인 창, rewards 수여 결과).
 - `Stat`: 그림자를 없애고, `SectionCard` 본문 안에서는 테두리 · 바탕 없는 칸이 된다(카드 안 카드 제거).
-- `Stat` 숫자: 새 서체 토큰 `--numeric`(시스템 서체) · 굵기 700 → 600, 숫자는 늘 `--text-strong`. `tone` 은 숫자 색 대신 라벨 앞 점으로 보인다.
+- `Stat` 숫자: 새 서체 토큰 `--numeric`(시스템 서체) · 굵기 700 → 600, 숫자는 `--text-strong`. `tone='warning'` 만 숫자를 경고 글자색(`--amber`)으로 칠하고, `accent` 는 검정 그대로다(상태 점 없음). `label` 은 `ReactNode`.
 - 어드민 부품과 결제 수단 표시(`cardDisplay` · `adminMethodDisplay`)의 가운뎃점 이음을 쉼표 · 괄호 · 별도 칸으로. **호환 깨짐**: 이 문구를 글자로 찾는 테스트는 고쳐야 한다(「카카오페이, 토스 경유」, 「59,000원 (연간)」).
 - 앱의 글자 화살표를 `backIcon` · `Icon`(`chevron-right` 추가)으로. 돌아가기 링크의 이름에서 「← 」 가 빠진다(**호환 깨짐**: e2e 선택자).
 - `AdminAccountsTable` 줄 메뉴 이름 「○○ ⋯」 → `labels.adminRowMenu`(「○○ 더보기」 · `More for ○○`). **호환 깨짐**: 선택자, 그리고 `AuthLabels` 를 통째로 만드는 코드는 키를 더해야 한다.

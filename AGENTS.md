@@ -24,7 +24,7 @@ React + TypeScript + Vite 프론트엔드 스켈레톤. pnpm 워크스페이스 
 
 | Patterns  | 파일                                                     | 복사하는 때                                                               |
 | --------- | -------------------------------------------------------- | ------------------------------------------------------------------------- |
-| 대시보드  | `apps/storybook/src/patterns/DashboardPage.stories.tsx`  | 숫자 4칸 + 최근 항목 표 + 알림 카드 · 로딩 · 오류 · 첫 사용               |
+| 대시보드  | `apps/storybook/src/patterns/DashboardPage.stories.tsx`  | 손볼 것 표 + 나눈 판(비율 막대 · 숫자) + 판 둘 · 로딩 · 오류 · 첫 사용    |
 | 목록      | `apps/storybook/src/patterns/ListPage.stories.tsx`       | 표 + 쪽 이동 + 빈 상태 + 로딩 + 오류                                      |
 | 폼        | `apps/storybook/src/patterns/FormPage.stories.tsx`       | 입력 · 검증 오류 · 제출 중 · 성공 · 실패                                  |
 | 상세      | `apps/storybook/src/patterns/DetailPage.stories.tsx`     | 제목 + 탭 + 위험 구역(삭제 확인) · 로딩 · 없음                            |

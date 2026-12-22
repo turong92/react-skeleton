@@ -74,3 +74,9 @@ const { blocker, allowLeave } = useUnsavedGuard(dirty)
 - 새 부품의 포커스 링은 `:focus-visible` 에 `outline: 2px solid var(--teal)`(대비 3:1 짝은 `tests/contrast.test.ts`). 입력칸류는 기존대로 `--teal` 테두리 + `--teal-soft` 윤곽.
 - 라벨 · 설명 · 오류는 `aria-describedby` / `role=alert` / `aria-invalid` 로 이어진다(`Field` 와 같은 규칙).
 - 테스트는 DOM 없이(`renderToStaticMarkup` + 순수 함수 `nextTabId` · `paginationItems`) 마크업 · aria 속성 · 키 매핑을 잰다. **테스트하지 않는 것**: 실제 포커스 이동(`Tabs` 화살표 뒤 `focus()`) · 클릭/키 이벤트 처리 · `Checkbox` 의 `indeterminate` DOM 프로퍼티 · 시각(포커스 링 모양 · 스위치 움직임). 브라우저에서 한 번 눌러 확인한다.
+
+## 뒤로 가기로 창 닫기
+
+`<Dialog closeOnBack>` · `<Drawer closeOnBack>`(기본 끔): 열려 있는 동안 history 에 한 칸을 쌓아 뒤로 가기가 맨 위 창 하나를 닫는다. 코드로 닫으면 쌓은 칸을 거둔다. 공유 상태 없이 `history.state` 표시만 쓴다.
+
+한계: `onClose` 가 창을 닫지 않으면 그다음 뒤로 가기는 페이지를 떠난다. 창 안에서 다른 주소로 옮기면 거두지 못한 칸이 남아 뒤로 가기가 한 번 헛돈다. 라우터도 이 `popstate` 를 본다.

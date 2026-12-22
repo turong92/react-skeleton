@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import styles from './Dialog.module.css'
+import { useBackToClose } from './useBackToClose'
 
 export type DialogProps = {
   open: boolean
@@ -14,6 +15,8 @@ export type DialogProps = {
    * 다 읽기 전에 닫히면 안 되는 창(한 번만 보이는 복구 코드)에만 쓴다
    */
   dismissible?: boolean
+  /** 기본 false. true 면 뒤로 가기(안드로이드 뒤로 단추 등)가 페이지 대신 이 창을 닫는다 — history 에 한 칸을 쌓는다. `dismissible={false}` 인 창에는 효과가 없다 */
+  closeOnBack?: boolean
   /**
    * 화면 전체를 덮는 창. 제목 줄 · × 를 그리지 않는다 — 제목은 보이지 않는 `h2` 로 창 이름만 되고 닫기는 내용이 둔다.
    * Esc → `onClose` 는 그대로(`dismissible` 규칙도 그대로). `footer` 는 쓰지 않는다 — 아래 줄도 내용이 둔다
@@ -45,6 +48,7 @@ export function Dialog({
   closeLabel = 'Close',
   footer,
   dismissible = true,
+  closeOnBack = false,
   fullScreen = false,
   placement = 'center',
   children,
@@ -89,6 +93,11 @@ export function Dialog({
       if (notify) onCloseRef.current()
     }
   }, [open])
+
+  useBackToClose(open && closeOnBack && dismissible, () => {
+    notifiedByButton.current = true
+    onCloseRef.current()
+  })
 
   return (
     <dialog

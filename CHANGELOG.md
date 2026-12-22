@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — `@skeleton/ui` `Dialog`·`Drawer` 의 `closeOnBack` (2026-12-22)
+
+뒤로 가기가 페이지 대신 맨 위 창을 닫는다. 기본 끔.
+
 ### Added — `@skeleton/ui` `NumberStepper` · `FilterChip` · `ChoiceGroup variant="segmented"` (2026-12-22)
 
 숫자 − 값 + (`decreaseLabel`/`increaseLabel`, 기본 영어), 목록 거르기 알약, 좁은 자리용 알약 모양 선택 묶음.

@@ -14,7 +14,12 @@ const meta = {
   title: 'Packages/job-queue/admin/AdminJobs',
   component: AdminJobs,
   parameters: { layout: 'padded' },
-  args: { api: createFakeJobAdmin().api, onOpen: fn(), labels: koJobQueueLabels },
+  args: {
+    api: createFakeJobAdmin().api,
+    onOpen: fn(),
+    labels: koJobQueueLabels,
+    locale: 'ko-KR',
+  },
   decorators: [
     (Story) => (
       <WithQuery>
@@ -66,7 +71,14 @@ export const LoadFailed: Story = {
 }
 
 export const DetailRetryDead: StoryObj<typeof AdminJobDetail> = {
-  render: () => <AdminJobDetail api={createFakeJobAdmin().api} id={12} labels={koJobQueueLabels} />,
+  render: () => (
+    <AdminJobDetail
+      api={createFakeJobAdmin().api}
+      id={12}
+      labels={koJobQueueLabels}
+      locale="ko-KR"
+    />
+  ),
   play: async ({ canvas, userEvent }) => {
     await expect(await canvas.findByText('smtp timeout after 10s')).toBeVisible()
     await userEvent.click(canvas.getByRole('button', { name: '이 작업 다시 돌리기' }))

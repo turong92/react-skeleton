@@ -14,7 +14,12 @@ const meta = {
   title: 'Packages/inquiry/admin/AdminInquiries',
   component: AdminInquiries,
   parameters: { layout: 'padded' },
-  args: { api: createFakeInquiryAdmin().api, onOpen: fn(), labels: koInquiryAdminLabels },
+  args: {
+    api: createFakeInquiryAdmin().api,
+    onOpen: fn(),
+    labels: koInquiryAdminLabels,
+    locale: 'ko-KR',
+  },
   decorators: [
     (Story) => (
       <WithQuery>
@@ -66,7 +71,12 @@ export const LoadFailed: Story = {
 
 export const DetailRevealAndReply: StoryObj<typeof AdminInquiryDetail> = {
   render: () => (
-    <AdminInquiryDetail api={createFakeInquiryAdmin().api} id={3} labels={koInquiryAdminLabels} />
+    <AdminInquiryDetail
+      api={createFakeInquiryAdmin().api}
+      id={3}
+      labels={koInquiryAdminLabels}
+      locale="ko-KR"
+    />
   ),
   play: async ({ canvas, userEvent }) => {
     await expect(await canvas.findByText('ha***@example.com')).toBeVisible()
@@ -86,6 +96,7 @@ export const DetailNoHandlePermission: StoryObj<typeof AdminInquiryDetail> = {
       id={3}
       can={(key) => key === 'inquiry.read'}
       labels={koInquiryAdminLabels}
+      locale="ko-KR"
     />
   ),
   play: async ({ canvas }) => {

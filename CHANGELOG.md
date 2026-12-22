@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `job-queue` · `inquiry`: 목록은 `FilterBar`, 상세는 `PageHeader` + `DetailLayout` + `DescriptionList`. `back` prop 과 `detail.facts` 문구 추가.
 - `payment`(admin): 결제 목록의 조건 줄을 `FilterBar` 로, 결제 한 건은 상세 틀로. `AdminOrderPanel` 에 `back` prop. 환불 · 이력 소제목이 h2 가 됐다.
 - `rewards`(admin): 필터 줄을 `FilterBar` 로, 쿠폰 상세를 상세 틀로, 표 줄의 「회수」를 줄 메뉴로. 라벨 `couponDetail.details` 추가.
+- `ui` `FilterBar`: `search` 에 `hint`(`aria-describedby` 로 연결) · `autoComplete` · `spellCheck`. 필터 줄 안 단추 높이를 칸 높이에 맞춤.
+- `moderation`(admin): 대상 필터 줄을 `FilterBar` 로. `app-control`(admin): 입력 줄 정렬.
 
 ### Fixed — `@skeleton/ui/router` `useUnsavedGuard` 의 `allowLeave` (2026-12-22)
 

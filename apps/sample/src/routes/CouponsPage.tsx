@@ -1,6 +1,6 @@
 import { CouponWallet } from '@skeleton/rewards'
 import { PageHeader } from '@skeleton/ui'
-import { LinkButton } from '../components/LinkButton'
+import { LinkButton } from '@skeleton/ui/router'
 import { languageOf, useT } from '../i18n'
 import { serverClock } from '../api/serverClock'
 import { rewardsApi } from '../rewards/api'

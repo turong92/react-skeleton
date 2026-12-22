@@ -303,6 +303,9 @@ importers:
       react-dom:
         specifier: ^19.2.5
         version: 19.3.0(react@19.3.0)
+      react-router-dom:
+        specifier: ^7.14.1
+        version: 7.18.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
 
   apps/workbench:
     dependencies:

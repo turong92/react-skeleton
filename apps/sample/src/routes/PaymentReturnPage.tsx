@@ -13,7 +13,7 @@ import { paymentApi } from '../cheer/api'
 import { returnPlanOf, type ReturnPlan } from '../cheer/checkoutFlow'
 import { paymentLabelsFor } from '../cheer/paymentLabels'
 import { shownOrderOf } from '../cheer/shownOrder'
-import { LinkButton } from '../components/LinkButton'
+import { LinkButton } from '@skeleton/ui/router'
 import { languageOf, useT } from '../i18n'
 import styles from './PaymentReturnPage.module.css'
 

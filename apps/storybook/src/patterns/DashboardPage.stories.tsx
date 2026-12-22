@@ -12,6 +12,7 @@ import {
   Table,
   type TableColumn,
 } from '@skeleton/ui'
+import { LinkButton } from '@skeleton/ui/router'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn } from 'storybook/test'
 
@@ -23,7 +24,7 @@ import { expect, fn } from 'storybook/test'
  * 좁은 화면에서는 `Split` 과 판 격자가 위아래로 쌓인다. 「View …」 는 앱의 라우터 링크로 바꾼다.
  * 표 안 링크는 TextLink(sample 의 `components/TextLink`) — 여기서는 앱을 import 하지 않아 같은 모양을 style 로 준다.
  */
-type Todo = { id: string; what: string; detail: string; when: string; action: string }
+type Todo = { id: string; what: string; detail: string; when: string; action: string; href: string }
 type SyncJob = { kind: string; state: 'Waiting' | 'Stuck'; count: number }
 type NoteSize = { id: string; title: string; size: string }
 type Dashboard = {
@@ -79,9 +80,8 @@ function DashboardPage(props: {
   state: DashboardState
   onCreate: () => void
   onRetry: () => void
-  onOpen: (todoId: string) => void
 }) {
-  const { state, onCreate, onRetry, onOpen } = props
+  const { state, onCreate, onRetry } = props
   const create = <Button onClick={onCreate}>New note</Button>
   const todoColumns: TableColumn<Todo>[] = [
     { key: 'what', header: 'What', render: (row) => row.what, rowHeader: true },
@@ -92,9 +92,9 @@ function DashboardPage(props: {
       header: 'Action',
       align: 'end',
       render: (row) => (
-        <Button variant="secondary" size="sm" onClick={() => onOpen(row.id)}>
+        <LinkButton variant="secondary" size="sm" to={row.href}>
           {row.action}
-        </Button>
+        </LinkButton>
       ),
     },
   ]
@@ -233,6 +233,7 @@ const data: Dashboard = {
       detail: 'Uploading “Quarterly plan” timed out',
       when: 'Dec 21, 12:12',
       action: 'Open job',
+      href: '/jobs/t1',
     },
     {
       id: 't2',
@@ -240,6 +241,7 @@ const data: Dashboard = {
       detail: 'The shared link to “Reading list” no longer opens',
       when: 'Dec 21',
       action: 'Open link',
+      href: '/links/t2',
     },
     {
       id: 't3',
@@ -247,6 +249,7 @@ const data: Dashboard = {
       detail: '“Meeting notes” has not changed in 30 days',
       when: 'Nov 22',
       action: 'Open draft',
+      href: '/notes/t3',
     },
   ],
   notes: { drafts: 5, scheduled: 3, published: 20, archived: 13, trashed: 1 },
@@ -273,8 +276,9 @@ const meta = {
     state: { status: 'ready', data },
     onCreate: fn(),
     onRetry: fn(),
-    onOpen: fn(),
   },
+  // 손볼 것 줄의 `LinkButton` 이 라우터를 쓴다(.storybook/preview.tsx 가 감싼다)
+  parameters: { router: true },
 } satisfies Meta<typeof DashboardPage>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -293,8 +297,7 @@ export const Ready: Story = {
     await expect(canvas.queryAllByText('Largest notes', { selector: 'th *, th, td *' })).toEqual([])
     for (const name of ['View notes', 'View links', 'View queue', 'View usage'])
       await expect(canvas.getByRole('link', { name })).toBeVisible()
-    await userEvent.click(canvas.getByRole('button', { name: 'Open job' }))
-    await expect(args.onOpen).toHaveBeenCalledWith('t1')
+    await expect(canvas.getByRole('link', { name: 'Open job' })).toHaveAttribute('href', '/jobs/t1')
     await userEvent.click(canvas.getByRole('button', { name: 'New note' }))
     await expect(args.onCreate).toHaveBeenCalledTimes(1)
   },

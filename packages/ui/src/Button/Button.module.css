@@ -16,6 +16,7 @@
   border-radius: var(--button-radius);
   font-weight: 600;
   white-space: nowrap;
+  text-decoration: none;
   line-height: 1;
   cursor: pointer;
   transition:
@@ -101,6 +102,17 @@
   border-color: var(--red);
   background: color-mix(in srgb, var(--red) 82%, var(--text-strong));
   color: var(--on-inverse);
+}
+
+/* 어두운 면(랜딩의 `CtaBand`) 위의 링크 단추(`LinkButton` 만) — 면의 색을 뒤집는다 */
+.button[data-variant='inverse'] {
+  border-color: var(--on-inverse);
+  background: var(--on-inverse);
+  color: var(--inverse);
+}
+
+.button[data-variant='inverse']:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--surface-muted);
 }
 
 /* 글 사이의 링크처럼 보여야 하는 행동 — 밑줄 + 링크색(상자는 없다) */

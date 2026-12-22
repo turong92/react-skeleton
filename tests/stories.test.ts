@@ -97,7 +97,7 @@ describe('Patterns', () => {
       const specifiers = [...read(file).matchAll(/\bfrom\s+'([^']+)'/g)].map((m) => m[1])
       for (const specifier of specifiers)
         expect(specifier, `${file} imports ${specifier}`).toMatch(
-          /^(@skeleton\/ui|react|storybook\/test|@storybook\/react-vite)$/,
+          /^(@skeleton\/ui(\/router)?|react|storybook\/test|@storybook\/react-vite)$/,
         )
     },
   )

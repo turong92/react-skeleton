@@ -22,7 +22,7 @@ import {
 import { EmptyState, PageHeader, Spinner } from '@skeleton/ui'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { LinkButton } from '../components/LinkButton'
+import { LinkButton } from '@skeleton/ui/router'
 import { LoadError } from '../components/LoadError'
 import { languageOf, useT } from '../i18n'
 import { subscriptionApi } from '../subscription/api'

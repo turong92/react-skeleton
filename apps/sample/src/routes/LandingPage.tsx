@@ -10,7 +10,7 @@ import {
 import { userTimeZone } from '@skeleton/time'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { LinkButton } from '../components/LinkButton'
+import { LinkButton } from '@skeleton/ui/router'
 import { usePricing } from '../landing/usePricing'
 import { languageOf, useT } from '../i18n'
 import styles from './LandingPage.module.css'

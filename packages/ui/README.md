@@ -65,9 +65,15 @@ import { Button, Card, Field, Input } from '@skeleton/ui'
 
 부품 모양은 CSS Modules + 토큰이라 테마(라이트/다크)를 그대로 따른다. 모양(모서리 · 바탕 · 테두리 · 그림자 · 흐림)을 바꾸고 싶으면 `tokens.json` 의 `component` 절(`--button-radius` · `--card-bg` · `--overlay-backdrop` …)을 바꾼다 — 내부 CSS 를 고치지 않는다. 묶음과 손잡이 목록은 `docs/design-tokens.md` 「부품(component) 층」.
 
-## 저장 안 한 채 나가기 막기 (`@skeleton/ui/router`)
+## 라우터가 필요한 것 (`@skeleton/ui/router`)
 
-`react-router-dom` 7 이 필요한 선택 내보내기(data router 전용).
+`react-router-dom` 7 이 필요한 선택 내보내기.
+
+| 이름         | API                                                                                                                                                                                                        |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LinkButton` | `to` `variant`(`Button` 의 것 + 어두운 면 위 `inverse`) `size`(`md`·`sm`) `children` `aria-label` — `Button` 모양의 링크(`<a>`). 어딘가로 가는 행동에 쓴다. 높이는 `Button` 과 같다(마우스 36/32, 터치 44) |
+
+`useUnsavedGuard`(data router 전용) — 저장 안 한 채 나가기 막기:
 
 ```tsx
 const { blocker, allowLeave } = useUnsavedGuard(dirty)

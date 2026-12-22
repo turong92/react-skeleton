@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { cheerAsOrder } from '../cheer/cheerAsOrder'
 import { paymentLabelsFor } from '../cheer/paymentLabels'
 import { useMyCheers } from '../cheer/queries'
-import { LinkButton } from '../components/LinkButton'
+import { LinkButton } from '@skeleton/ui/router'
 import { languageOf, useT } from '../i18n'
 import styles from './CheersPage.module.css'
 

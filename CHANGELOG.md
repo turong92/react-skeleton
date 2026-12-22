@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — 링크 모양 단추 (2026-12-22)
+
+- `@skeleton/ui/router` `LinkButton`: `Button` 모양의 라우터 링크(샘플 앱 안에 있던 것을 올렸다, `size` · `aria-label` 추가). Patterns 「Dashboard page」의 손볼 것 줄은 이 링크를 쓴다.
+
 ### Added — 대시보드 짜임 부품 (2026-12-22)
 
 - `@skeleton/ui` `Split`: 판 하나를 세로 hairline 으로 나눈다(`columns` 비율). 판이 좁으면 위아래로 쌓인다.

@@ -8,7 +8,7 @@ import {
   useCampaigns,
 } from '@skeleton/rewards'
 import { PageHeader } from '@skeleton/ui'
-import { LinkButton } from '../components/LinkButton'
+import { LinkButton } from '@skeleton/ui/router'
 import { languageOf, useT } from '../i18n'
 import { rewardsApi } from '../rewards/api'
 import { rewardsLabelsFor } from '../rewards/labels'

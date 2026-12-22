@@ -1,7 +1,7 @@
 import { BadgeShelf } from '@skeleton/rewards/badge'
 import { PageHeader } from '@skeleton/ui'
 import { badgeApi } from '../badges/api'
-import { LinkButton } from '../components/LinkButton'
+import { LinkButton } from '@skeleton/ui/router'
 import { languageOf, useT } from '../i18n'
 import { rewardsLabelsFor } from '../rewards/labels'
 import styles from './RewardsPage.module.css'

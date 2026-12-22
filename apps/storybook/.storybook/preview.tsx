@@ -1,4 +1,5 @@
 import type { Decorator, Preview } from '@storybook/react-vite'
+import { MemoryRouter } from 'react-router-dom'
 import { configure } from 'storybook/test'
 import '@skeleton/tokens/tokens.css'
 import '@skeleton/ui/base.css'
@@ -19,9 +20,19 @@ const withTheme: Decorator = (Story, context) => {
   return <Story />
 }
 
+/** 라우터 링크가 있는 화면 틀은 `parameters.router: true` — Patterns 파일은 라우터를 import 하지 않는다(복사한 앱에는 이미 있다) */
+const withRouter: Decorator = (Story, context) =>
+  context.parameters.router ? (
+    <MemoryRouter>
+      <Story />
+    </MemoryRouter>
+  ) : (
+    <Story />
+  )
+
 const preview: Preview = {
   tags: ['autodocs'],
-  decorators: [withTheme],
+  decorators: [withTheme, withRouter],
   globalTypes: {
     theme: {
       description: 'Colour theme (<html data-theme>)',

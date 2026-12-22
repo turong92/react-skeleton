@@ -2841,7 +2841,8 @@
         "toastPromise",
         "@skeleton/ui/router#useUnsavedGuard",
         "@skeleton/ui#NumberStepper",
-        "@skeleton/ui#FilterChip"
+        "@skeleton/ui#FilterChip",
+        "@skeleton/ui/router#LinkButton"
       ],
       "needs": ["api-client", "time"],
       "backend": null,

@@ -153,6 +153,8 @@
         "mergeAppControlLabels",
         "isMaintenanceError",
         "watchMaintenance",
+        "@skeleton/app-control/deploy#installStaleChunkReload",
+        "@skeleton/app-control/deploy#reloadOnceForNewVersion",
         "@skeleton/app-control/admin#createAppControlAdminApi",
         "@skeleton/app-control/admin#AppControlAdmin",
         "@skeleton/app-control/admin#koAppControlAdminLabels"

@@ -24,6 +24,18 @@ const betaOn = useFeature(api, 'new-checkout')        // 운영자가 클라이�
 | `defaultAppControlLabels` · `koAppControlLabels` · `mergeAppControlLabels` | 문구(기본 영어, 한국어 해요체)                                                                                                                                  |
 
 **웹의 새 버전**: 모바일의 최소 버전 자리에 웹은 `platforms.web` 를 쓴다 — 앱이 자기 버전(`appVersion`, 빌드 때 넣는 상수)을 알고, 배포 스크립트가 배포 뒤 `PATCH /api/v1/admin/app-control/platforms/web {"recommendedVersion":"<새 버전>"}` 를 한 번 부르면 열려 있는 탭이 창에 돌아올 때 닫을 수 있는 새로고침 띠를 본다(`minVersion` 이면 막는 화면). 서버가 말하기 전에는 아무것도 막지 않는다.
+
+**배포 뒤에 열려 있던 탭 `@skeleton/app-control/deploy`**(선택 내보내기 — 서버 · 설정 없이 쓴다):
+
+```ts
+import { installStaleChunkReload } from '@skeleton/app-control/deploy'
+installStaleChunkReload() // main.tsx 에서 한 번
+```
+
+- `installStaleChunkReload(window?, storage?, now?, intended?)` — 배포로 사라진 옛 조각 파일을 불러 `vite:preloadError` 가 나면 새 판으로 다시 연다(1분에 한 번, 또 실패하면 원래 오류 화면). `intended()` 가 주소를 주면 그리로 연다. 저장소(sessionStorage)를 못 쓰면 새로고침하지 않는다
+- `quietChunkErrors(task)` — 실패해도 무시하는 미리 받기를 감싼다(그 동안의 조각 실패는 새로고침하지 않는다)
+- `reloadOnceForNewVersion(...)` · `isChunkLoadError(error)` — 라우터의 오류 화면에서 직접 쓸 때
+
 **점검**: 어느 API 호출이든 `503 APP_CONTROL.MAINTENANCE`(`Retry-After` 와 안내 문구)를 받을 수 있다 — `AppControlGate` 가 쿼리 · 변경의 그 실패를 보고(`watchMaintenance`, 설정 쿼리 자신은 제외) 설정을 바로 다시 읽어 점검 화면으로 바꾼다. 설정 경로만 점검 중에도 열려 있고, 풀리면 주기적으로 읽다가 돌아온다.
 **운영자 화면은 문 밖**: 점검을 끄는 화면이 점검 화면에 가려지면 안 된다 — 운영자 라우트는 `AppControlGate` 밖에 두거나 `bypass` 를 준다(서버도 `/api/v1/admin/**` · 로그인은 점검 중에 통과시킨다).
 

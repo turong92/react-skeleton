@@ -9,6 +9,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./deploy": {
+      "types": "./src/deploy/index.ts",
+      "default": "./src/deploy/index.ts"
+    },
     "./admin": {
       "types": "./src/admin/index.ts",
       "default": "./src/admin/index.ts"

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — `@skeleton/app-control/deploy` 옛 조각 파일 실패 시 새로고침 (2026-12-22)
+
+- `installStaleChunkReload()`: 배포 뒤 열려 있던 탭이 사라진 조각을 부르면(`vite:preloadError`) 1분에 한 번만 새로고침한다. `quietChunkErrors`(미리 받기) · `reloadOnceForNewVersion` · `isChunkLoadError`. 다른 앱에서 검증. 앱이 부를 때만 동작한다.
+
 ### Added — 4xx 는 재시도하지 않는다 · 직전 `/me` 로 첫 칠 (2026-12-09)
 
 - `@skeleton/api-client` `retryUnlessClientError` — 앱들(`starter` · `starter-ssr` · `sample` · `workbench`)의 쿼리 기본 `retry` 가 4xx 는 멈추고 그 밖은 3번까지. `@skeleton/auth` `createMeCache`(저장소 주입 · 입구별 키 · 빈 답 미저장) + `sample` 의 `useMyProfile` 이 직전 `/account/me` 로 먼저 그리고 새로 받는다(오류 · 로그아웃 · 401 · 계정 전환 때 비움).

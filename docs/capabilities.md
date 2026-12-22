@@ -172,7 +172,7 @@ React + TypeScript + Vite 프런트 스켈레톤(pnpm 워크스페이스) — �
 - 켜는 법: `--packages app-control` — 함께 따라오는 패키지 `api-client` · `auth` · `legal` · `theme` · `time` · `tokens` · `ui`
 - 필요한 것: `api-client` · `ui`
 - 백엔드: 모듈 `app-control` · 있으면 더 켜지는 `app-control-jdbc` · 경로 `/api/v1/app/config` · `/api/v1/admin/app-control`
-- 주요 진입점: `createAppControlApi` · `useAppConfig` · `useFeature` · `appStateOf` · `AppControlGate` · `isBelow` · `parseVersion` · `defaultAppControlLabels` · `koAppControlLabels` · `mergeAppControlLabels` · `isMaintenanceError` · `watchMaintenance` · `@skeleton/app-control/admin#createAppControlAdminApi` · `@skeleton/app-control/admin#AppControlAdmin` · `@skeleton/app-control/admin#koAppControlAdminLabels`
+- 주요 진입점: `createAppControlApi` · `useAppConfig` · `useFeature` · `appStateOf` · `AppControlGate` · `isBelow` · `parseVersion` · `defaultAppControlLabels` · `koAppControlLabels` · `mergeAppControlLabels` · `isMaintenanceError` · `watchMaintenance` · `@skeleton/app-control/deploy#installStaleChunkReload` · `@skeleton/app-control/deploy#reloadOnceForNewVersion` · `@skeleton/app-control/admin#createAppControlAdminApi` · `@skeleton/app-control/admin#AppControlAdmin` · `@skeleton/app-control/admin#koAppControlAdminLabels`
 - 보고 따라 할 스토리: `packages/app-control/src/AppControlGate.stories.tsx` · `packages/app-control/src/admin/AppControlAdmin.stories.tsx`
 - 문서: `packages/app-control/README.md`
 - 쓰지 않는 경우: 스위치 삭제 · 플랫폼 삭제 · 부분 수정(PATCH) — 운영자 화면은 서버 경로의 읽기 · PUT(스위치 · 점검 · 플랫폼 저장)만 부른다 / 사용자 · 비율 단위 단계적 공개 — 스위치는 켜짐 / 꺼짐 둘뿐이다 / 모바일 앱의 강제 업데이트(스토어로 보내기) — 모바일은 flutter-skeleton 의 app-control 패키지다. 이쪽의 「강제」는 새로고침이다 / 서버가 낡은 클라이언트의 요청을 거절하지는 않는다 — 최소 버전은 클라이언트가 설정을 읽어 판정한다 / 라우터를 모른다 — 게이트를 어디에 두는지(보통 앱 맨 위)는 앱이 정한다

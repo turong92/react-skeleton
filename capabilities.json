@@ -2835,6 +2835,7 @@
         "Tabs",
         "AppShell",
         "PageHeader",
+        "PageBack",
         "EmptyState",
         "showApiError",
         "toastPromise",

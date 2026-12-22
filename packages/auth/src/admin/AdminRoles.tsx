@@ -375,7 +375,7 @@ export function AdminRoles({
                       {labels.editButton}
                     </Button>
                     <RowMenu
-                      label={`${role.name} ⋯`}
+                      label={labels.rowMenu(role.name)}
                       describedBy={deleteLocked ? `${noteId}-${role.name}` : undefined}
                       items={[
                         {

@@ -117,3 +117,21 @@ export const Phone: Story = {
     await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull())
   },
 }
+
+/** `switcher` 를 함수로 주면 고른 뒤 `close()` 로 폰 서랍을 닫는다(넓은 화면에서는 아무 일도 없다) */
+export const PhoneSwitcherCloses: Story = {
+  globals: { viewport: { value: 'phone' } },
+  args: {
+    switcher: ({ close }) => (
+      <button type="button" onClick={close}>
+        Other app
+      </button>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
+    const drawer = await canvas.findByRole('dialog', { name: 'Admin' })
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Other app' }))
+    await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull())
+  },
+}

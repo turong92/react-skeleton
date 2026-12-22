@@ -42,4 +42,40 @@ describe('AdminShell', () => {
     expect(html).toContain('data-to="/accounts"')
     expect(html).not.toContain('href="/accounts"')
   })
+
+  it('marks an external item: new tab, hidden arrow icon, spoken note', () => {
+    const external: AdminNavGroup[] = [
+      {
+        key: 'g',
+        items: [
+          { key: 'docs', label: 'Docs', href: 'https://example.com', external: true },
+          { key: 'home', label: 'Home', href: '/home' },
+        ],
+      },
+    ]
+    const html = renderToStaticMarkup(<AdminShell nav={external}>x</AdminShell>)
+    const [docs, home] = html.match(/<a [\s\S]*?<\/a>/g) ?? []
+    expect(docs).toContain('target="_blank"')
+    expect(docs).toContain('rel="noopener noreferrer"')
+    expect(docs).toMatch(/<svg[^>]*aria-hidden="true"[^>]*data-icon="external-link"/)
+    expect(docs).toContain('(opens in a new tab)')
+    expect(home).not.toContain('target=')
+    expect(home).not.toContain('new tab')
+    expect(
+      renderToStaticMarkup(
+        <AdminShell nav={external} externalLabel="(새 창)">
+          x
+        </AdminShell>,
+      ),
+    ).toContain('(새 창)')
+  })
+
+  it('gives a switcher function a way to close the phone menu', () => {
+    const html = renderToStaticMarkup(
+      <AdminShell nav={nav} switcher={({ close }) => <b>{typeof close}</b>}>
+        x
+      </AdminShell>,
+    )
+    expect(html).toContain('<b>function</b>')
+  })
 })

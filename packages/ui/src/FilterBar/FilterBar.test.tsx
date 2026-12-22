@@ -52,4 +52,14 @@ describe('FilterBar', () => {
     expect(html).not.toContain('<input')
     expect(html).not.toContain('role="status"')
   })
+
+  it('is not announced as a search when there is no search box, but keeps its name', () => {
+    const html = renderToStaticMarkup(
+      <FilterBar label="Filters">
+        <i>filter</i>
+      </FilterBar>,
+    )
+    expect(html).not.toContain('role="search"')
+    expect(html).toMatch(/<form[^>]*aria-label="Filters"/)
+  })
 })

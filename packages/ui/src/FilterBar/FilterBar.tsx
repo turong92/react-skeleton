@@ -29,7 +29,8 @@ export type FilterBarProps = {
 export function FilterBar({ label, search, children, count }: FilterBarProps) {
   return (
     <form
-      role="search"
+      // 검색칸이 없으면 검색 landmark 가 아니라 이름 있는 form 이다
+      role={search ? 'search' : undefined}
       aria-label={label}
       className={styles.bar}
       onSubmit={(event) => {

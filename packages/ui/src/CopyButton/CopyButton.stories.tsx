@@ -35,6 +35,18 @@ export const CopiesAndConfirms: Story = {
   },
 }
 
+/** 화면에 「복사」가 여러 개면 `aria-label` 로 무엇을 복사하는지 읽힌다 — 복사한 뒤에는 보이는 글자가 이름이다 */
+export const NamedForScreenReaders: Story = {
+  args: { label: 'Copy', copiedLabel: 'Copied', 'aria-label': 'Copy order number' },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Copy order number' }))
+    await waitFor(() => expect(onCopy).toHaveBeenCalledTimes(1))
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Copy order number' })).toBeVisible(),
+    )
+  },
+}
+
 export const Dark: Story = {
   globals: { theme: 'dark' },
   play: async ({ canvas }) => {

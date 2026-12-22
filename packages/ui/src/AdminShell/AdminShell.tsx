@@ -16,6 +16,8 @@ export type AdminNavItem = {
   badgeLabel?: string
   /** 지금 보고 있는 화면 — 앱의 라우터가 정한다 */
   active?: boolean
+  /** 바깥 주소 — 새 창으로 열고 「↗」 아이콘과 낭독 안내(`externalLabel`)를 붙인다 */
+  external?: boolean
 }
 
 export type AdminNavGroup = {
@@ -29,14 +31,17 @@ export type AdminLinkProps = {
   href: string
   className: string
   'aria-current'?: 'page'
+  /** `external` 항목에만 온다 */
+  target?: '_blank'
+  rel?: string
   onClick: () => void
   children: ReactNode
 }
 
 export type AdminShellProps = {
   nav: AdminNavGroup[]
-  /** 메뉴 맨 위 — 앱 고르기 */
-  switcher?: ReactNode
+  /** 메뉴 맨 위 — 앱 고르기. 고른 뒤 폰 서랍을 닫으려면 함수로: `({ close }) => …` */
+  switcher?: ReactNode | ((menu: { close: () => void }) => ReactNode)
   /** 메뉴 맨 아래 — 로그인한 사람 */
   user?: ReactNode
   /** 본문 위 머리 줄 */
@@ -48,6 +53,8 @@ export type AdminShellProps = {
   /** 메뉴 landmark 와 서랍의 이름 */
   navLabel?: string
   closeLabel?: string
+  /** `external` 항목에 덧붙여 읽어 주는 말 */
+  externalLabel?: string
   children: ReactNode
 }
 
@@ -61,6 +68,7 @@ export function AdminShell({
   menuLabel = 'Menu',
   navLabel = 'Admin',
   closeLabel,
+  externalLabel = '(opens in a new tab)',
   children,
 }: AdminShellProps) {
   const [open, setOpen] = useState(false)
@@ -75,9 +83,10 @@ export function AdminShell({
     narrow?.addEventListener('change', onChange)
     return () => narrow?.removeEventListener('change', onChange)
   }, [open])
+  const top = typeof switcher === 'function' ? switcher({ close }) : switcher
   const menu = (
     <>
-      {switcher && <div className={styles.switcher}>{switcher}</div>}
+      {top && <div className={styles.switcher}>{top}</div>}
       <nav aria-label={navLabel} className={styles.nav}>
         {nav.map((group) => (
           <div key={group.key} className={styles.group}>
@@ -90,6 +99,10 @@ export function AdminShell({
                       href: item.href,
                       className: styles.item,
                       'aria-current': item.active ? 'page' : undefined,
+                      ...(item.external && {
+                        target: '_blank' as const,
+                        rel: 'noopener noreferrer',
+                      }),
                       onClick: close,
                       children: (
                         <>
@@ -106,6 +119,12 @@ export function AdminShell({
                                 item.badge
                               )}
                             </Badge>
+                          )}
+                          {item.external && (
+                            <>
+                              <Icon name="external-link" />
+                              <span className={styles.srOnly}>{externalLabel}</span>
+                            </>
                           )}
                         </>
                       ),

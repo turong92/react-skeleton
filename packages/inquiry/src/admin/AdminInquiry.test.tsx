@@ -176,6 +176,20 @@ describe('AdminInquiries 목록', () => {
 })
 
 describe('AdminInquiryDetail 상세', () => {
+  it('읽는 중 · 읽기 실패에도 돌아가기 링크가 남는다', async () => {
+    const back = <a href="/inquiries">Back</a>
+    await mount(
+      <AdminInquiryDetail api={fakeApi({ get: () => new Promise(() => {}) })} id={7} back={back} />,
+    )
+    expect(document.querySelector('a[href="/inquiries"]')).toBeTruthy()
+    act(() => root?.unmount())
+    host?.remove()
+    const get = vi.fn(async () => Promise.reject(failure(500)))
+    await mount(<AdminInquiryDetail api={fakeApi({ get })} id={7} back={back} />)
+    expect(text()).toContain(L.loadFailed)
+    expect(document.querySelector('a[href="/inquiries"]')).toBeTruthy()
+  })
+
   it('본문과 가린 이메일을 보이고, 「보기」 를 누르면 열람을 요청해 원문을 연다', async () => {
     const api = fakeApi()
     await mount(<AdminInquiryDetail api={api} id={7} />)

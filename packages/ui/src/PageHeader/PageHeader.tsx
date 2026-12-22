@@ -16,17 +16,23 @@ export type PageHeaderProps = {
   badge?: ReactNode
 }
 
+/** 돌아가기 줄만 — 제목을 아직 모르는 화면(로딩 · 오류 · 없음)에서 `PageHeader` 와 같은 모양으로 */
+export function PageBack({ back, backIcon = false }: Pick<PageHeaderProps, 'back' | 'backIcon'>) {
+  if (!back) return null
+  return (
+    <div className={styles.back}>
+      {backIcon && <Icon name="chevron-left" />}
+      {back}
+    </div>
+  )
+}
+
 /** 화면의 첫 줄: 돌아가기 · 제목 · 설명 · 액션 */
 export function PageHeader(props: PageHeaderProps) {
   const { title, description, actions, back, backIcon = false, badge } = props
   return (
     <header className={styles.header}>
-      {back && (
-        <div className={styles.back}>
-          {backIcon && <Icon name="chevron-left" />}
-          {back}
-        </div>
-      )}
+      <PageBack back={back} backIcon={backIcon} />
       <div className={styles.row}>
         <div className={styles.text}>
           <div className={styles.title}>

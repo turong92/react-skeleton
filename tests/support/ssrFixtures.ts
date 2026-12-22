@@ -633,6 +633,7 @@ export const COMPONENT_PROPS: Record<string, (ctx: FixtureContext) => Record<str
     children: 'page',
   }),
   'ui#ErrorBoundary': () => ({ children: 'safe' }),
+  'ui#PageBack': () => ({ back: 'Back', backIcon: true }),
   'ui#PageHeader': () => ({ title: 'Notes', description: 'All of them', actions: 'actions' }),
   'ui#Badge': () => ({ children: 'Draft' }),
   'ui#Progress': () => ({ label: 'Uploading', value: 0.5, valueText: '50%' }),

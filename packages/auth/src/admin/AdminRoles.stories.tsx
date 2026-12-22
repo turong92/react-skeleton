@@ -35,7 +35,7 @@ async function chooseDelete(
   userEvent: { click: (element: Element) => Promise<void> },
   role: string,
 ) {
-  await userEvent.click(await canvas.findByRole('button', { name: `${role} ⋯` }))
+  await userEvent.click(await canvas.findByRole('button', { name: `More for ${role}` }))
   await userEvent.click(await canvas.findByRole('menuitem', { name: `Delete ${role}` }))
 }
 
@@ -68,7 +68,7 @@ export const FullAccessRowIsLocked: Story = {
     )
     await userEvent.click(edit)
     await expect(canvas.queryByRole('dialog')).toBeNull()
-    await userEvent.click(canvas.getByRole('button', { name: 'ADMIN ⋯' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'More for ADMIN' }))
     // 잠긴 항목은 이름에서 이유가 읽힌다
     await expect(
       await canvas.findByRole('menuitem', {
@@ -197,7 +197,7 @@ export const BlockedOperator: Story = {
 export const PermissionsBeyondMineAreLocked: Story = {
   render: () => <Demo callerPermissions={['authz.roles', 'payment.read']} />,
   play: async ({ canvas, userEvent }) => {
-    const menu = await canvas.findByRole('button', { name: 'MODERATOR ⋯' })
+    const menu = await canvas.findByRole('button', { name: 'More for MODERATOR' })
     await expect(menu).toHaveAccessibleDescription(
       'It has permissions you do not hold, so you cannot delete it.',
     )
@@ -208,7 +208,7 @@ export const PermissionsBeyondMineAreLocked: Story = {
       }),
     ).toHaveAttribute('aria-disabled', 'true')
     await userEvent.keyboard('{Escape}')
-    await userEvent.click(canvas.getByRole('button', { name: 'EMPTY ⋯' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'More for EMPTY' }))
     await expect(await canvas.findByRole('menuitem', { name: 'Delete EMPTY' })).not.toHaveAttribute(
       'aria-disabled',
     )

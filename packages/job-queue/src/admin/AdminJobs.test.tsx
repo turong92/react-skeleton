@@ -155,6 +155,20 @@ describe('AdminJobs 목록', () => {
 })
 
 describe('AdminJobDetail 상세', () => {
+  it('읽는 중 · 읽기 실패에도 돌아가기 링크가 남는다', async () => {
+    const back = <a href="/jobs">Back to jobs</a>
+    await mount(
+      <AdminJobDetail api={fakeApi({ get: () => new Promise(() => {}) })} id={41} back={back} />,
+    )
+    expect(document.querySelector('a[href="/jobs"]')).toBeTruthy()
+    act(() => root?.unmount())
+    host?.remove()
+    const get = vi.fn(async () => Promise.reject(failure(500)))
+    await mount(<AdminJobDetail api={fakeApi({ get })} id={41} back={back} />)
+    expect(text()).toContain(L.loadFailed)
+    expect(document.querySelector('a[href="/jobs"]')).toBeTruthy()
+  })
+
   it('마지막 오류와 시도 횟수를 보이고 DEAD 면 다시 시도 단추가 있다', async () => {
     await mount(<AdminJobDetail api={fakeApi()} id={41} />)
     expect(text()).toContain('smtp timeout')

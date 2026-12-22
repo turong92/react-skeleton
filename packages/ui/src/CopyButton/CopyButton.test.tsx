@@ -39,6 +39,14 @@ describe('CopyButton', () => {
     expect(html).toMatch(/role="status"[^>]*><\/span>|aria-live="polite"[^>]*><\/span>/)
   })
 
+  it('takes a fuller spoken name than the button text, and none by default', () => {
+    expect(renderToStaticMarkup(<CopyButton value="1" />)).not.toContain('aria-label')
+    const html = renderToStaticMarkup(
+      <CopyButton value="1" label="Copy" aria-label="Copy order number" />,
+    )
+    expect(html).toMatch(/<button[^>]*aria-label="Copy order number"[^>]*>Copy<\/button>/)
+  })
+
   it('never puts the copied value in the markup', () => {
     expect(renderToStaticMarkup(<CopyButton value="secret-token" label="Copy" />)).not.toContain(
       'secret-token',

@@ -7,6 +7,8 @@ export type CopyButtonProps = {
   value: string
   /** 버튼 글자(기본 `Copy`) */
   label?: string
+  /** 낭독 이름 — 무엇을 복사하는지(예: `Copy order number`). 보이는 글자(`label`)를 담아 적는다. 없으면 보이는 글자가 이름 */
+  'aria-label'?: string
   /** 복사한 뒤 잠깐 보이고 낭독되는 글자(기본 `Copied`) */
   copiedLabel?: string
   /** 복사에 실패했을 때(기본 `Copy failed`) */
@@ -20,6 +22,7 @@ export type CopyButtonProps = {
 export function CopyButton({
   value,
   label = 'Copy',
+  'aria-label': ariaLabel,
   copiedLabel = 'Copied',
   failedLabel = 'Copy failed',
   resetMs = 2000,
@@ -43,6 +46,8 @@ export function CopyButton({
         type="button"
         className={styles.button}
         data-result={result}
+        // 「복사됨」을 보이는 동안은 보이는 글자가 이름이다
+        aria-label={result === 'copied' ? undefined : ariaLabel}
         onClick={() => void copy()}
       >
         {result === 'copied' ? copiedLabel : label}

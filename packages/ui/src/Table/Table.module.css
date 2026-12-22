@@ -46,6 +46,9 @@
   border-top: 1px solid var(--table-line);
   text-align: left;
   vertical-align: middle;
+  /* 한국어는 낱말 단위로 끊고, 공백 없는 긴 낱말(ID · 이메일)만 칸 안에서 쪼갠다 — 표가 옆 칸을 화면 밖으로 밀지 않게 */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .table thead th {
@@ -107,7 +110,6 @@
     position: relative;
     padding: var(--space-xs) var(--space-lg);
     border-top: 0;
-    overflow-wrap: anywhere;
     text-align: left;
   }
 

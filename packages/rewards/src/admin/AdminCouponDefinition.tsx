@@ -8,6 +8,7 @@ import {
   DetailLayout,
   EmptyState,
   Field,
+  PageBack,
   PageHeader,
   RowMenu,
   Select,
@@ -95,20 +96,21 @@ export function AdminCouponDefinition({
   const money = (amount: number, currency: string) =>
     formatMoney(amount, currency, { locale, currencySuffix: userLabels.coupon.currencySuffix })
 
-  if (definitions.isPending) return <Skeleton lines={4} label={labels.loading} />
+  // 읽는 중 · 실패 · 없음에도 돌아갈 길은 남긴다
+  const waiting = (body: ReactNode) => (
+    <div className={styles.page}>
+      <PageBack back={back} backIcon />
+      {body}
+    </div>
+  )
+  if (definitions.isPending) return waiting(<Skeleton lines={4} label={labels.loading} />)
   if (definitions.isError)
-    return (
+    return waiting(
       <Alert tone="danger">
         {isToolOff(definitions.error) ? labels.errors.notEnabled : labels.loadFailed}
-      </Alert>
+      </Alert>,
     )
-  if (!definition)
-    return (
-      <div className={styles.page}>
-        {back && <div>{back}</div>}
-        <EmptyState title={t.notFound} headingLevel={2} />
-      </div>
-    )
+  if (!definition) return waiting(<EmptyState title={t.notFound} headingLevel={2} />)
 
   const rows = issued.data?.pages.flatMap((page) => page.values) ?? []
   const account = (id: string, label?: string | null) => {

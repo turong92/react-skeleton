@@ -6,6 +6,7 @@ import {
   ConfirmDialog,
   DescriptionList,
   DetailLayout,
+  PageBack,
   PageHeader,
   SectionCard,
   Skeleton,
@@ -82,9 +83,16 @@ export function AdminBroadcastDetail({
   const [confirm, setConfirm] = useState<Confirm | null>(null)
   const allowed = can(BROADCAST_PERMISSIONS.send)
 
-  if (detail.isPending) return <Skeleton label={labels.loading} />
+  // 읽는 중 · 실패에도 돌아갈 길은 남긴다
+  const waiting = (body: ReactNode) => (
+    <div className={styles.page}>
+      <PageBack back={back} backIcon />
+      {body}
+    </div>
+  )
+  if (detail.isPending) return waiting(<Skeleton label={labels.loading} />)
   if (detail.isError)
-    return (
+    return waiting(
       <Alert
         tone="danger"
         action={
@@ -98,7 +106,7 @@ export function AdminBroadcastDetail({
         {isToolOff(detail.error)
           ? labels.errors.notEnabled
           : broadcastErrorMessage(detail.error, labels)}
-      </Alert>
+      </Alert>,
     )
 
   const b = detail.data

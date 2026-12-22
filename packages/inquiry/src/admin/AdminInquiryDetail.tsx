@@ -8,6 +8,7 @@ import {
   DescriptionList,
   DetailLayout,
   Field,
+  PageBack,
   PageHeader,
   Skeleton,
   Textarea,
@@ -63,11 +64,18 @@ function InquiryDetailBody({
   const handle = can(INQUIRY_PERMISSIONS.handle)
   const mayReveal = can(INQUIRY_PERMISSIONS.reveal)
 
-  if (detail.isPending) return <Skeleton label={labels.loading} />
+  // 읽는 중 · 실패에도 돌아갈 길은 남긴다
+  const waiting = (body: ReactNode) => (
+    <div className={styles.page}>
+      <PageBack back={back} backIcon />
+      {body}
+    </div>
+  )
+  if (detail.isPending) return waiting(<Skeleton label={labels.loading} />)
   if (detail.isError) {
     const gone = isNotFound(detail.error)
     const off = !gone && isToolOff(detail.error)
-    return (
+    return waiting(
       <Alert
         tone="danger"
         action={
@@ -79,7 +87,7 @@ function InquiryDetailBody({
         }
       >
         {gone ? labels.errors.notFound : off ? labels.errors.notEnabled : labels.loadFailed}
-      </Alert>
+      </Alert>,
     )
   }
 

@@ -12,6 +12,8 @@ export type AdminRolesLabels = {
   removeButton: string
   edit: (name: string) => string
   remove: (name: string) => string
+  /** 줄 끝 메뉴 단추의 낭독 이름 */
+  rowMenu: (name: string) => string
   save: string
   cancel: string
   close: string
@@ -85,6 +87,7 @@ export const defaultAdminRolesLabels: AdminRolesLabels = {
   removeButton: 'Delete',
   edit: (name) => `Edit ${name}`,
   remove: (name) => `Delete ${name}`,
+  rowMenu: (name) => `More for ${name}`,
   save: 'Save',
   cancel: 'Cancel',
   close: 'Close',
@@ -177,6 +180,7 @@ export const koAdminRolesLabels: Partial<AdminRolesLabels> = {
   removeButton: '지우기',
   edit: (name) => `${name} 고치기`,
   remove: (name) => `${name} 지우기`,
+  rowMenu: (name) => `${name} 더보기`,
   save: '저장',
   cancel: '취소',
   close: '닫기',

@@ -117,10 +117,15 @@ export const Compact: Story = {
     await expect(canvas.queryByRole('group')).toBeNull()
     const input = canvas.getByLabelText('Choose file', { selector: 'input' }) as HTMLInputElement
     let opened = 0
-    input.addEventListener('click', (event) => {
-      opened += 1
-      event.preventDefault() // 진짜 파일 창은 열지 않는다
-    })
+    // 한 번만 — `upload` 도 input 을 누르는데, 그 누름을 막으면 파일이 들어가지 않는다
+    input.addEventListener(
+      'click',
+      (event) => {
+        opened += 1
+        event.preventDefault() // 진짜 파일 창은 열지 않는다
+      },
+      { once: true },
+    )
     const button = canvas.getByRole('button', { name: 'Choose file' })
     await expect(button).toHaveAttribute('title', 'Images, PDF or text — up to 5 MB')
     await expect(button).toHaveAccessibleDescription('Images, PDF or text — up to 5 MB')

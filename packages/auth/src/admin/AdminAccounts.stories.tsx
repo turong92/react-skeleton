@@ -385,7 +385,12 @@ export const CreateAccount: StoryObj = {
     // 꺼진 단추로 막지 않는다 - 비어 있으면 누를 수 있고, 무엇이 비었는지 말한다
     await expect(dialog.getByRole('button', { name: 'Create' })).toBeEnabled()
     await userEvent.click(dialog.getByRole('button', { name: 'Create' }))
-    await expect(await dialog.findByText('Enter your email address')).toBeVisible()
+    // 같은 문구가 칸 아래와 제출 버튼 위 요약 두 곳에 뜬다 — 칸의 설명으로 확인한다
+    await waitFor(() =>
+      expect(dialog.getByLabelText(/Email/)).toHaveAccessibleDescription(
+        'Enter your email address',
+      ),
+    )
     await userEvent.type(dialog.getByLabelText(/Email/), 'new@example.com')
     await userEvent.type(dialog.getByLabelText(/^Password/), 'pw-1234567')
     await userEvent.click(dialog.getByRole('button', { name: 'Create' }))

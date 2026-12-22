@@ -92,7 +92,10 @@ export const ClosesByButtonBackdropAndEscape: Story = {
     await userEvent.click(trigger)
     const drawer = await screen.findByRole('dialog', { name: 'Filters' })
     // 덮개 = 판 상자 바깥 좌표(그 클릭의 대상은 `<dialog>` 자신이다)
-    await waitFor(() => expect(drawer.getBoundingClientRect().left).toBeGreaterThan(40))
+    // 밀려 들어오는 중에 상자를 재면, 누를 때는 판이 그 좌표까지 와 있어 덮개가 아니라 판 안이 된다 — 다 멈춘 뒤에 잰다
+    await waitFor(() =>
+      expect(Math.round(drawer.getBoundingClientRect().right)).toBe(window.innerWidth),
+    )
     const box = drawer.getBoundingClientRect()
     await userEvent.pointer({
       keys: '[MouseLeft]',

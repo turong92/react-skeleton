@@ -52,7 +52,9 @@ export const CannotBeRestored: Story = {
   render: (args) => <AdminModerationTargets {...args} api={createFakeModerationAdmin().api} />,
   play: async ({ canvas }) => {
     const unhide = await canvas.findByRole('button', { name: '풀기: post p-103' })
-    await expect(unhide).toBeDisabled()
+    // 꺼진 단추로 막지 않는다 — 초점은 가고, 왜 안 되는지는 설명으로 읽힌다
+    await expect(unhide).toHaveAttribute('aria-disabled', 'true')
+    await expect(unhide).toHaveAccessibleDescription('되살릴 수 없어요')
     await expect(canvas.getByText('되살릴 수 없어요')).toBeVisible()
   },
 }

@@ -1,5 +1,7 @@
 .section {
   display: grid;
+  /* 옆 칸에 맞춰 키가 늘어나도 제목 · 본문 줄은 늘리지 않는다 */
+  align-content: start;
   gap: var(--space-lg);
   padding: var(--space-xl);
   border: 1px solid var(--card-border);

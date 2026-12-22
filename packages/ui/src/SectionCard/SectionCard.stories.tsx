@@ -106,6 +106,20 @@ export const Controlled: Story = {
   },
 }
 
+/** 옆 칸에 맞춰 키가 늘어나도 본문은 제목 바로 아래에 붙는다 */
+export const Stretched: Story = {
+  render: (args) => (
+    <div style={{ display: 'grid', minHeight: '30rem' }}>
+      <SectionCard {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const description = canvas.getByText('How you appear to others').getBoundingClientRect()
+    const body = canvas.getByText('Section body').getBoundingClientRect()
+    await expect(body.top - description.bottom).toBeLessThan(32)
+  },
+}
+
 export const Dark: Story = {
   globals: { theme: 'dark' },
   args: { collapsible: true, defaultExpanded: false, summary: 'Ada Lovelace' },

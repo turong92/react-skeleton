@@ -79,14 +79,24 @@ describe('admin table: login id column and exact lookup (design §11, §13.1)', 
     expect(out).toContain('value="zz"')
   })
 
-  it('the lookup is a search form with a bordered "Find" button - the exact id is sent on submit, not on every keystroke', () => {
+  it('search and filters are one search form - the exact id is sent with Enter, so there is no "Find" button', () => {
     const out = renderToStaticMarkup(
       <AdminAccountsTable {...base} accounts={[account({ loginId: 'sumin.kim' })]} />,
     )
-    expect(out).toMatch(/<form[^>]*role="search"[^>]*>/)
-    expect(out).toMatch(
-      /<button[^>]*type="submit"[^>]*data-variant="secondary"[^>]*>Find<\/button>/,
+    expect(out.match(/<form[^>]*role="search"/g)).toHaveLength(1)
+    expect(out).toContain('enterKeyHint="search"')
+    expect(out).not.toMatch(/>Find<\/button>/)
+  })
+
+  it('formats dates in the locale it is given', () => {
+    const out = renderToStaticMarkup(
+      <AdminAccountsTable
+        {...base}
+        accounts={[account({ createdAt: '2026-12-03T09:00:00Z' })]}
+        locale="ko-KR"
+      />,
     )
+    expect(out).toContain('2026. 12. 3.')
   })
 
   it('speaks Korean with the same keys', () => {

@@ -190,7 +190,7 @@ export const TableWithLoginIdColumn: Story = {
     await expect(table.getByText('ann.lee')).toBeVisible()
     await expect(table.getByText('bob_kim')).toBeVisible()
     const box = canvas.getByRole('searchbox', { name: /^Find by username/ })
-    // 입력하는 동안은 질의가 나가지 않는다 - Enter 나 「Find」 단추로 낸다
+    // 입력하는 동안은 질의가 나가지 않는다 - Enter 로 낸다
     await userEvent.type(box, 'a')
     await expect(args.onQueryChange).not.toHaveBeenCalled()
     await userEvent.keyboard('{Enter}')
@@ -199,11 +199,7 @@ export const TableWithLoginIdColumn: Story = {
       status: '',
       loginId: 'a',
     })
-    // 단추도 같다: 눌리게 보이고(테두리) 같은 길로 낸다
-    const find = canvas.getByRole('button', { name: 'Find' })
-    await expect(find).toHaveAttribute('data-variant', 'secondary')
-    await userEvent.type(box, 'b')
-    await userEvent.click(find)
+    await userEvent.type(box, 'b{Enter}')
     await expect(args.onQueryChange).toHaveBeenLastCalledWith({
       email: '',
       status: '',
@@ -273,7 +269,7 @@ export const LookupBoxFollowsAQueryChangedFromOutside: StoryObj = {
 
 /** 한국어 */
 export const LoginIdColumnKorean: Story = {
-  args: { accounts: withIds, labels: koAuthLabels },
+  args: { accounts: withIds, labels: koAuthLabels, locale: 'ko-KR' },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('columnheader', { name: '아이디' })).toBeVisible()
     await expect(canvas.getByRole('searchbox', { name: /^아이디로 찾기/ })).toBeVisible()

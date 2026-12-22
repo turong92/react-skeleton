@@ -5,6 +5,7 @@ import {
   Dialog,
   EmptyState,
   Field,
+  FilterBar,
   Input,
   PageHeader,
   Select,
@@ -25,6 +26,8 @@ export type AdminApiKeysProps = {
   api: Pick<AdminApiKeysApi, 'list' | 'revoke'>
   /** 호출자의 권한 질문(`useCan()`). 기본 모두 허용 - 읽기 권한이 없으면 안내만, 회수 권한이 없으면 단추가 없다 */
   can?: (key: string) => boolean
+  /** 날짜를 적는 언어(`ko-KR` …). 없으면 브라우저 설정. `formatDate` 를 주면 그쪽이 우선 */
+  locale?: string
   formatDate?: (iso: string) => string
   /** 주인 칸을 그 계정 화면으로 잇는다(라우터 링크). 없으면 글자 */
   renderOwnerLink?: (ownerId: string, children: ReactNode) => ReactNode
@@ -38,7 +41,6 @@ const tone: Record<ApiKeyStatus, 'success' | 'neutral' | 'warning'> = {
   EXPIRED: 'neutral',
   REVOKED: 'warning',
 }
-const defaultFormat = (iso: string) => new Date(iso).toLocaleDateString()
 
 /**
  * 운영자 API 키 화면 - 전체 키 표(주인 id · 상태로 걸러 보기, 「더 보기」)와 「회수」 대화상자(사유 필수).
@@ -47,7 +49,8 @@ const defaultFormat = (iso: string) => new Date(iso).toLocaleDateString()
 export function AdminApiKeys({
   api,
   can = () => true,
-  formatDate = defaultFormat,
+  locale,
+  formatDate = (iso) => new Date(iso).toLocaleDateString(locale),
   renderOwnerLink,
   scopeLabels = {},
   labels: given,
@@ -78,23 +81,17 @@ export function AdminApiKeys({
   return (
     <div className={styles.page}>
       <PageHeader title={t.title} />
-      <form
-        className={styles.filters}
-        onSubmit={(event) => {
-          event.preventDefault()
-          setOwnerId(ownerDraft.trim())
+      <FilterBar
+        label={t.caption}
+        search={{
+          label: t.filterOwner,
+          placeholder: t.filterOwner,
+          value: ownerDraft,
+          onChange: setOwnerDraft,
+          onSubmit: () => setOwnerId(ownerDraft.trim()),
         }}
       >
-        <Field label={t.filterOwner} hint={t.filterOwnerHint}>
-          {(control) => (
-            <Input
-              {...control}
-              value={ownerDraft}
-              onChange={(e) => setOwnerDraft(e.target.value)}
-            />
-          )}
-        </Field>
-        <Field label={t.filterStatus}>
+        <Field label={t.filterStatus} labelHidden>
           {(control) => (
             <Select
               {...control}
@@ -113,7 +110,7 @@ export function AdminApiKeys({
         <Button type="submit" variant="secondary">
           {t.apply}
         </Button>
-      </form>
+      </FilterBar>
       {keys.isPending ? (
         <Skeleton label={t.loading} />
       ) : keys.isError ? (

@@ -1,10 +1,11 @@
 import {
   Alert,
+  Avatar,
   Badge,
-  Button,
   ConfirmDialog,
   EmptyState,
   Field,
+  FilterBar,
   Input,
   Pagination,
   RowMenu,
@@ -48,6 +49,8 @@ export type AdminAccountsTableProps = {
   onResetMfa?: (id: string, reason: string) => Promise<unknown>
   /** 줄에서 계정 상세로 가는 주소 - 주면 이메일(없으면 아이디 · id)이 이 주소의 링크가 된다. 안 주면 지금처럼 글자만 */
   rowHref?: (account: AdminAccount) => string
+  /** 날짜를 적는 언어(`ko-KR` …). 없으면 브라우저 설정. `formatDate` 를 주면 그쪽이 우선 */
+  locale?: string
   formatDate?: (iso: string) => string
   /**
    * 「아이디」 열과 「아이디로 찾기」 칸을 그린다. 기본은 목록에 `loginId` 키가 하나라도 있는지(= 서버가 아이디를 켰는지) —
@@ -59,7 +62,6 @@ export type AdminAccountsTableProps = {
 
 const tone = (status: AccountStatus) =>
   status === 'ACTIVE' ? 'success' : status === 'SUSPENDED' ? 'warning' : 'danger'
-const defaultFormat = (iso: string) => new Date(iso).toLocaleDateString()
 
 /** 운영자 계정 표 — 검색 · 상태 필터 · 쪽 이동 · 줄마다 ⋯ 메뉴(정지 · 해제 · 복구 · 역할). 선택 내보내기: `@skeleton/auth/admin` */
 export function AdminAccountsTable({
@@ -77,7 +79,8 @@ export function AdminAccountsTable({
   onGrantRole,
   onRevokeRole,
   onResetMfa,
-  formatDate = defaultFormat,
+  locale,
+  formatDate = (iso) => new Date(iso).toLocaleDateString(locale),
   rowHref,
   showLoginId: showLoginIdProp,
   labels: given,
@@ -149,50 +152,44 @@ export function AdminAccountsTable({
 
   return (
     <div className={styles.stack}>
-      <div className={styles.row}>
-        <Field label={labels.adminSearch}>
-          {(control) => (
-            <Input
-              {...control}
-              type="search"
-              value={query.email}
-              onChange={(e) => onQueryChange({ ...query, email: e.target.value })}
-            />
-          )}
-        </Field>
+      <FilterBar
+        label={labels.adminCaption}
+        search={{
+          label: labels.adminSearch,
+          placeholder: labels.adminSearch,
+          value: query.email,
+          onChange: (email) => onQueryChange({ ...query, email }),
+        }}
+      >
         {showLoginId && (
-          // 정확 일치라 입력 중에는 늘 빈 결과다 - 글자마다 묻지 않고 Enter 나 단추로 낸다(아이디 조각이 주소 · 로그에 남지 않는다)
-          <form
-            role="search"
-            className={styles.row}
-            onSubmit={(event) => {
-              event.preventDefault()
-              onQueryChange({ ...query, loginId: idDraft.trim() })
-            }}
-          >
-            <Field label={labels.adminSearchLoginId}>
-              {(control) => (
-                <Input
-                  {...control}
-                  type="search"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  value={idDraft}
-                  onChange={(e) => {
-                    setIdDraft(e.target.value)
-                    // 비우면 거름이 바로 풀린다(찾는 중이었을 때만)
-                    if (e.target.value === '' && query.loginId)
-                      onQueryChange({ ...query, loginId: '' })
-                  }}
-                />
-              )}
-            </Field>
-            <Button type="submit" variant="secondary">
-              {labels.adminFindLoginId}
-            </Button>
-          </form>
+          // 정확 일치라 입력 중에는 늘 빈 결과다 - 글자마다 묻지 않고 Enter 로 낸다(아이디 조각이 주소 · 로그에 남지 않는다)
+          <Field label={labels.adminSearchLoginId} labelHidden>
+            {(control) => (
+              <Input
+                {...control}
+                type="search"
+                enterKeyHint="search"
+                placeholder={labels.adminSearchLoginId}
+                autoCapitalize="none"
+                spellCheck={false}
+                value={idDraft}
+                onChange={(e) => {
+                  setIdDraft(e.target.value)
+                  // 비우면 거름이 바로 풀린다(찾는 중이었을 때만)
+                  if (e.target.value === '' && query.loginId)
+                    onQueryChange({ ...query, loginId: '' })
+                }}
+                onKeyDown={(e) => {
+                  // 한글 조합을 끝내는 Enter 는 보내지 않는다
+                  if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
+                  e.preventDefault()
+                  onQueryChange({ ...query, loginId: idDraft.trim() })
+                }}
+              />
+            )}
+          </Field>
         )}
-        <Field label={labels.adminStatusFilter}>
+        <Field label={labels.adminStatusFilter} labelHidden>
           {(control) => (
             <Select
               {...control}
@@ -210,7 +207,7 @@ export function AdminAccountsTable({
             </Select>
           )}
         </Field>
-      </div>
+      </FilterBar>
       {action.error && <Alert tone="danger">{action.error.message}</Alert>}
       {mfaNotice && <Alert tone="success">{mfaNotice}</Alert>}
       <Table
@@ -223,14 +220,21 @@ export function AdminAccountsTable({
           {
             key: 'email',
             header: labels.adminColumns.email,
-            render: (a) =>
-              rowHref ? (
-                <a className={styles.link} href={rowHref(a)}>
-                  {nameOf(a)}
-                </a>
-              ) : (
-                (a.email ?? '-')
-              ),
+            render: (a) => (
+              <span className={styles.person}>
+                {/* 이름은 옆 글자가 말한다 - 아바타는 낭독에서 뺀다 */}
+                <span aria-hidden="true">
+                  <Avatar name={nameOf(a)} size="sm" />
+                </span>
+                {rowHref ? (
+                  <a className={styles.link} href={rowHref(a)}>
+                    {nameOf(a)}
+                  </a>
+                ) : (
+                  (a.email ?? '-')
+                )}
+              </span>
+            ),
           },
           ...(showLoginId
             ? [

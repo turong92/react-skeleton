@@ -37,6 +37,13 @@
   gap: var(--space-sm);
 }
 
+/* 표의 사람 칸: 아바타 + 이메일 */
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
 .pictureGroup {
   display: grid;
   gap: var(--space-xs);

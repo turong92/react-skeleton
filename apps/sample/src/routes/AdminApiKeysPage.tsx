@@ -14,6 +14,7 @@ export function AdminApiKeysPage() {
     <AdminApiKeys
       api={adminApiKeysApi}
       can={useCan()}
+      locale={locale}
       scopeLabels={noteScopeLabels(t)}
       labels={locale === 'ko' ? koAdminApiKeysLabels : undefined}
     />

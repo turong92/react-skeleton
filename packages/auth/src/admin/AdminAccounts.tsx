@@ -31,6 +31,8 @@ export type AdminAccountsProps = {
   pageSize?: number
   /** 줄에서 계정 상세로 가는 주소 - `AdminAccountsTable` 의 같은 이름 prop. 안 주면 링크 없음 */
   rowHref?: (account: AdminAccount) => string
+  /** 날짜를 적는 언어 - `AdminAccountsTable` 의 같은 이름 prop */
+  locale?: string
   formatDate?: (iso: string) => string
   /** 차단 안내의 「문의」 링크 */
   supportHref?: string
@@ -48,6 +50,7 @@ export function AdminAccounts({
   onCreated,
   pageSize = 20,
   rowHref,
+  locale,
   formatDate,
   supportHref,
   labels: given,
@@ -121,6 +124,7 @@ export function AdminAccounts({
           onRevokeRole={(id, role) => after(() => api.revokeRole(id, role))()}
           onResetMfa={mfaReset ? (id, reason) => api.resetMfa(id, reason) : undefined}
           rowHref={rowHref}
+          locale={locale}
           formatDate={formatDate}
           showLoginId={loginIdOn}
           labels={given}

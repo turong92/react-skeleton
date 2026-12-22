@@ -8,6 +8,7 @@ import {
   Field,
   Input,
   PageHeader,
+  RowMenu,
   Skeleton,
   Table,
   Textarea,
@@ -373,20 +374,19 @@ export function AdminRoles({
                     >
                       {labels.editButton}
                     </Button>
-                    <Button
-                      variant="danger"
-                      size="sm"
-                      aria-label={labels.remove(role.name)}
-                      {...(deleteLocked
-                        ? {
-                            'aria-disabled': true as const,
-                            'aria-describedby': `${noteId}-${role.name}`,
-                          }
-                        : {})}
-                      onClick={deleteLocked ? undefined : () => setDeleting(role)}
-                    >
-                      {labels.removeButton}
-                    </Button>
+                    <RowMenu
+                      label={`${role.name} ⋯`}
+                      describedBy={deleteLocked ? `${noteId}-${role.name}` : undefined}
+                      items={[
+                        {
+                          key: 'delete',
+                          label: labels.removeButton,
+                          danger: true,
+                          disabled: deleteLocked,
+                          onSelect: () => setDeleting(role),
+                        },
+                      ]}
+                    />
                     {deleteLocked && (
                       <span id={`${noteId}-${role.name}`} className={styles.muted}>
                         {locked ? labels.protectedNote : labels.deleteOutside}

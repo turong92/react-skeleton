@@ -29,6 +29,16 @@ function Demo({
   return <AdminRoles api={api} callerPermissions={callerPermissions} />
 }
 
+/** 지우기는 줄의 ⋯ 메뉴 안에 있다 */
+async function chooseDelete(
+  canvas: ReturnType<typeof within>,
+  userEvent: { click: (element: Element) => Promise<void> },
+  role: string,
+) {
+  await userEvent.click(await canvas.findByRole('button', { name: `${role} ⋯` }))
+  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Delete' }))
+}
+
 const meta = {
   title: 'Patterns/Auth/Admin roles',
   component: AdminRoles,
@@ -58,10 +68,12 @@ export const FullAccessRowIsLocked: Story = {
     )
     await userEvent.click(edit)
     await expect(canvas.queryByRole('dialog')).toBeNull()
-    await expect(canvas.getByRole('button', { name: 'Delete ADMIN' })).toHaveAttribute(
+    await userEvent.click(canvas.getByRole('button', { name: 'ADMIN ⋯' }))
+    await expect(await canvas.findByRole('menuitem', { name: 'Delete' })).toHaveAttribute(
       'aria-disabled',
       'true',
     )
+    await userEvent.keyboard('{Escape}')
     await expect(canvas.getByRole('button', { name: 'Edit MODERATOR' })).not.toHaveAttribute(
       'aria-disabled',
     )
@@ -104,7 +116,7 @@ export const EditAndSave: Story = {
 export const DeleteInUseSaysWhy: Story = {
   render: () => <Demo />,
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole('button', { name: 'Delete MODERATOR' }))
+    await chooseDelete(canvas, userEvent, 'MODERATOR')
     const dialog = within(await canvas.findByRole('dialog', { name: 'Delete MODERATOR?' }))
     await userEvent.click(dialog.getByRole('button', { name: 'Delete' }))
     await expect(await dialog.findByText(/Accounts still have this role/)).toBeVisible()
@@ -115,7 +127,7 @@ export const DeleteInUseSaysWhy: Story = {
 export const DeleteAnUnusedRole: Story = {
   render: () => <Demo />,
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole('button', { name: 'Delete EMPTY' }))
+    await chooseDelete(canvas, userEvent, 'EMPTY')
     const dialog = within(await canvas.findByRole('dialog', { name: 'Delete EMPTY?' }))
     await userEvent.click(dialog.getByRole('button', { name: 'Delete' }))
     await waitFor(() => expect(within(canvas.getByRole('table')).queryByText('EMPTY')).toBeNull())
@@ -183,14 +195,21 @@ export const BlockedOperator: Story = {
 export const PermissionsBeyondMineAreLocked: Story = {
   render: () => <Demo callerPermissions={['authz.roles', 'payment.read']} />,
   play: async ({ canvas, userEvent }) => {
-    const del = await canvas.findByRole('button', { name: 'Delete MODERATOR' })
-    await expect(del).toHaveAttribute('aria-disabled', 'true')
-    await expect(del).toHaveAccessibleDescription(
+    const menu = await canvas.findByRole('button', { name: 'MODERATOR ⋯' })
+    await expect(menu).toHaveAccessibleDescription(
       'It has permissions you do not hold, so you cannot delete it.',
     )
-    await expect(canvas.getByRole('button', { name: 'Delete EMPTY' })).not.toHaveAttribute(
+    await userEvent.click(menu)
+    await expect(await canvas.findByRole('menuitem', { name: 'Delete' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    await userEvent.keyboard('{Escape}')
+    await userEvent.click(canvas.getByRole('button', { name: 'EMPTY ⋯' }))
+    await expect(await canvas.findByRole('menuitem', { name: 'Delete' })).not.toHaveAttribute(
       'aria-disabled',
     )
+    await userEvent.keyboard('{Escape}')
     await userEvent.click(canvas.getByRole('button', { name: 'Edit MODERATOR' }))
     const dialog = within(await canvas.findByRole('dialog', { name: 'Edit MODERATOR' }))
     const mine = dialog.getByLabelText('Hide posts and comments')
@@ -280,7 +299,7 @@ let lastUpdate: unknown
 export const DeleteIncludedRoleSaysWhy: Story = {
   render: () => <Demo roles={hierarchy()} />,
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole('button', { name: 'Delete CS' }))
+    await chooseDelete(canvas, userEvent, 'CS')
     const dialog = within(await canvas.findByRole('dialog', { name: 'Delete CS?' }))
     await userEvent.click(dialog.getByRole('button', { name: 'Delete' }))
     await expect(await dialog.findByText(/Another role includes this one/)).toBeVisible()

@@ -24,14 +24,20 @@ export function useNewBuild({
 }: NewBuildOptions): boolean {
   const [stale, setStale] = useState(false)
   useEffect(() => {
+    // 개발 빌드는 견줄 것이 없고, 새 판을 안 뒤에는 더 물을 것이 없다
+    if (current === 'dev' || stale) return
     let alive = true
+    let busy = false // focus · visibilitychange 가 겹쳐 온다
     const check = async () => {
-      if (document.visibilityState !== 'visible') return
+      if (busy || document.visibilityState !== 'visible') return
+      busy = true
       try {
         const res = await fetch(url, { cache: 'no-store' })
         if (res.ok && isNewerBuild(current, await res.json()) && alive) setStale(true)
       } catch {
         // 다음에
+      } finally {
+        busy = false
       }
     }
     const onReturn = () => void check()
@@ -44,6 +50,6 @@ export function useNewBuild({
       window.removeEventListener('focus', onReturn)
       clearInterval(timer)
     }
-  }, [current, url, intervalMs])
+  }, [current, url, intervalMs, stale])
   return stale
 }

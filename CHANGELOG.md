@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — `@skeleton/ui/router` `useUnsavedGuard` 의 `allowLeave` (2026-12-22)
+
+- `allowLeave()` 가 계속 켜져 있지 않다 — 화면(pathname)이 바뀌거나 `unsaved` 가 `false` 가 되면 풀린다. 탭 닫기 경고도 `allowLeave` 를 따른다.
+
 ### Fixed — `@skeleton/ui` `closeOnBack` 의 칸 거두기 (2026-12-22)
 
 - 코드로 닫을 때 주소 · 라우터 key 가 쌓을 때와 다르면 `history.back()` 을 부르지 않는다(방금 옮긴 화면을 되돌리지 않는다).

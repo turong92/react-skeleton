@@ -168,6 +168,8 @@ export function AdminAccountsTable({
               <Input
                 {...control}
                 type="search"
+                // 안내 글(「… (정확히 일치)」)이 잘리지 않는 너비
+                size={28}
                 enterKeyHint="search"
                 placeholder={labels.adminSearchLoginId}
                 autoCapitalize="none"

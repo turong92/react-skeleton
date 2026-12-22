@@ -8,8 +8,11 @@
  * 좁은 화면에서 표는 열을 쥐어짜지 않고 자기 안에서 가로로 스크롤된다(`@skeleton/ui` 의 `Table` 이 스크롤 영역).
  * 최소 폭이 없으면 `overflow-wrap: anywhere`(코드 열)와 한글 줄바꿈이 열을 한 글자 폭까지 줄여 글자가 세로로 쪼개진다.
  */
-.list table {
-  min-width: 44rem;
+/* 폰 폭(`Table` 이 줄을 쌓는 40rem 이하)에서는 최소 폭을 두지 않는다 — 두면 쌓은 칸이 화면 밖으로 잘린다 */
+@media (width > 40rem) {
+  .list table {
+    min-width: 44rem;
+  }
 }
 
 .more {

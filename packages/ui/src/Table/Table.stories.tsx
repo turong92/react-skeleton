@@ -81,6 +81,20 @@ export const WithActions: Story = {
   },
 }
 
+/** 폰 폭에서 쌓으면 끝 정렬 열도 다른 칸처럼 왼쪽에 맞는다(열 이름이 밀려나지 않는다) */
+export const StackedOnPhone: Story = {
+  parameters: {
+    viewport: {
+      options: { phone: { name: 'Phone', styles: { width: '375px', height: '667px' } } },
+    },
+  },
+  globals: { viewport: { value: 'phone', isRotated: false } },
+  play: async ({ canvas }) => {
+    const cell = canvas.getByRole('cell', { name: '120' })
+    await expect(getComputedStyle(cell).textAlign).toBe('left')
+  },
+}
+
 export const KeyboardScrollRegion: Story = {
   play: async ({ canvas, userEvent }) => {
     const region = canvas.getByRole('region', { name: 'Workspaces' })

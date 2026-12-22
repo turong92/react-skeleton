@@ -88,6 +88,17 @@
   flex: none;
 }
 
+/* 머리 오른쪽 링크는 그냥 글자로 보이지 않게 */
+.aside a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-weight: 600;
+}
+
+.aside a:hover {
+  color: var(--teal);
+}
+
 .panel {
   display: grid;
   gap: var(--space-md);

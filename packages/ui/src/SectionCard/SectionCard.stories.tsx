@@ -31,6 +31,17 @@ export const Default: Story = {
   },
 }
 
+/** `aside` 의 링크는 눌리는 것으로 보이고, 면은 테두리만 둔다(그림자 없음) */
+export const AsideLink: Story = {
+  args: { aside: <a href="#all">View all</a> },
+  play: async ({ canvas }) => {
+    const link = getComputedStyle(canvas.getByRole('link', { name: 'View all' }))
+    await expect(link.textDecorationLine).toBe('underline')
+    await expect(link.fontWeight).toBe('600')
+    await expect(getComputedStyle(canvas.getByRole('region')).boxShadow).toBe('none')
+  },
+}
+
 export const WithAsideAndLevelThree: Story = {
   args: { headingLevel: 3, aside: <span>3 items</span> },
   play: async ({ canvas }) => {

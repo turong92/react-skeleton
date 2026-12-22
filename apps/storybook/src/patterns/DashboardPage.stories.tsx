@@ -58,7 +58,7 @@ const jobColumns: TableColumn<SyncJob>[] = [
 const sizeColumns: TableColumn<NoteSize>[] = [
   {
     key: 'title',
-    header: 'Largest notes',
+    header: 'Note',
     render: (row) => <a href={`#notes/${row.id}`}>{row.title}</a>,
   },
   { key: 'size', header: 'Size', render: (row) => row.size, align: 'end' },
@@ -275,6 +275,8 @@ export const Ready: Story = {
     ).toBeVisible()
     await expect(canvas.getAllByRole('table')).toHaveLength(3)
     await expect(canvas.getByRole('img', { name: /Published 20/ })).toBeVisible()
+    // 좁은 폭에서 열 머리가 줄마다 반복되므로 판 제목 · 표 이름과 다른 짧은 낱말
+    await expect(canvas.queryAllByText('Largest notes', { selector: 'th *, th, td *' })).toEqual([])
     for (const name of ['View notes', 'View links', 'View queue', 'View usage'])
       await expect(canvas.getByRole('link', { name })).toBeVisible()
     await userEvent.click(canvas.getByRole('button', { name: 'Open job' }))

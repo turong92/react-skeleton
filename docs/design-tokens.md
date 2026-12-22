@@ -270,7 +270,7 @@ Button 과 버튼 모양 부품(CopyButton · Pagination · RowMenu 단추 · Di
 | `--card-radius` | `6px` | = | `--radius-md` | 모서리 |
 | `--card-bg` | `#ffffff` | `#161d1a` | `--surface` | 바탕 — 유리 면이면 반투명 의미 토큰 |
 | `--card-border` | `#d8dfda` | `#2b3631` | `--border` | 테두리 |
-| `--card-shadow` | `0 10px 28px rgba(17, 20, 19, 0.1), 0 1px 3px rgba(17, 20, 19, 0.06)` | `0 14px 32px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.35)` | `--shadow` | 그림자 |
+| `--card-shadow` | `none` | = | `none` | 그림자 — 면은 테두리만 둔다. 띄우려면 {semantic.effect.shadow} |
 | `--card-backdrop` | `none` | = | `none` | 바탕 뒤 흐림(backdrop-filter) — 유리 면이면 blur(16px) saturate(1.5) 처럼 날값을 그대로 쓰고 bg 를 반투명 의미 토큰으로 |
 
 면 부품 — Card · SectionCard · Stat · Table 틀(Table 은 그림자 없음).

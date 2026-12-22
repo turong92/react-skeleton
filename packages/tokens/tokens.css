@@ -289,7 +289,7 @@
   --card-radius: var(--radius-md);
   --card-bg: var(--surface);
   --card-border: var(--border);
-  --card-shadow: var(--shadow);
+  --card-shadow: none;
   --card-backdrop: none;
 
   /* Component · Table */

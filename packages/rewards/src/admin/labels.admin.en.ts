@@ -161,6 +161,7 @@ export const defaultRewardsAdminLabels: RewardsAdminLabels = {
     statusFilter: 'Status',
     flagFilter: 'Flag',
     all: 'All statuses',
+    allFlags: 'All flags',
     columns: {
       invitee: 'Invited friend',
       inviter: 'Inviter',

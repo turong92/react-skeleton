@@ -108,14 +108,14 @@ export function AdminReferrals({
             </Select>
           )}
         </Field>
-        <Field label={t.flagFilter}>
+        <Field label={t.flagFilter} labelHidden>
           {(control) => (
             <Select
               {...control}
               value={flag}
               onChange={(event) => setFlag(event.target.value as ReferralFlag | '')}
             >
-              <option value="">{t.all}</option>
+              <option value="">{t.allFlags}</option>
               <option value="SAME_NETWORK">{t.sameNetwork}</option>
             </Select>
           )}

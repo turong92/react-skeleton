@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 틀 밖 터치 화면의 `FilterBar` 단추 높이 44px, 폰 메뉴를 연 채 창을 넓히면 서랍이 닫힌다, 틀 안 강조 바탕(10%) 위 글자 대비 여유.
 - 어드민 상세(`AdminOrderPanel` · `AdminJobDetail` · `AdminInquiryDetail` · `AdminBroadcastDetail`)는 자기 머리(`PageHeader`, h1)를 그린다 — 앱은 머리를 덧대지 말고 `back` 을 넘긴다(`AdminBroadcastDetail` 에 `back` 추가). 아이디 찾기의 「찾기」 제출 단추는 그대로 둔다.
 - 줄 ⋯ 메뉴의 읽히는 이름은 줄을 가리킨다(「○○ 더보기」). **라벨 호환 깨짐**: `reviews` `queue.hideFor` → `rowMenu`, `rewards` `badgeAwards.revokeFor` · `coupons.revoke` · `couponDetail.issuedList.revoke` → `rowMenu`, `coupons.revoking` 추가. 쿠폰 회수 중 표시, 잠긴 역할의 지우기 이유를 메뉴 항목에서 읽는다.
+- `rewards`(admin) 초대 내역의 「표시」 필터 첫 옵션은 새 키 `referrals.allFlags`(「표시 전체」). 어드민 상세의 `back` 은 글자 링크로 넘긴다(꺾쇠가 테두리 단추 밖에 붙지 않게, 샘플이 그렇게 한다).
 
 ### Fixed — `@skeleton/ui/router` `useUnsavedGuard` 의 `allowLeave` (2026-12-22)
 

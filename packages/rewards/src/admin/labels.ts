@@ -159,6 +159,7 @@ export type RewardsAdminLabels = {
     statusFilter: string
     flagFilter: string
     all: string
+    allFlags: string
     columns: {
       invitee: string
       inviter: string

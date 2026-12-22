@@ -17,7 +17,7 @@ import { useParams } from 'react-router-dom'
 import { paymentLabelsFor } from '../cheer/paymentLabels'
 import { catalogAdminApi } from '../catalogAdmin/api'
 import { PRODUCT_LANGUAGES } from '../catalogAdmin/languages'
-import { LinkButton } from '../components/LinkButton'
+import { TextLink } from '../components/TextLink'
 import { LoadError } from '../components/LoadError'
 import { languageOf, useT } from '../i18n'
 import { AdminAccessNotice } from '../paymentAdmin/AdminAccessNotice'
@@ -48,11 +48,7 @@ export function AdminCatalogProductPage() {
   if (products.data === undefined)
     return <LoadError error={products.error} onRetry={() => void products.refetch()} />
 
-  const back = (
-    <LinkButton to="/admin/catalog" variant="secondary">
-      {t('admin.catalog.back')}
-    </LinkButton>
-  )
+  const back = <TextLink to="/admin/catalog">{t('admin.catalog.back')}</TextLink>
   const product = products.data.find((candidate) => candidate.code === code)
   if (!product)
     return (

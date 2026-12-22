@@ -157,6 +157,7 @@ export const koRewardsAdminLabels: RewardsAdminLabels = {
     statusFilter: '상태',
     flagFilter: '표시',
     all: '상태 전체',
+    allFlags: '표시 전체',
     columns: {
       invitee: '초대받은 사람',
       inviter: '초대한 사람',

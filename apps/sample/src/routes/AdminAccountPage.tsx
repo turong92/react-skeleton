@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ApiRequestError } from '@skeleton/api-client'
 import { useParams } from 'react-router-dom'
 import { adminAccountsApi } from '../adminAccounts/api'
-import { LinkButton } from '../components/LinkButton'
+import { TextLink } from '../components/TextLink'
 import { LoadError } from '../components/LoadError'
 import { languageOf, useT } from '../i18n'
 import styles from './AdminAccountPage.module.css'
@@ -28,11 +28,7 @@ export function AdminAccountPage() {
     retry: false,
     meta: { quietStatuses: [404] },
   })
-  const back = (
-    <LinkButton to="/admin/accounts" variant="secondary">
-      {t('admin.account.back')}
-    </LinkButton>
-  )
+  const back = <TextLink to="/admin/accounts">{t('admin.account.back')}</TextLink>
   if (account.isPending) return <Skeleton lines={3} label={t('common.loading')} />
   if (account.isError || !account.data)
     return (

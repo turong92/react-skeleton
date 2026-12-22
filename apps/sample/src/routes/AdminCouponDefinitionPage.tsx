@@ -1,7 +1,6 @@
 import { useCan } from '@skeleton/auth'
 import { AdminCouponDefinition } from '@skeleton/rewards/admin'
 import { useParams } from 'react-router-dom'
-import { LinkButton } from '../components/LinkButton'
 import { TextLink } from '../components/TextLink'
 import { languageOf, useT } from '../i18n'
 import { rewardsAdminApi } from '../rewards/api'
@@ -25,11 +24,7 @@ export function AdminCouponDefinitionPage() {
       labels={labels}
       userLabels={rewardsLabelsFor(language)}
       locale={language}
-      back={
-        <LinkButton to="/admin/coupons" variant="secondary">
-          {labels.couponDetail.back}
-        </LinkButton>
-      }
+      back={<TextLink to="/admin/coupons">{labels.couponDetail.back}</TextLink>}
       // 계정 한 건 화면은 `account.read` 라서 그 권한이 있을 때만 잇는다(없으면 계정 칸은 글자)
       renderAccountLink={
         can('account.read')

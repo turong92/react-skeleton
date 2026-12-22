@@ -57,7 +57,7 @@
   display: block;
   block-size: 100%;
   background: var(--teal);
-  transition: inline-size var(--glide, 0s) linear;
+  transition: inline-size 0s linear;
 }
 
 .thumb {
@@ -71,7 +71,7 @@
   background: var(--surface);
   transform: translate(-50%, -50%);
   pointer-events: none;
-  transition: inset-inline-start var(--glide, 0s) linear;
+  transition: inset-inline-start 0s linear;
 }
 
 .range:hover:not(:disabled) ~ .thumb {

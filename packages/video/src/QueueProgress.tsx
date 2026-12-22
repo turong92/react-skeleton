@@ -28,8 +28,9 @@ export function QueueProgressView({
   const shown = scrub ?? currentTime
   const percent = `${duration > 0 ? Math.min(100, (shown / duration) * 100) : 0}%`
   // 재생 중 앞으로 조금씩 나아갈 때는 다음 값까지 지난 간격만큼 선형으로 이어 그린다(읽는 간격마다 뚝뚝 끊기지 않게).
-  // 끌기 · 옮기기 · 곡 바뀜 · 멈췄다 다시 틀기(간격이 길다)는 바로. 값은 CSS 변수 `--glide` 로만 넘긴다(앱이 다른 전환을 같이 걸 수 있게)
-  const root = useRef<HTMLDivElement>(null)
+  // 끌기 · 옮기기 · 곡 바뀜 · 멈췄다 다시 틀기(간격이 길다)는 바로. 채움 · 손잡이의 transition-duration 만 바꾼다(다시 그리지 않게)
+  const fill = useRef<HTMLSpanElement>(null)
+  const thumb = useRef<HTMLSpanElement>(null)
   const last = useRef({ time: shown, at: 0 })
   useLayoutEffect(() => {
     const now = performance.now()
@@ -37,7 +38,8 @@ export function QueueProgressView({
     if (step === 0) return
     const gap = now - last.current.at
     const glide = scrub === null && step > 0 && step < 1.5 && gap < 1100 ? Math.round(gap) : 0
-    root.current?.style.setProperty('--glide', `${glide}ms`)
+    for (const el of [fill.current, thumb.current])
+      if (el) el.style.transitionDuration = `${glide}ms`
     last.current = { time: shown, at: now }
   }, [shown, scrub])
   const release = () => {
@@ -47,7 +49,7 @@ export function QueueProgressView({
     setScrub(null)
   }
   return (
-    <div ref={root} className={[styles.root, className].filter(Boolean).join(' ')}>
+    <div className={[styles.root, className].filter(Boolean).join(' ')}>
       <span className={styles.time}>{clock(shown)}</span>
       {/* 그림(틀 · 채움 · 손잡이)은 요소로 그리고, 위에 투명한 range 를 덮어 끌기 · 키보드 · 보조 기기를 받는다 */}
       <span className={styles.bar}>
@@ -76,9 +78,14 @@ export function QueueProgressView({
           }}
         />
         <span className={styles.track} aria-hidden="true">
-          <span className={styles.fill} style={{ inlineSize: percent }} />
+          <span ref={fill} className={styles.fill} style={{ inlineSize: percent }} />
         </span>
-        <span className={styles.thumb} aria-hidden="true" style={{ insetInlineStart: percent }} />
+        <span
+          ref={thumb}
+          className={styles.thumb}
+          aria-hidden="true"
+          style={{ insetInlineStart: percent }}
+        />
       </span>
       <span className={styles.time}>{clock(duration)}</span>
     </div>

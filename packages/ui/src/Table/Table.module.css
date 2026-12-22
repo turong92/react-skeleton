@@ -152,9 +152,12 @@
     padding: var(--space-xs) var(--space-lg);
     border-top: 0;
     text-align: left;
+    /* 쌓이면 열 폭 계산이 없다 — 공백 없는 긴 글(URL)이 옆으로 밀지 않게 꺾는다 */
+    overflow-wrap: anywhere;
   }
 
-  /* 끝 · 가운데 정렬 열도 쌓이면 왼쪽 — 아니면 `::before` 열 이름까지 밀린다 */
+  /* 끝 · 가운데 정렬 · 줄 안 바꿈 열도 쌓이면 왼쪽 정렬 · 줄바꿈 — 아니면 `::before` 열 이름까지 밀린다 */
+  .table tbody [data-wrap='nowrap'],
   .table tbody [data-align] {
     text-align: left;
     white-space: normal;

@@ -32,6 +32,7 @@ export const ReportedQueueShowsReasonChips: Story = {
   render: (args) => <AdminReviewQueue {...args} api={createFakeAdmin().api} />,
   play: async ({ canvas }) => {
     const table = await canvas.findByRole('table', { name: '관리할 리뷰' })
+    await expect(canvas.getByRole('search', { name: '보기' })).toBeVisible()
     // 신고 큐: 신고가 있는 공개 리뷰 둘 (숨긴 것 · 신고 없는 것은 없다)
     await expect(within(table).getAllByRole('row')).toHaveLength(3)
     await expect(within(table).getByText('스팸 · 광고 2')).toBeVisible()
@@ -46,7 +47,9 @@ export const HideNeedsAReason: Story = {
     return <AdminReviewQueue {...args} api={fake.api} />
   },
   play: async ({ canvas, userEvent }) => {
+    // 숨기기는 줄의 ⋯ 메뉴 안에 있다
     await userEvent.click(await canvas.findByRole('button', { name: /^숨기기: 광고 링크/ }))
+    await userEvent.click(canvas.getByRole('menuitem', { name: '숨기기' }))
     const dialog = within(await screen.findByRole('dialog', { name: '리뷰 숨기기' }))
     const submit = dialog.getByRole('button', { name: '숨기기' })
     await expect(submit).toBeDisabled()

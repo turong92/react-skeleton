@@ -1,5 +1,5 @@
 import { formatInstant } from '@skeleton/time'
-import { Badge, Button, EmptyState, Field, Select, Table } from '@skeleton/ui'
+import { Badge, Button, EmptyState, Field, FilterBar, RowMenu, Select, Table } from '@skeleton/ui'
 import type { ReactNode } from 'react'
 import { ADMIN_QUEUES, type AdminReview, type AdminReviewQueueName } from './types'
 import { defaultReviewsAdminLabels, type ReviewsAdminLabels } from './labels'
@@ -50,8 +50,8 @@ export function AdminReviewQueueView({
 
   return (
     <div className={styles.view}>
-      <div className={styles.filters}>
-        <Field label={t.queueLabel}>
+      <FilterBar label={t.queueLabel}>
+        <Field label={t.queueLabel} labelHidden>
           {(control) => (
             <Select
               {...control}
@@ -66,7 +66,7 @@ export function AdminReviewQueueView({
             </Select>
           )}
         </Field>
-      </div>
+      </FilterBar>
       <Table
         caption={t.caption}
         rows={rows}
@@ -145,17 +145,6 @@ export function AdminReviewQueueView({
               const busy = pendingId === row.id
               return (
                 <div className={styles.actions}>
-                  {canModerate && row.status === 'PUBLISHED' && (
-                    <Button
-                      variant="danger"
-                      size="sm"
-                      disabled={busy}
-                      aria-label={t.hideFor(summary)}
-                      onClick={() => onHide(row)}
-                    >
-                      {t.hide}
-                    </Button>
-                  )}
                   {canModerate && row.status === 'PUBLISHED' && row.reportCount > 0 && (
                     <Button
                       variant="secondary"
@@ -187,6 +176,15 @@ export function AdminReviewQueueView({
                     >
                       {t.reply}
                     </Button>
+                  )}
+                  {canModerate && row.status === 'PUBLISHED' && (
+                    <RowMenu
+                      label={t.hideFor(summary)}
+                      disabled={busy}
+                      items={[
+                        { key: 'hide', label: t.hide, danger: true, onSelect: () => onHide(row) },
+                      ]}
+                    />
                   )}
                 </div>
               )

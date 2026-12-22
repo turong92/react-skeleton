@@ -5,13 +5,6 @@
   min-width: 0;
 }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-md);
-  align-items: end;
-}
-
 .review {
   display: grid;
   gap: var(--space-xs);

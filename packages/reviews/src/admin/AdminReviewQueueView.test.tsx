@@ -83,6 +83,12 @@ describe('AdminReviewQueueView', () => {
     expect(html).not.toMatch(/되살리기: |숨기기: |문제없음: |답글: /)
   })
 
+  it('keeps the destructive hide inside the row menu, not as a button in the row', () => {
+    const html = render([row()])
+    expect(html).toMatch(/aria-label="숨기기: [^"]*"[^>]*aria-haspopup="menu"/)
+    expect(html).not.toContain('>숨기기</button>')
+  })
+
   it('names the empty state after the queue', () => {
     expect(render([])).toContain('기다리는 신고가 없어요.')
   })

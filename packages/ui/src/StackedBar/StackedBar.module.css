@@ -1,0 +1,55 @@
+.stacked {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.bar {
+  display: flex;
+  height: var(--space-md);
+  gap: calc(var(--space-xs) / 2);
+  overflow: hidden;
+  border-radius: calc(var(--radius-sm) / 2);
+}
+
+/* 전부 0 이면 빈 홈만 */
+.bar:empty {
+  background: var(--surface-muted);
+}
+
+.part {
+  flex-basis: 0;
+  min-width: var(--space-xs);
+}
+
+.swatch {
+  display: inline-block;
+  width: var(--space-sm);
+  height: var(--space-sm);
+  margin-right: var(--space-xs);
+  border-radius: calc(var(--radius-sm) / 2);
+}
+
+.part[data-tone='accent'],
+.swatch[data-tone='accent'] {
+  background: var(--teal);
+}
+
+.part[data-tone='accent-mid'],
+.swatch[data-tone='accent-mid'] {
+  background: color-mix(in srgb, var(--teal) 60%, var(--surface));
+}
+
+.part[data-tone='accent-soft'],
+.swatch[data-tone='accent-soft'] {
+  background: color-mix(in srgb, var(--teal) 30%, var(--surface));
+}
+
+.part[data-tone='neutral'],
+.swatch[data-tone='neutral'] {
+  background: var(--border-strong);
+}
+
+.part[data-tone='warning'],
+.swatch[data-tone='warning'] {
+  background: var(--amber);
+}

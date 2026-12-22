@@ -1,0 +1,51 @@
+/* 판은 여기 하나 — 면 토큰은 Card 계열과 같다 */
+.split {
+  container-type: inline-size;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  color: var(--text);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: var(--card-backdrop);
+  -webkit-backdrop-filter: var(--card-backdrop);
+}
+
+.cells {
+  display: flex;
+}
+
+.cell {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--space-xl);
+}
+
+.cell + .cell {
+  border-left: 1px solid var(--card-border);
+}
+
+/* 칸에 둔 SectionCard · Card 는 상자를 벗고 내용만 남긴다 — 판 안에 판을 두지 않는다 */
+.cell > section {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@container (max-width: 44rem) {
+  .cells {
+    flex-direction: column;
+  }
+
+  .cell {
+    flex-basis: auto;
+  }
+
+  .cell + .cell {
+    border-top: 1px solid var(--card-border);
+    border-left: 0;
+  }
+}

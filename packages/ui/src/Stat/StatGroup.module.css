@@ -1,0 +1,6 @@
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--space-md) var(--space-2xl);
+}

@@ -2,10 +2,11 @@ import type { ReactNode } from 'react'
 import styles from './Stat.module.css'
 
 export type StatProps = {
-  label: string
+  label: ReactNode
   value: ReactNode
   /** 숫자 아래 보조 설명 */
   hint?: string
+  /** `warning` 은 숫자를 경고 글자색으로 — `accent` 는 검정 그대로 */
   tone?: 'neutral' | 'accent' | 'warning'
 }
 

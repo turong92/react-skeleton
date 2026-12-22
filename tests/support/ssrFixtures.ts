@@ -641,6 +641,9 @@ export const COMPONENT_PROPS: Record<string, (ctx: FixtureContext) => Record<str
   'storage#ImageUploadField': () => ({ uploader: fakeUploader(), value: [], onChange: noop }),
   'ui#FilePicker': () => ({ title: 'Attach a file', buttonLabel: 'Choose file', onFiles: noop }),
   'ui#Stat': () => ({ label: 'Notes', value: 3, hint: 'so far' }),
+  'ui#StatGroup': () => ({ children: 'Numbers' }),
+  'ui#StackedBar': () => ({ label: 'Notes', segments: [{ label: 'Drafts', value: 1 }] }),
+  'ui#Split': () => ({ children: 'Cell', columns: [3, 2] }),
   'ui#SwitchRow': () => ({
     title: 'Email',
     description: 'A weekly summary',

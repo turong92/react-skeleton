@@ -9,7 +9,8 @@
   background: var(--card-bg);
 }
 
-/* 카드 본문 안에서는 칸만 남긴다 — 카드 안에 카드를 두지 않는다. 칸 사이는 부르는 쪽 격자의 간격 */
+/* 카드 본문 · StatGroup 안에서는 칸만 남긴다 — 카드 안에 카드를 두지 않는다. 칸 사이는 감싸는 쪽의 간격 */
+:global([data-stat-group]) .stat,
 :global([data-card-body]) .stat {
   padding: 0;
   border: 0;
@@ -27,7 +28,7 @@
   font-weight: 650;
 }
 
-/* 큰 숫자는 검정 그대로 — 색을 칠하면 오히려 읽기 힘들다. 상태 색은 라벨 앞 점으로만 */
+/* 큰 숫자는 검정 그대로 — 경고(`tone='warning'`)만 숫자를 경고 글자색으로 칠한다 */
 .value {
   color: var(--text-strong);
   font-family: var(--numeric);
@@ -38,20 +39,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-.stat[data-tone='accent'] .label::before,
-.stat[data-tone='warning'] .label::before {
-  content: '';
-  display: inline-block;
-  width: 0.5em;
-  height: 0.5em;
-  margin-right: var(--space-xs);
-  border-radius: var(--radius-full);
-  background: var(--teal);
-  vertical-align: 0.05em;
-}
-
-.stat[data-tone='warning'] .label::before {
-  background: var(--amber);
+.stat[data-tone='warning'] .value {
+  color: var(--amber);
 }
 
 .hint {

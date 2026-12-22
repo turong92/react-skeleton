@@ -86,6 +86,7 @@ export function AdminApiKeys({
         search={{
           label: t.filterOwner,
           placeholder: t.filterOwner,
+          hint: t.filterOwnerHint,
           value: ownerDraft,
           onChange: setOwnerDraft,
           onSubmit: () => setOwnerId(ownerDraft.trim()),

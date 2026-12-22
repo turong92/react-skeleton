@@ -203,6 +203,11 @@ describe('AdminOrderTable — 조건 줄', () => {
     expect(out).toMatch(/<form role="search" aria-label="결제 찾기"/)
     expect(out).toContain('type="search"')
     expect(out).toContain('data-icon="search"')
+    const input = out.match(/<input[^>]*type="search"[^>]*>/)?.[0] ?? ''
+    const describedBy = input.match(/aria-describedby="([^"]+)"/)?.[1]
+    expect(out).toContain(`id="${describedBy}" `)
+    expect(input).toContain('autoComplete="off"')
+    expect(input).toContain('spellCheck="false"')
     expect(out).toContain(koPaymentLabels.admin.orders.searchHint)
     expect(out).toContain('찾기')
   })

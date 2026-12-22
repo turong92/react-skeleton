@@ -1,7 +1,8 @@
 .bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  /* 검색 칸에 도움말이 붙어도 칸 · 고르기 · 결과 수는 윗줄에 맞춘다 */
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-sm) var(--space-lg);
 }
@@ -10,15 +11,23 @@
   display: flex;
   flex: 1;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-sm);
   min-width: 0;
 }
 
+/* 「적용」 같은 단추도 칸 높이에 맞춘다 */
+.controls > button {
+  min-height: var(--field-height);
+}
+
 .search {
-  position: relative;
   flex: 1 1 15rem;
   max-width: 20rem;
+}
+
+.box {
+  position: relative;
 }
 
 .input {
@@ -38,6 +47,9 @@
 }
 
 .count {
+  display: flex;
+  align-items: center;
+  min-height: var(--field-height);
   color: var(--text-muted);
   font-size: var(--font-size-small);
 }

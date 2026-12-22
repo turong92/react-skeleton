@@ -186,63 +186,63 @@ export function AdminOrderTable({
   ]
 
   const form = filter && onFilterChange && (
-    <div className={sharedStyles.cell}>
-      <FilterBar
-        label={text.filterLabel}
-        search={{
-          label: text.search,
-          value: draft,
-          onChange: setDraft,
-          placeholder: text.search,
-          onSubmit: () => onFilterChange({ ...filter, q: draft.trim() }),
-        }}
-      >
-        <Field label={text.statusFilter} labelHidden>
-          {(control) => (
-            <Select
-              {...control}
-              value={filter.status}
-              onChange={(event) =>
-                onFilterChange({
-                  ...filter,
-                  status: event.target.value as OrderStatus | '',
-                  q: applied,
-                })
-              }
-            >
-              <option value="">{text.statusAll}</option>
-              {STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {labels.orderStatus[status]}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label={text.settlementFilter} labelHidden>
-          {(control) => (
-            <Select
-              {...control}
-              value={filter.settlement ?? ''}
-              onChange={(event) =>
-                onFilterChange({
-                  ...filter,
-                  settlement: event.target.value as 'EXEMPT' | '',
-                  q: applied,
-                })
-              }
-            >
-              <option value="">{text.settlementAll}</option>
-              <option value="EXEMPT">{text.settlementExempt}</option>
-            </Select>
-          )}
-        </Field>
-        <Button type="submit" variant="secondary">
-          {text.searchSubmit}
-        </Button>
-      </FilterBar>
-      <p className={sharedStyles.muted}>{text.searchHint}</p>
-    </div>
+    <FilterBar
+      label={text.filterLabel}
+      search={{
+        label: text.search,
+        value: draft,
+        onChange: setDraft,
+        placeholder: text.search,
+        hint: text.searchHint,
+        autoComplete: 'off',
+        spellCheck: false,
+        onSubmit: () => onFilterChange({ ...filter, q: draft.trim() }),
+      }}
+    >
+      <Field label={text.statusFilter} labelHidden>
+        {(control) => (
+          <Select
+            {...control}
+            value={filter.status}
+            onChange={(event) =>
+              onFilterChange({
+                ...filter,
+                status: event.target.value as OrderStatus | '',
+                q: applied,
+              })
+            }
+          >
+            <option value="">{text.statusAll}</option>
+            {STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {labels.orderStatus[status]}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
+      <Field label={text.settlementFilter} labelHidden>
+        {(control) => (
+          <Select
+            {...control}
+            value={filter.settlement ?? ''}
+            onChange={(event) =>
+              onFilterChange({
+                ...filter,
+                settlement: event.target.value as 'EXEMPT' | '',
+                q: applied,
+              })
+            }
+          >
+            <option value="">{text.settlementAll}</option>
+            <option value="EXEMPT">{text.settlementExempt}</option>
+          </Select>
+        )}
+      </Field>
+      <Button type="submit" variant="secondary">
+        {text.searchSubmit}
+      </Button>
+    </FilterBar>
   )
 
   const erasedToggle = filter && onFilterChange && showErasedToggle && (

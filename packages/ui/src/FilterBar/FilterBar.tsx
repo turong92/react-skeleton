@@ -14,6 +14,10 @@ export type FilterBarProps = {
     placeholder?: string
     /** Enter 로 보낼 때 */
     onSubmit?: () => void
+    /** 칸 아래에 보이는 도움말(`aria-describedby` 로 이어진다) */
+    hint?: string
+    autoComplete?: string
+    spellCheck?: boolean
   }
   /** 필터(`Field labelHidden` + `Select` 등) */
   children?: ReactNode
@@ -36,21 +40,25 @@ export function FilterBar({ label, search, children, count }: FilterBarProps) {
       <div className={styles.controls}>
         {search && (
           <div className={styles.search}>
-            <Field label={search.label} labelHidden>
+            <Field label={search.label} labelHidden hint={search.hint}>
               {(control) => (
-                <Input
-                  {...control}
-                  type="search"
-                  className={styles.input}
-                  value={search.value}
-                  placeholder={search.placeholder}
-                  onChange={(event) => search.onChange(event.target.value)}
-                />
+                <div className={styles.box}>
+                  <Input
+                    {...control}
+                    type="search"
+                    className={styles.input}
+                    value={search.value}
+                    placeholder={search.placeholder}
+                    autoComplete={search.autoComplete}
+                    spellCheck={search.spellCheck}
+                    onChange={(event) => search.onChange(event.target.value)}
+                  />
+                  <span className={styles.icon}>
+                    <Icon name="search" />
+                  </span>
+                </div>
               )}
             </Field>
-            <span className={styles.icon}>
-              <Icon name="search" />
-            </span>
           </div>
         )}
         {children}

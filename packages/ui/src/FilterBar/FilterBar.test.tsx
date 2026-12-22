@@ -20,6 +20,29 @@ describe('FilterBar', () => {
     expect(html).toMatch(/<i>filter<\/i>[\s\S]*role="status"[^>]*>12 results/)
   })
 
+  it('ties the hint under the search box to it and passes input attributes through', () => {
+    const html = renderToStaticMarkup(
+      <FilterBar
+        label="Filters"
+        search={{
+          label: 'Search',
+          value: '',
+          onChange: () => {},
+          hint: 'Exact number only.',
+          autoComplete: 'off',
+          spellCheck: false,
+        }}
+      />,
+    )
+    const input = html.match(/<input[^>]*>/)?.[0] ?? ''
+    const describedBy = input.match(/aria-describedby="([^"]+)"/)?.[1]
+    expect(describedBy).toBeDefined()
+    expect(html).toContain(`id="${describedBy}"`)
+    expect(html).toMatch(/<input[\s\S]*>Exact number only\.</)
+    expect(input).toContain('autoComplete="off"')
+    expect(input).toContain('spellCheck="false"')
+  })
+
   it('works without a search box or a count', () => {
     const html = renderToStaticMarkup(
       <FilterBar label="Filters">

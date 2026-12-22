@@ -81,3 +81,16 @@ export const AllTones: Story = {
 }
 
 export const Dark: Story = { ...AllTones, globals: { theme: 'dark' } }
+
+/** 범례 숫자는 천 단위로 끊어 보인다 — 다르게 쓰려면 `formatValue` */
+export const LargeValues: Story = {
+  args: {
+    segments: [
+      { label: 'Published', value: 12345 },
+      { label: 'Archived', value: 678, tone: 'neutral' },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('12,345')).toBeVisible()
+  },
+}

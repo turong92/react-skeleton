@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `@skeleton/ui` `Split`: 판 하나를 세로 hairline 으로 나눈다(`columns` 비율). 판이 좁으면 위아래로 쌓인다.
 - `@skeleton/ui` `StatGroup`: `Stat` 여러 개를 상자 없이 한 줄에(넘치면 줄바꿈).
-- `@skeleton/ui` `StackedBar`: 부분/전체 비율 막대 + 숫자 범례.
+- `@skeleton/ui` `StackedBar`: 부분/전체 비율 막대 + 숫자 범례(기본 천 단위 구분, `formatValue` 로 바꿈).
 - Patterns 「Dashboard page」: 손볼 것 표, 나눈 판, 나란한 판 둘의 짜임으로 다시 짬(숫자 4칸 · 알림 카드는 없어짐).
 - 바꿈: 면(`Card` · `SectionCard` · `Split`)의 기본 그림자를 없앴다(`component.card.shadow` = `none`, 테두리만). `SectionCard` 의 `aside` 링크는 밑줄 · 굵기 600.
 - 고침: `SectionCard` 가 옆 칸에 맞춰 키가 늘어날 때 제목과 본문 사이가 벌어지던 것.

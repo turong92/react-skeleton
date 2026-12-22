@@ -255,7 +255,9 @@
         "SignUpScreen",
         "AccountSettings",
         "createAuthHeadersProvider",
-        "createUnauthorizedHandler"
+        "createUnauthorizedHandler",
+        "@skeleton/auth/in-app-browser#openInExternalBrowser",
+        "@skeleton/auth/in-app-browser#externalOpenTarget"
       ],
       "needs": ["api-client", "ui"],
       "backend": {

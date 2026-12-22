@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — `@skeleton/auth/in-app-browser` 인앱 브라우저 바깥 열기 (2026-12-22)
+
+카톡 · 라인은 바깥 브라우저 주소로, 안드로이드의 이름 있는 앱은 intent 로 넘기고, 못 여는 곳은 `'banner'`. `openInExternalBrowser(window, { appUaMark? })` 를 앱이 부를 때만 동작한다.
+
 ### Added — `useNewBuild` · `appBuild()` 새 웹 버전 감지 (2026-12-22)
 
 `@skeleton/app-control/vite` 의 `appBuild()` 가 빌드 번호(`__APP_BUILD__`)와 `version.json` 을 내고, `@skeleton/app-control/deploy` 의 `useNewBuild` 가 화면이 다시 보일 때 · 주기마다 견준다. 기본 앱에는 연결하지 않았다.

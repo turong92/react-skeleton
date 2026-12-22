@@ -210,6 +210,18 @@ export const accountRoutes = createAuthRoutes({
 | `decodeTokenPrincipal(jwt)`                                                                                                                      | 서명 검증 없이 claim 읽기(화면 표시용)                                                                                                                                                                                                                                                                                                                                                 |
 | 타입                                                                                                                                             | `AuthPrincipal` `AuthTokenResponse` `PasswordLoginRequest` `SocialLoginRequest` `DevLoginIdentity` `BreakGlassIdentity`                                                                                                                                                                                                                                                                |
 
+## 인앱 브라우저에서 바깥으로 (`@skeleton/auth/in-app-browser`)
+
+카톡 · 라인 · 인스타 같은 앱 안 브라우저는 소셜 로그인 · 패스키가 막힌다. 앱이 켤 때만 동작하는 선택 내보내기:
+
+```ts
+import { openInExternalBrowser } from '@skeleton/auth/in-app-browser'
+const inApp = openInExternalBrowser(window, { appUaMark: 'MyApp' }) // main.tsx 에서 그리기 전에 한 번
+// 'redirected' 면 그리지 않아도 된다 · 'banner' 면 「다른 브라우저로 열어 주세요」 띠를 앱이 그린다
+```
+
+`externalOpenTarget(ua, href, options)` 는 판정만. `appUaMark` 는 우리 스토어 앱 웹뷰를 빼는 표시.
+
 ## 프로필 사진 (서버에 `storage` 가 있을 때)
 
 `AccountMe.avatarKey`(키가 없으면 서버가 기능을 껐다, `null` 은 아직 없음)와 `avatar { url?, image?, pending? }`. 사진을 고르는 칸은 앱이 꽂는다 - 이 패키지는 `@skeleton/storage` 를 모른다(게시판의 `attachmentPicker` 와 같은 방식): `AccountSettings` 의 `profilePicture`(`createAuthRoutes({ settings: { profilePicture } })`)에 `ProfilePicturePicker`(`({ value, onChange }) => ReactNode`, 보통 `ImageUploadField max={1}`)를 주면, 서버가 기능을 켠 앱에서만 「프로필」 대화상자에 사진 칸이 생기고 저장 때 `PATCH /account/me { avatarKey }`(문자열 = 설정, `null` = 지움, 안 바뀌면 보내지 않는다)로 간다. `api.avatarAddress()` = `GET /account/me/avatar`(서명 읽기 주소). 작성자 프로필의 사진과는 다른 파일이어야 한다.

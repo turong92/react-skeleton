@@ -45,7 +45,7 @@
   padding: var(--table-cell-pad-y) var(--space-lg);
   border-top: 1px solid var(--table-line);
   text-align: left;
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 .table thead th {
@@ -70,4 +70,66 @@
 
 .empty {
   text-align: center;
+}
+
+/* 폰 폭: 줄마다 카드처럼 쌓고, 칸 왼쪽에 열 이름을 작게 붙인다 */
+@media (max-width: 40rem) {
+  .table,
+  .table tbody,
+  .table tr,
+  .table tbody th,
+  .table tbody td,
+  .caption {
+    display: block;
+  }
+
+  /* 머리 줄은 눈에만 감춘다 — 낭독기는 그대로 읽는다 */
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .table tbody tr {
+    padding: var(--space-sm) 0;
+    border-top: 1px solid var(--table-line);
+  }
+
+  .table[data-caption-hidden] tbody tr:first-child {
+    border-top: 0;
+  }
+
+  .table tbody th,
+  .table tbody td {
+    position: relative;
+    padding: var(--space-xs) var(--space-lg);
+    border-top: 0;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+
+  .table tbody td[data-label] {
+    min-height: calc(var(--space-2xl) + var(--space-sm));
+    padding-left: calc(var(--space-lg) + 7rem);
+  }
+
+  .table tbody td[data-label]::before {
+    position: absolute;
+    top: var(--space-xs);
+    left: var(--space-lg);
+    width: 6.5rem;
+    color: var(--text-muted);
+    font-size: var(--font-size-caption);
+    font-weight: 700;
+    content: attr(data-label);
+    /* 낭독기는 열 머리글을 이미 읽는다 */
+    content: attr(data-label) / '';
+  }
+
+  .table tbody td.empty {
+    text-align: center;
+  }
 }

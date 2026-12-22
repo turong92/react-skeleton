@@ -22,6 +22,18 @@ describe('Table', () => {
     expect(html).toContain('aria-label="Fruit"')
   })
 
+  it('gives each cell its column name so the stacked (phone) layout can label it', () => {
+    const html = renderToStaticMarkup(
+      <Table caption="Fruit" columns={columns} rows={rows} rowKey={(r) => r.id} />,
+    )
+    expect(html).toContain('data-label="Qty"')
+    // 행 머리글은 카드의 제목이라 칸 이름을 붙이지 않는다
+    expect(html).not.toContain('data-label="Name"')
+    // display 를 바꿔도 표로 읽히도록 역할을 적는다
+    for (const role of ['table', 'row', 'columnheader', 'rowheader', 'cell'])
+      expect(html).toContain(`role="${role}"`)
+  })
+
   it('renders a real <table> with a caption, scoped column headers and one row per item', () => {
     const html = renderToStaticMarkup(
       <Table caption="Fruit" columns={columns} rows={rows} rowKey={(row) => row.id} />,

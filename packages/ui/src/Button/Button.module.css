@@ -80,7 +80,7 @@
 
 /* 덜 중요한 행동(취소 · 나중에 · 보기) — 채우지 않되 테두리는 있다 */
 .button[data-variant='ghost'] {
-  border-color: var(--button-secondary-border);
+  border-color: var(--button-ghost-border);
   background: transparent;
   color: var(--text-strong);
 }

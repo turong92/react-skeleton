@@ -74,16 +74,18 @@
   justify-content: center;
   min-height: var(--button-height-sm);
   padding: 0 var(--space-md);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  border: 1px solid var(--button-secondary-border);
+  border-radius: var(--button-radius);
+  background: var(--button-secondary-bg);
   color: var(--text-strong);
   font-size: var(--font-size-small);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
+  backdrop-filter: var(--button-backdrop);
+  -webkit-backdrop-filter: var(--button-backdrop);
 }
 
 @media (pointer: coarse) {
@@ -93,8 +95,8 @@
 }
 
 .actionLink:hover {
-  border-color: var(--teal);
-  background: var(--teal-wash);
+  border-color: var(--button-hover-border);
+  background: var(--button-hover-wash);
 }
 
 .actionLink:active {

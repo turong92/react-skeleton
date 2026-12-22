@@ -13,17 +13,24 @@
 }
 
 .button {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--button-height);
+  min-height: var(--button-height);
   cursor: pointer;
   padding: 0 var(--space-sm);
   border: 1px solid var(--button-quiet-border);
   border-radius: var(--button-radius);
   background: var(--button-secondary-bg);
   color: var(--text-strong);
-  font-weight: 650;
+  font-weight: 600;
   backdrop-filter: var(--button-backdrop);
   -webkit-backdrop-filter: var(--button-backdrop);
+}
+
+@media (pointer: coarse) {
+  .button {
+    min-width: var(--button-height-touch);
+    min-height: var(--button-height-touch);
+  }
 }
 
 .button:hover:not(:disabled) {

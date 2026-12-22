@@ -90,6 +90,7 @@ export function WorkspaceSettings({
     {
       key: 'member',
       header: t.columnMember,
+      wrap: 'anywhere',
       rowHeader: true,
       render: (member) => (
         <>

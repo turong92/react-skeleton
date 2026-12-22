@@ -35,7 +35,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
-  min-height: 44px;
+  min-height: var(--button-height);
   max-width: 100%;
   padding: 0 var(--space-md);
   border: 1px solid var(--button-secondary-border);
@@ -47,6 +47,12 @@
   cursor: pointer;
   backdrop-filter: var(--button-backdrop);
   -webkit-backdrop-filter: var(--button-backdrop);
+}
+
+@media (pointer: coarse) {
+  .toggle {
+    min-height: var(--button-height-touch);
+  }
 }
 
 .toggle:hover {

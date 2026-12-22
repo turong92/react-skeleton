@@ -233,6 +233,7 @@ export function AdminAccountsTable({
             key: 'email',
             header: labels.adminColumns.email,
             rowHeader: true,
+            wrap: 'anywhere',
             render: (a) => (
               <span className={styles.person}>
                 {/* 이름은 옆 글자가 말한다 - 아바타는 낭독에서 뺀다 */}
@@ -254,6 +255,7 @@ export function AdminAccountsTable({
                 {
                   key: 'loginId',
                   header: labels.loginId,
+                  wrap: 'anywhere' as const,
                   render: (a: AdminAccount) => a.loginId ?? '-',
                 },
               ]

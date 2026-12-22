@@ -229,6 +229,7 @@ export function AdminCouponDefinition({
                     {
                       key: 'account',
                       header: t.issuedList.columns.account,
+                      wrap: 'anywhere',
                       rowHeader: true,
                       render: (coupon) => account(coupon.accountId, coupon.accountLabel),
                     },
@@ -264,6 +265,7 @@ export function AdminCouponDefinition({
                     {
                       key: 'order',
                       header: t.issuedList.columns.order,
+                      wrap: 'anywhere',
                       render: (coupon) => coupon.orderRef ?? '-',
                     },
                     {

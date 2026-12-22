@@ -106,6 +106,7 @@ export function AdminOrderTable({
     {
       key: 'payment',
       header: text.columns.payment,
+      wrap: 'anywhere',
       rowHeader: true,
       render: (order) => (
         <span className={sharedStyles.cell}>

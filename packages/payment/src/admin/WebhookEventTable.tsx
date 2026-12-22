@@ -144,6 +144,7 @@ export function WebhookEventTable({
     {
       key: 'resource',
       header: text.columns.resource,
+      wrap: 'anywhere',
       render: (event) =>
         isOrderResourceId(event.resourceId) ? (
           text.noProviderPayment(
@@ -156,6 +157,7 @@ export function WebhookEventTable({
     {
       key: 'order',
       header: text.columns.order,
+      wrap: 'anywhere',
       render: (event) =>
         event.orderId ? <span className={sharedStyles.code}>{event.orderId}</span> : null,
     },

@@ -57,7 +57,12 @@ export function AdminScreeningRejections({
                 rowHeader: true,
                 render: (row) => formatTime(row.createdAt),
               },
-              { key: 'ref', header: t.columns.ref, render: (row) => row.ref ?? t.noRef },
+              {
+                key: 'ref',
+                header: t.columns.ref,
+                wrap: 'anywhere',
+                render: (row) => row.ref ?? t.noRef,
+              },
               { key: 'terms', header: t.columns.terms, render: (row) => row.terms },
             ]}
           />

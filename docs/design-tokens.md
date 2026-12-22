@@ -238,7 +238,8 @@ pnpm tokens:check   # 쓰지 않고 비교 — 생성물이 어긋났으면 종�
 | `--button-primary-border` | `#17201c` | `#e7ece9` | `--inverse` | 주 버튼 테두리 |
 | `--button-primary-hover-bg` | `#0f766e` | `#5cd6c6` | `--teal` | 주 버튼 hover 채움 |
 | `--button-secondary-bg` | `#eef2f0` | `#1d2622` | `--surface-muted` | 보조 버튼 · 버튼 모양 부품의 바탕 |
-| `--button-secondary-border` | `#d8dfda` | `#2b3631` | `--border` | 보조 · 덜 중요한 버튼 · 버튼 모양 부품의 테두리 |
+| `--button-secondary-border` | `#d8dfda` | `#2b3631` | `--border` | 보조 버튼 · 버튼 모양 부품의 테두리 |
+| `--button-ghost-border` | `#b9c4bd` | `#3d4a44` | `--border-strong` | 덜 중요한 버튼(ghost) 테두리 — 채움이 없어 테두리만으로 눌리는 것이 보여야 한다 |
 | `--button-hover-wash` | `rgba(15, 118, 110, 0.08)` | `rgba(92, 214, 198, 0.1)` | `--teal-wash` | 보조 · 덜 중요한 버튼 hover 바탕 |
 | `--button-hover-border` | `#0f766e` | `#5cd6c6` | `--teal` | 보조 · 버튼 모양 부품 hover 테두리 |
 | `--button-quiet-hover-bg` | `color-mix(in srgb, #111413 9%, #ffffff)` | `color-mix(in srgb, #f5f7f6 9%, #161d1a)` | `color-mix(in srgb, var(--text-strong) 9%, var(--surface))` | 작은 버튼 모양 부품(CopyButton · RowMenu 단추) hover · 열림 바탕 |

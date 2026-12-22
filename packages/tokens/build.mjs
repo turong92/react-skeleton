@@ -191,7 +191,37 @@ export function resolveTokens(json) {
       }
     }
   }
-  return Object.assign(tokens, { groups, themes, scopes: readScopes(json, byPath) })
+  return Object.assign(tokens, {
+    groups,
+    themes,
+    coarse: readCoarse(json, byPath),
+    scopes: readScopes(json, byPath),
+  })
+}
+
+/** 「덮을 토큰 경로 → 참조 하나」를 CSS 이름 짝으로 — 원시 · 모르는 토큰은 던진다 */
+function overrideRows(values, byPath, fail) {
+  return Object.entries(values ?? {}).map(([target, raw]) => {
+    const ref = /^\{([^{}]+)\}$/.exec(raw)?.[1]
+    for (const path of [target, ref]) {
+      const token = byPath.get(path)
+      if (!token || token.layer === 'primitive')
+        fail(`${target}: "${path ?? raw}" is not a semantic or component token`)
+    }
+    return [byPath.get(target).cssName, byPath.get(ref).cssName]
+  })
+}
+
+/*
+ * 거친 포인터(터치) 덮기 — `component.<부품>.$extensions.skeleton.coarse = { 덮을 토큰 경로: 참조 하나 }`.
+ * 화면 어디서나 적용된다. 범위(아래 scope) 안의 값은 scope.coarse 가 따로 정한다.
+ */
+function readCoarse(json, byPath) {
+  return Object.entries(json.component ?? {}).flatMap(([part, node]) =>
+    overrideRows(node?.$extensions?.[EXT]?.coarse, byPath, (why) => {
+      throw new Error(`component.${part} coarse: ${why}`)
+    }),
+  )
 }
 
 /*
@@ -208,16 +238,7 @@ function readScopes(json, byPath) {
     }
     if (!/^data-[a-z][a-z0-9-]*$/.test(scope.attribute ?? ''))
       fail(`attribute must be data-<name>, got ${JSON.stringify(scope.attribute)}`)
-    const rows = (values) =>
-      Object.entries(values ?? {}).map(([target, raw]) => {
-        const ref = /^\{([^{}]+)\}$/.exec(raw)?.[1]
-        for (const path of [target, ref]) {
-          const token = byPath.get(path)
-          if (!token || token.layer === 'primitive')
-            fail(`${target}: "${path ?? raw}" is not a semantic or component token`)
-        }
-        return [byPath.get(target).cssName, byPath.get(ref).cssName]
-      })
+    const rows = (values) => overrideRows(values, byPath, fail)
     return [{ attribute: scope.attribute, set: rows(scope.set), coarse: rows(scope.coarse) }]
   })
 }
@@ -295,14 +316,24 @@ function renderCss(tokens) {
     groupBlock((t) => t.value, '  ', 'component')
     lines.push('}')
   }
+  const block = (selector, rows, indent) => [
+    `${indent}${selector} {`,
+    ...rows.map(([name, ref]) => `${indent}  ${name}: var(${ref});`),
+    `${indent}}`,
+  ]
+  // 범위 덮기보다 먼저 — 특정도가 같아 뒤의 범위 값이 이긴다
+  if (tokens.coarse.length)
+    lines.push(
+      '',
+      '/* touch — overrides on coarse pointers, everywhere */',
+      '@media (pointer: coarse) {',
+      ...block(':root,\n  [data-theme]', tokens.coarse, '  '),
+      '}',
+    )
   for (const { attribute, set, coarse } of tokens.scopes) {
-    const block = (rows, indent) => [
-      `${indent}[${attribute}] {`,
-      ...rows.map(([name, ref]) => `${indent}  ${name}: var(${ref});`),
-      `${indent}}`,
-    ]
-    lines.push('', `/* scope — overrides inside [${attribute}] only */`, ...block(set, ''))
-    if (coarse.length) lines.push('', '@media (pointer: coarse) {', ...block(coarse, '  '), '}')
+    const scoped = (rows, indent) => block(`[${attribute}]`, rows, indent)
+    lines.push('', `/* scope — overrides inside [${attribute}] only */`, ...scoped(set, ''))
+    if (coarse.length) lines.push('', '@media (pointer: coarse) {', ...scoped(coarse, '  '), '}')
   }
   return `${lines.join('\n')}\n`
 }

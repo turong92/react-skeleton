@@ -122,6 +122,7 @@ function InvitationsBody({
     {
       key: 'email',
       header: t.columnEmail,
+      wrap: 'anywhere',
       rowHeader: true,
       render: (row) => row.email,
     },

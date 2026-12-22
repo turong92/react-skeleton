@@ -124,7 +124,7 @@ export const LongWordsWrapInsideCells: Story = {
   },
   render: (args) => (
     <div style={{ maxWidth: '30rem' }}>
-      <Table {...args} />
+      <Table {...args} columns={[{ ...columns[0], wrap: 'anywhere' }, ...columns.slice(1)]} />
     </div>
   ),
   play: async ({ canvas }) => {
@@ -132,10 +132,12 @@ export const LongWordsWrapInsideCells: Story = {
     await expect(region.scrollWidth).toBeLessThanOrEqual(region.clientWidth)
     const cell = canvas.getByRole('cell', { name: '기업 요금제' })
     await expect(getComputedStyle(cell).wordBreak).toBe('keep-all')
+    // 쪼개 달라고 하지 않은 칸은 낱말 안에서 꺾지 않는다
+    await expect(getComputedStyle(cell).overflowWrap).toBe('normal')
   },
 }
 
-/** 줄을 바꿀 수 없는 내용(`nowrap`)은 화면이 아니라 표 안에서 가로로 스크롤한다 */
+/** 줄을 바꿀 수 없는 내용은 화면이 아니라 표 안에서 가로로 스크롤한다 */
 export const LongTextScrollsInsteadOfBreakingTheLayout: Story = {
   args: {
     rows: [
@@ -152,18 +154,7 @@ export const LongTextScrollsInsteadOfBreakingTheLayout: Story = {
   },
   render: (args) => (
     <div style={{ maxWidth: '20rem' }}>
-      <Table
-        {...args}
-        columns={[
-          {
-            key: 'name',
-            header: 'Name',
-            rowHeader: true,
-            render: (row) => <span style={{ whiteSpace: 'nowrap' }}>{row.name}</span>,
-          },
-          ...columns.slice(1),
-        ]}
-      />
+      <Table {...args} />
     </div>
   ),
   play: async ({ canvas }) => {

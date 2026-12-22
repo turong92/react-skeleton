@@ -5,8 +5,13 @@ export type TableColumn<Row> = {
   key: string
   header: ReactNode
   render: (row: Row) => ReactNode
-  /** 숫자 열은 `end` */
+  /** 숫자 열은 `end`(줄을 바꾸지 않는다) */
   align?: 'start' | 'center' | 'end'
+  /**
+   * 칸 줄바꿈. 기본은 낱말 단위. `anywhere` 는 공백 없는 긴 글(이메일 · ID)을 담는 열만 —
+   * `nowrap` 은 날짜처럼 꺾이면 안 되는 열
+   */
+  wrap?: 'anywhere' | 'nowrap'
   /** true 면 이 열의 셀이 그 행의 머리글(`<th scope="row">`) */
   rowHeader?: boolean
 }
@@ -60,7 +65,13 @@ export function Table<Row>({
               <tr role="row" key={rowKey(row)}>
                 {columns.map((column) =>
                   column.rowHeader ? (
-                    <th key={column.key} role="rowheader" scope="row" data-align={column.align}>
+                    <th
+                      key={column.key}
+                      role="rowheader"
+                      scope="row"
+                      data-align={column.align}
+                      data-wrap={column.wrap}
+                    >
                       {column.render(row)}
                     </th>
                   ) : (
@@ -68,6 +79,7 @@ export function Table<Row>({
                       key={column.key}
                       role="cell"
                       data-align={column.align}
+                      data-wrap={column.wrap}
                       data-label={typeof column.header === 'string' ? column.header : undefined}
                     >
                       {column.render(row)}

@@ -104,6 +104,7 @@ export function AdminInquiries({
               {
                 key: 'email',
                 header: t.columns.email,
+                wrap: 'anywhere',
                 render: (row) => row.replyEmailMasked ?? '-',
               },
               {

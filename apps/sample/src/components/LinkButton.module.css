@@ -2,13 +2,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  min-height: var(--button-height);
   cursor: pointer;
   padding: 0 var(--space-lg);
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  font-weight: 650;
+  border-radius: var(--button-radius);
+  font-weight: 600;
   white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .link {
+    min-height: var(--button-height-touch);
+  }
 }
 
 .link:focus-visible {
@@ -28,24 +34,22 @@
 }
 
 .link[data-variant='secondary'] {
-  border-color: var(--border-strong);
-  background: var(--surface);
+  border-color: var(--button-secondary-border);
+  background: var(--button-secondary-bg);
   color: var(--text-strong);
-}
-
-.link[data-variant='secondary']:hover {
-  border-color: var(--teal);
-  color: var(--teal);
+  backdrop-filter: var(--button-backdrop);
+  -webkit-backdrop-filter: var(--button-backdrop);
 }
 
 .link[data-variant='ghost'] {
-  border-color: var(--border-strong);
+  border-color: var(--button-ghost-border);
   color: var(--text-strong);
 }
 
+.link[data-variant='secondary']:hover,
 .link[data-variant='ghost']:hover {
-  border-color: var(--teal);
-  background: var(--teal-wash);
+  border-color: var(--button-hover-border);
+  background: var(--button-hover-wash);
 }
 
 /* 어두운 면(CtaBand) 위 — 면의 색을 뒤집는다 */

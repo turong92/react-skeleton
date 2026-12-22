@@ -67,35 +67,37 @@
 
 /*
  * `renderAction` 이 라우터 링크에 붙이는 클래스 — `@skeleton/ui` 의 작은 보조 `Button`(secondary · sm)과 같은 모양.
- * 쉬는 상태에서도 테두리와 바탕이 있다(글자만 있는 링크 금지), hover · active · focus-visible 이 서로 다르고 높이는 36px(거친 포인터는 44px).
+ * 모양은 단추 토큰(`--button-*`)을 그대로 읽는다. 쉬는 상태에서도 테두리와 바탕이 있고(글자만 있는 링크 금지), hover · active · focus-visible 이 서로 다르다.
  */
 .detailsLink {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
+  min-height: var(--button-height-sm);
   padding: 0 var(--space-md);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  border: 1px solid var(--button-secondary-border);
+  border-radius: var(--button-radius);
+  background: var(--button-secondary-bg);
   color: var(--text-strong);
   font-size: var(--font-size-small);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
+  backdrop-filter: var(--button-backdrop);
+  -webkit-backdrop-filter: var(--button-backdrop);
 }
 
 @media (pointer: coarse) {
   .detailsLink {
-    min-height: 44px;
+    min-height: var(--button-height-touch);
   }
 }
 
 .detailsLink:hover {
-  border-color: var(--teal);
-  background: var(--teal-wash);
+  border-color: var(--button-hover-border);
+  background: var(--button-hover-wash);
 }
 
 .detailsLink:active {

@@ -84,6 +84,7 @@ function List({
     {
       key: 'owner',
       header: labels.columns.owner,
+      wrap: 'anywhere',
       render: (row) => row.ownerLabel || labels.noOwner,
     },
     { key: 'members', header: labels.columns.members, align: 'end', render: (r) => r.memberCount },
@@ -233,6 +234,7 @@ function DetailDialog({
                 {
                   key: 'member',
                   header: labels.memberColumns.member,
+                  wrap: 'anywhere',
                   rowHeader: true,
                   render: (member) => member.label || labels.unnamedMember,
                 },

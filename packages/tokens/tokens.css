@@ -267,6 +267,7 @@
   --button-primary-hover-bg: var(--teal);
   --button-secondary-bg: var(--surface-muted);
   --button-secondary-border: var(--border);
+  --button-ghost-border: var(--border-strong);
   --button-hover-wash: var(--teal-wash);
   --button-hover-border: var(--teal);
   --button-quiet-hover-bg: color-mix(in srgb, var(--text-strong) 9%, var(--surface));
@@ -364,6 +365,14 @@
 
   /* Component · Skeleton */
   --skeleton-bg: var(--surface-muted);
+}
+
+/* touch — overrides on coarse pointers, everywhere */
+@media (pointer: coarse) {
+  :root,
+  [data-theme] {
+    --field-height: var(--button-height-touch);
+  }
 }
 
 /* scope — overrides inside [data-admin-shell] only */

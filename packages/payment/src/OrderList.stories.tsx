@@ -93,14 +93,14 @@ export const LinkAction: Story = {
   play: async ({ canvas }) => {
     const links = canvas.getAllByRole('link', { name: /^자세히: / })
     await expect(links).toHaveLength(3)
-    // 글자만 있는 링크가 아니다 — 쉬는 상태에서 테두리와 바탕이 있고, 높이는 눌리기 좋게 (작은 단추는 36px 이상)
+    // 글자만 있는 링크가 아니다 — 쉬는 상태에서 테두리와 바탕이 있고, 높이는 작은 단추와 같다(마우스 32px)
     for (const link of links) {
       const style = getComputedStyle(link)
       await expect(style.borderTopWidth).toBe('1px')
       await expect(style.borderTopColor).not.toBe('rgba(0, 0, 0, 0)')
       await expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
       await expect(style.textDecorationLine).toBe('none')
-      await expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(36)
+      await expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(32)
     }
     // 같은 줄 끝의 단추(`onOpen`)와 같은 테두리 — 어느 쪽을 써도 한 모양
     await expect(getComputedStyle(links[0]).borderTopColor).toBe(

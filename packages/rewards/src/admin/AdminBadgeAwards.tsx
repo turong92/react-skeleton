@@ -138,7 +138,12 @@ export function AdminBadgeAwards({
                   rowHeader: true,
                   render: (r) => r.badgeName ?? t.deletedBadge,
                 },
-                { key: 'account', header: t.columns.account, render: accountCell },
+                {
+                  key: 'account',
+                  header: t.columns.account,
+                  wrap: 'anywhere',
+                  render: accountCell,
+                },
                 {
                   key: 'action',
                   header: t.columns.action,

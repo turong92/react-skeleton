@@ -110,6 +110,7 @@ export function AdminModerationTargets({
               {
                 key: 'target',
                 header: t.columns.target,
+                wrap: 'anywhere',
                 rowHeader: true,
                 render: (row) => `${kindLabels[row.kind] ?? row.kind}, ${row.id}`,
               },

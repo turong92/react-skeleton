@@ -43,7 +43,7 @@ export function SearchBox({
         onChange={(event) => setValue(event.target.value)}
         className={styles.input}
       />
-      <Button type="submit" variant="secondary" size="sm">
+      <Button type="submit" variant="secondary" size="md">
         {t.submit}
       </Button>
     </form>

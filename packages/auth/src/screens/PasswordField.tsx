@@ -51,7 +51,7 @@ export function PasswordField({
             value={value}
             onChange={(event) => onChange(event.target.value)}
           />
-          <Button variant="ghost" size="sm" aria-pressed={shown} onClick={() => setShown(!shown)}>
+          <Button variant="ghost" size="md" aria-pressed={shown} onClick={() => setShown(!shown)}>
             {shown ? labels.hide : labels.show}
           </Button>
         </div>

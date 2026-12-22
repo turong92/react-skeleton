@@ -56,7 +56,18 @@ describe('LinkButton affordance', () => {
     )
   })
 
-  it('is at least 44px tall', () => {
-    expect(px(value(body(text, '.link'), 'min-height'))).toBeGreaterThanOrEqual(44)
+  it('is as tall as a Button and 44px on coarse pointers', () => {
+    const [mouse, coarse = ''] = text.split('@media (pointer: coarse)')
+    expect(value(body(mouse, '.link'), 'min-height')).toBe('var(--button-height)')
+    expect(value(body(coarse, '.link'), 'min-height')).toBe('var(--button-height-touch)')
+  })
+
+  it('secondary and ghost read the same tokens as Button', () => {
+    const secondary = body(text, `.link[data-variant='secondary']`)
+    expect(value(secondary, 'border-color')).toBe('var(--button-secondary-border)')
+    expect(value(secondary, 'background')).toBe('var(--button-secondary-bg)')
+    expect(value(body(text, `.link[data-variant='ghost']`), 'border-color')).toBe(
+      'var(--button-ghost-border)',
+    )
   })
 })

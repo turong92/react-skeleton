@@ -22,15 +22,21 @@
 }
 
 .tab {
-  min-height: 44px;
+  min-height: var(--button-height);
   cursor: pointer;
   padding: 0 var(--space-lg);
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--text-muted);
-  font-weight: 650;
+  font-weight: 600;
   white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .tab {
+    min-height: var(--button-height-touch);
+  }
 }
 
 .tab:hover:not(:disabled) {

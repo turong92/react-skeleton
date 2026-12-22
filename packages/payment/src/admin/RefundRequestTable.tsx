@@ -71,6 +71,7 @@ export function RefundRequestTable({
     {
       key: 'payment',
       header: text.columns.payment,
+      wrap: 'anywhere',
       rowHeader: true,
       render: (refund) => <span className={sharedStyles.code}>{refund.orderId}</span>,
     },

@@ -17,7 +17,9 @@ export type PageHeaderProps = {
 }
 
 /** 돌아가기 줄만 — 제목을 아직 모르는 화면(로딩 · 오류 · 없음)에서 `PageHeader` 와 같은 모양으로 */
-export function PageBack({ back, backIcon = false }: Pick<PageHeaderProps, 'back' | 'backIcon'>) {
+export type PageBackProps = Pick<PageHeaderProps, 'back' | 'backIcon'>
+
+export function PageBack({ back, backIcon = false }: PageBackProps) {
   if (!back) return null
   return (
     <div className={styles.back}>

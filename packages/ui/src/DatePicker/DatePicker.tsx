@@ -61,7 +61,7 @@ export function DatePicker({
         {todayLabel && (
           <Button
             variant="secondary"
-            size="sm"
+            size="md"
             disabled={rest.disabled}
             onClick={() => onChange(clampDate(todayInZone(zone ?? userTimeZone()), min, max))}
           >

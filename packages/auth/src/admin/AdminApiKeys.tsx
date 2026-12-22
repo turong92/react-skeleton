@@ -140,7 +140,7 @@ export function AdminApiKeys({
               empty={<EmptyState title={t.empty} headingLevel={2} />}
               columns={[
                 { key: 'name', header: t.columns.name, rowHeader: true, render: (r) => r.name },
-                { key: 'owner', header: t.columns.owner, render: ownerCell },
+                { key: 'owner', header: t.columns.owner, wrap: 'anywhere', render: ownerCell },
                 {
                   key: 'scopes',
                   header: t.columns.scopes,

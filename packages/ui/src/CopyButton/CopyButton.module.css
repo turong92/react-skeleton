@@ -3,7 +3,7 @@
 }
 
 .button {
-  min-height: 44px;
+  min-height: var(--button-height);
   cursor: pointer;
   padding: 0 var(--space-md);
   border: 1px solid var(--button-secondary-border);
@@ -11,12 +11,19 @@
   background: var(--button-secondary-bg);
   color: var(--text-strong);
   font-size: var(--font-size-small);
-  font-weight: 650;
+  font-weight: 600;
   backdrop-filter: var(--button-backdrop);
   -webkit-backdrop-filter: var(--button-backdrop);
 }
 
+@media (pointer: coarse) {
+  .button {
+    min-height: var(--button-height-touch);
+  }
+}
+
 .button:hover {
+  border-color: var(--button-hover-border);
   background: var(--button-quiet-hover-bg);
 }
 

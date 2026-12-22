@@ -98,7 +98,12 @@ export function AdminRewardGrants({
               rowHeader: true,
               render: (grant) => grant.label,
             },
-            { key: 'account', header: t.columns.account, render: (grant) => grant.accountId },
+            {
+              key: 'account',
+              header: t.columns.account,
+              wrap: 'anywhere',
+              render: (grant) => grant.accountId,
+            },
             {
               key: 'status',
               header: t.columns.status,

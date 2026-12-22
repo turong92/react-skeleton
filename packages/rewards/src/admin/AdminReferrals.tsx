@@ -155,11 +155,13 @@ export function AdminReferrals({
                   key: 'invitee',
                   header: t.columns.invitee,
                   rowHeader: true,
+                  wrap: 'anywhere',
                   render: name,
                 },
                 {
                   key: 'inviter',
                   header: t.columns.inviter,
+                  wrap: 'anywhere',
                   render: (r) => r.inviterLabel || r.inviterId,
                 },
                 {

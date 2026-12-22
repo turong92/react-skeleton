@@ -46,8 +46,12 @@
   border-top: 1px solid var(--table-line);
   text-align: left;
   vertical-align: middle;
-  /* 한국어는 낱말 단위로 끊고, 공백 없는 긴 낱말(ID · 이메일)만 칸 안에서 쪼갠다 — 표가 옆 칸을 화면 밖으로 밀지 않게 */
+  /* 낱말 단위로만 끊는다 — 넘치면 가로 스크롤. 숫자 · ID 가 가운데서 꺾이지 않게 */
   word-break: keep-all;
+}
+
+/* 공백 없는 긴 낱말(이메일 · ID)을 담는 칸만 안에서 쪼갠다(`wrap: 'anywhere'`) — 표가 옆 칸을 화면 밖으로 밀지 않게 */
+.table [data-wrap='anywhere'] {
   overflow-wrap: anywhere;
 }
 
@@ -58,8 +62,8 @@
   background: var(--table-head-bg);
 }
 
-/* 카드(`SectionCard`) 안의 표는 상자를 겹치지 않는다 — 테두리 · 바탕 · 머리 띠 없이 줄만 */
-:global([data-card-body]) .scroll {
+/* 카드(`SectionCard`) 안의 표는 상자를 겹치지 않는다 — 테두리 · 바탕 · 머리 띠 없이 줄만. 카드 안에 연 Dialog 의 표는 제외 */
+:global([data-card-body]) .scroll:not(dialog *) {
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -67,18 +71,25 @@
   -webkit-backdrop-filter: none;
 }
 
-:global([data-card-body]) .table thead th {
+:global([data-card-body]) .scroll:not(dialog *) .table thead th {
   background: transparent;
 }
 
-/* 상자가 없으니 양 끝 칸은 카드 제목과 같은 선에서 시작한다(쌓이는 폰 폭은 그대로) */
+/*
+ * 상자가 없으니 양 끝 글자는 카드 제목과 같은 선에서 시작한다(쌓이는 폰 폭은 그대로).
+ * 칸 여백을 0 으로 두면 `overflow` 가 끝 칸 단추의 포커스 링을 자른다 — 여백을 남기고 그만큼 바깥으로 당긴다
+ */
 @media (min-width: 40.01rem) {
-  :global([data-card-body]) .table tr > :first-child {
-    padding-left: 0;
+  :global([data-card-body]) .scroll:not(dialog *) {
+    margin-inline: calc(-1 * var(--space-sm));
   }
 
-  :global([data-card-body]) .table tr > :last-child {
-    padding-right: 0;
+  :global([data-card-body]) .scroll:not(dialog *) .table tr > :first-child {
+    padding-left: var(--space-sm);
+  }
+
+  :global([data-card-body]) .scroll:not(dialog *) .table tr > :last-child {
+    padding-right: var(--space-sm);
   }
 }
 
@@ -87,8 +98,14 @@
   font-weight: 650;
 }
 
+.table [data-wrap='nowrap'] {
+  white-space: nowrap;
+}
+
+/* 끝 정렬 = 숫자 열 — 줄을 바꾸지 않는다 */
 .table [data-align='end'] {
   text-align: right;
+  white-space: nowrap;
 }
 
 .table [data-align='center'] {
@@ -140,6 +157,7 @@
   /* 끝 · 가운데 정렬 열도 쌓이면 왼쪽 — 아니면 `::before` 열 이름까지 밀린다 */
   .table tbody [data-align] {
     text-align: left;
+    white-space: normal;
   }
 
   .table tbody td[data-label] {

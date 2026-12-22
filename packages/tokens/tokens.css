@@ -8,17 +8,21 @@
   --p-neutral-150: #eff4f1;
   --p-neutral-200: #eef2f0;
   --p-neutral-250: #e7ece9;
+  --p-neutral-280: #e6ece8;
   --p-neutral-300: #d8dfda;
   --p-neutral-400: #b9c4bd;
   --p-neutral-500: #9aa6a0;
+  --p-neutral-550: #7c8981;
   --p-neutral-600: #69706c;
   --p-neutral-800: #2a2d2b;
   --p-neutral-850: #17201c;
   --p-neutral-900: #111413;
   --p-night-400: #3d4a44;
+  --p-night-450: #66786f;
   --p-night-500: #2b3631;
   --p-night-600: #212b27;
   --p-night-700: #1d2622;
+  --p-night-750: #202a25;
   --p-night-800: #161d1a;
   --p-night-850: #131a17;
   --p-night-900: #0f1412;
@@ -41,8 +45,8 @@
   --p-alpha-night-88: rgba(15, 20, 18, 0.88);
   --p-alpha-teal-8: rgba(15, 118, 110, 0.08);
   --p-alpha-teal-10: rgba(92, 214, 198, 0.1);
-  --p-shadow-raised-light: 0 18px 45px rgba(36, 47, 43, 0.08);
-  --p-shadow-raised-dark: 0 18px 45px rgba(0, 0, 0, 0.45);
+  --p-shadow-raised-light: 0 10px 28px rgba(17, 20, 19, 0.1), 0 1px 3px rgba(17, 20, 19, 0.06);
+  --p-shadow-raised-dark: 0 14px 32px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.35);
   --p-font-family-sans: 'Avenir Next', 'IBM Plex Sans KR', 'Noto Sans KR', ui-sans-serif, system-ui, sans-serif;
   --p-font-family-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, ui-monospace, monospace;
   --p-space-1: 4px;
@@ -102,6 +106,8 @@
   /* Border */
   --border: var(--p-neutral-300);
   --border-strong: var(--p-neutral-400);
+  --border-field: var(--p-neutral-550);
+  --border-subtle: var(--p-neutral-280);
 
   /* Accent and status */
   --teal: var(--p-teal-700);
@@ -182,6 +188,8 @@
   /* Border */
   --border: var(--p-night-500);
   --border-strong: var(--p-night-400);
+  --border-field: var(--p-night-450);
+  --border-subtle: var(--p-night-750);
 
   /* Accent and status */
   --teal: var(--p-teal-300);
@@ -225,6 +233,8 @@
     /* Border */
     --border: var(--p-night-500);
     --border-strong: var(--p-night-400);
+    --border-field: var(--p-night-450);
+    --border-subtle: var(--p-night-750);
 
     /* Accent and status */
     --teal: var(--p-teal-300);
@@ -247,6 +257,9 @@
 [data-theme] {
   /* Component · Button */
   --button-radius: var(--radius-md);
+  --button-height: 32px;
+  --button-height-sm: 28px;
+  --button-height-touch: 44px;
   --button-primary-bg: var(--inverse);
   --button-primary-fg: var(--on-inverse);
   --button-primary-border: var(--inverse);
@@ -262,7 +275,8 @@
   /* Component · Field */
   --field-radius: var(--radius-md);
   --field-bg: var(--surface);
-  --field-border: var(--border);
+  --field-border: var(--border-field);
+  --field-height: 32px;
   --field-focus-border: var(--teal);
   --field-focus-ring: var(--teal-soft);
   --field-disabled-bg: var(--surface-muted);
@@ -273,6 +287,25 @@
   --card-border: var(--border);
   --card-shadow: var(--shadow);
   --card-backdrop: none;
+
+  /* Component · Table */
+  --table-cell-pad-y: var(--space-sm);
+  --table-head-bg: var(--surface-alt);
+  --table-line: var(--border-subtle);
+
+  /* Component · Admin shell */
+  --admin-shell-rail-width: 232px;
+  --admin-shell-rail-bg: var(--bg);
+  --admin-shell-rail-text: var(--text);
+  --admin-shell-rail-muted: var(--text-muted);
+  --admin-shell-rail-active-bg: color-mix(in srgb, var(--teal) 8%, transparent);
+  --admin-shell-rail-active-mark: var(--teal);
+  --admin-shell-accent-soft: color-mix(in srgb, var(--teal) 14%, var(--surface));
+  --admin-shell-accent-wash: color-mix(in srgb, var(--teal) 8%, transparent);
+  --admin-shell-font-size: 14px;
+  --admin-shell-title-size: var(--font-size-heading);
+  --admin-shell-aside-width: 280px;
+  --admin-shell-card-shadow: none;
 
   /* Component · Overlay */
   --overlay-radius: var(--radius-md);

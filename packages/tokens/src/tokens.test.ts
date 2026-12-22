@@ -120,7 +120,7 @@ describe('light theme keeps the look the app had before tokens (names and values
     '--amber-soft': '#fff0d5',
     '--red': '#b33b2e',
     '--red-soft': '#ffe2de',
-    '--shadow': '0 18px 45px rgba(36, 47, 43, 0.08)',
+    '--shadow': '0 10px 28px rgba(17, 20, 19, 0.1), 0 1px 3px rgba(17, 20, 19, 0.06)',
     '--sans':
       "'Avenir Next', 'IBM Plex Sans KR', 'Noto Sans KR', ui-sans-serif, system-ui, sans-serif",
     '--mono': "'JetBrains Mono', 'SFMono-Regular', Consolas, ui-monospace, monospace",

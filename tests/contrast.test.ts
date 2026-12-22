@@ -114,6 +114,19 @@ const PAIRS: Pair[] = [
   },
   // 2단계 인증 QR - 테마와 상관없이 같은 흰 바탕 · 어두운 모듈
   { fg: '--qr-fg', bg: '--qr-bg', min: BODY, use: 'two-factor QR code' },
+  // 어드민 틀 · 표 머리
+  { fg: '--admin-shell-rail-text', bg: '--admin-shell-rail-bg', min: BODY, use: 'admin menu' },
+  { fg: '--admin-shell-rail-muted', bg: '--admin-shell-rail-bg', min: BODY, use: 'menu group' },
+  {
+    fg: '--admin-shell-rail-active-mark',
+    bg: '--admin-shell-rail-active-bg',
+    min: BODY,
+    use: 'current admin menu item',
+  },
+  { fg: '--text-muted', bg: '--table-head-bg', min: BODY, use: 'table column headers' },
+  // 입력칸 경계는 보여야 한다(3:1)
+  { fg: '--field-border', bg: '--field-bg', min: UI, use: 'input boundary' },
+  { fg: '--field-border', bg: '--bg', min: UI, use: 'input boundary on the page' },
   // UI 경계 · 포커스
   { fg: '--teal', bg: '--surface', min: UI, use: 'focus border' },
   { fg: '--teal', bg: '--bg', min: UI, use: 'focus border' },

@@ -97,6 +97,8 @@ pnpm tokens:check   # 쓰지 않고 비교 — 생성물이 어긋났으면 종�
 
 `tokens.json` 의 **원시 값**(`color.*`)을 바꾸고 `pnpm tokens` 를 돌린다. 이름을 그대로 두면 화면 CSS 는 건드릴 필요가 없다. 바꾼 뒤 `pnpm test` 의 대비 검사가 AA 미달을 알려 준다. 의미 토큰이 가리키는 원시를 바꾸고 싶으면 `semantic.*` 의 참조(와 `dark`)를 고친다.
 
+**브랜드 색 하나만 바꾸기** — 강조색(활성 메뉴 · 선택 · 링크 · 포커스)은 `--teal` 하나다. 앱 CSS 에서 `:root:root { --teal: <브랜드 색>; }` 로 덮는다(`:root` 를 겹쳐 쓰는 것은 `[data-theme]` 블록보다 우선하게 하려는 것). `AdminShell` 의 강조 토큰(`--admin-shell-*`)은 여기서 파생되고, 틀 안의 `--teal-soft` · `--teal-wash` 도 따라온다. `tokens.json` 에서 바꾸려면 `semantic.status.teal` 의 값(과 `dark`) 하나를 고친다. 그 색은 글자로도 쓰이므로 라이트 · 다크 바탕에서 4.5:1 이상이어야 한다.
+
 ## 생성된 표
 
 아래는 생성 구역이다 — 손으로 고치지 않는다(`pnpm tokens`).
@@ -136,6 +138,8 @@ pnpm tokens:check   # 쓰지 않고 비교 — 생성물이 어긋났으면 종�
 |---|---|---|---|---|
 | `--border` | `#d8dfda` | `#2b3631` | `--p-neutral-300` · dark `--p-night-500` | 옅은 선 |
 | `--border-strong` | `#b9c4bd` | `#3d4a44` | `--p-neutral-400` · dark `--p-night-400` | 진한 선 · 입력 · 빈 칸 점선 |
+| `--border-field` | `#7c8981` | `#66786f` | `--p-neutral-550` · dark `--p-night-450` | 입력칸 경계(바탕과 3:1 이상) |
+| `--border-subtle` | `#e6ece8` | `#202a25` | `--p-neutral-280` · dark `--p-night-750` | 표 가로줄 · 그래프 눈금 |
 
 선은 장식이라 대비 검사 대상이 아니다. 입력칸 경계처럼 반드시 보여야 하는 곳이 생기면 tests/contrast.test.ts 에 짝을 더한다.
 
@@ -156,7 +160,7 @@ pnpm tokens:check   # 쓰지 않고 비교 — 생성물이 어긋났으면 종�
 
 | token | light | dark | reference | purpose |
 |---|---|---|---|---|
-| `--shadow` | `0 18px 45px rgba(36, 47, 43, 0.08)` | `0 18px 45px rgba(0, 0, 0, 0.45)` | `--p-shadow-raised-light` · dark `--p-shadow-raised-dark` | 떠 있는 면 그림자 |
+| `--shadow` | `0 10px 28px rgba(17, 20, 19, 0.1), 0 1px 3px rgba(17, 20, 19, 0.06)` | `0 14px 32px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.35)` | `--p-shadow-raised-light` · dark `--p-shadow-raised-dark` | 떠 있는 면 그림자 |
 
 ### Font
 
@@ -224,6 +228,9 @@ pnpm tokens:check   # 쓰지 않고 비교 — 생성물이 어긋났으면 종�
 | token | light | dark | reference | purpose |
 |---|---|---|---|---|
 | `--button-radius` | `6px` | = | `--radius-md` | 모서리 — 알약 버튼이면 {semantic.radius.radius-full} 이나 9999px |
+| `--button-height` | `32px` | = | `32px` | 기본 높이 |
+| `--button-height-sm` | `28px` | = | `28px` | 작은 단추 · 표 줄의 ⋯ 높이 |
+| `--button-height-touch` | `44px` | = | `44px` | 거친 포인터(터치)에서의 최소 높이 — 단추 · 입력칸 공통 |
 | `--button-primary-bg` | `#17201c` | `#e7ece9` | `--inverse` | 주 버튼 채움(Pagination 현재 쪽 포함) |
 | `--button-primary-fg` | `#ffffff` | `#111413` | `--on-inverse` | 주 버튼 글자 — primary-bg 를 바꾸면 대비가 맞는 글자색으로 함께 바꾼다 |
 | `--button-primary-border` | `#17201c` | `#e7ece9` | `--inverse` | 주 버튼 테두리 |
@@ -244,7 +251,8 @@ Button 과 버튼 모양 부품(CopyButton · Pagination · RowMenu 단추 · Di
 |---|---|---|---|---|
 | `--field-radius` | `6px` | = | `--radius-md` | 모서리 |
 | `--field-bg` | `#ffffff` | `#161d1a` | `--surface` | 바탕 |
-| `--field-border` | `#d8dfda` | `#2b3631` | `--border` | 테두리 |
+| `--field-border` | `#7c8981` | `#66786f` | `--border-field` | 테두리 |
+| `--field-height` | `32px` | = | `32px` | 한 줄 입력칸 높이(거친 포인터에서는 button.height-touch) |
 | `--field-focus-border` | `#0f766e` | `#5cd6c6` | `--teal` | 포커스 테두리 |
 | `--field-focus-ring` | `#dff5f0` | `#12332f` | `--teal-soft` | 포커스 바깥 링(outline) 색 |
 | `--field-disabled-bg` | `#eef2f0` | `#1d2622` | `--surface-muted` | 비활성 바탕 |
@@ -258,10 +266,39 @@ Button 과 버튼 모양 부품(CopyButton · Pagination · RowMenu 단추 · Di
 | `--card-radius` | `6px` | = | `--radius-md` | 모서리 |
 | `--card-bg` | `#ffffff` | `#161d1a` | `--surface` | 바탕 — 유리 면이면 반투명 의미 토큰 |
 | `--card-border` | `#d8dfda` | `#2b3631` | `--border` | 테두리 |
-| `--card-shadow` | `0 18px 45px rgba(36, 47, 43, 0.08)` | `0 18px 45px rgba(0, 0, 0, 0.45)` | `--shadow` | 그림자 |
+| `--card-shadow` | `0 10px 28px rgba(17, 20, 19, 0.1), 0 1px 3px rgba(17, 20, 19, 0.06)` | `0 14px 32px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.35)` | `--shadow` | 그림자 |
 | `--card-backdrop` | `none` | = | `none` | 바탕 뒤 흐림(backdrop-filter) — 유리 면이면 blur(16px) saturate(1.5) 처럼 날값을 그대로 쓰고 bg 를 반투명 의미 토큰으로 |
 
 면 부품 — Card · SectionCard · Stat · Table 틀(Table 은 그림자 없음).
+
+### Component · Table
+
+| token | light | dark | reference | purpose |
+|---|---|---|---|---|
+| `--table-cell-pad-y` | `8px` | = | `--space-sm` | 칸 위아래 여백 |
+| `--table-head-bg` | `#fbfcfb` | `#131a17` | `--surface-alt` | 머리 줄 바탕 |
+| `--table-line` | `#e6ece8` | `#202a25` | `--border-subtle` | 가로줄 |
+
+Table.
+
+### Component · Admin shell
+
+| token | light | dark | reference | purpose |
+|---|---|---|---|---|
+| `--admin-shell-rail-width` | `232px` | = | `232px` | 왼쪽 메뉴 폭 |
+| `--admin-shell-rail-bg` | `#f5f7f6` | `#0f1412` | `--bg` | 왼쪽 메뉴 바탕 |
+| `--admin-shell-rail-text` | `#2a2d2b` | `#d8dfda` | `--text` | 메뉴 글자 |
+| `--admin-shell-rail-muted` | `#69706c` | `#9aa6a0` | `--text-muted` | 묶음 제목 |
+| `--admin-shell-rail-active-bg` | `color-mix(in srgb, #0f766e 8%, transparent)` | `color-mix(in srgb, #5cd6c6 8%, transparent)` | `color-mix(in srgb, var(--teal) 8%, transparent)` | 현재 메뉴 바탕 |
+| `--admin-shell-rail-active-mark` | `#0f766e` | `#5cd6c6` | `--teal` | 현재 메뉴 표시선 · 글자 |
+| `--admin-shell-accent-soft` | `color-mix(in srgb, #0f766e 14%, #ffffff)` | `color-mix(in srgb, #5cd6c6 14%, #161d1a)` | `color-mix(in srgb, var(--teal) 14%, var(--surface))` | 틀 안의 --teal-soft(포커스 링 · 눌린 바탕) |
+| `--admin-shell-accent-wash` | `color-mix(in srgb, #0f766e 8%, transparent)` | `color-mix(in srgb, #5cd6c6 8%, transparent)` | `color-mix(in srgb, var(--teal) 8%, transparent)` | 틀 안의 --teal-wash(hover · 고른 바탕) |
+| `--admin-shell-font-size` | `14px` | = | `14px` | 틀 안 기본 글자 |
+| `--admin-shell-title-size` | `20px` | = | `--font-size-heading` | 화면 제목(h1) |
+| `--admin-shell-aside-width` | `280px` | = | `280px` | 상세 화면 오른쪽 속성 칸(DetailLayout) |
+| `--admin-shell-card-shadow` | `none` | = | `none` | 틀 안 면(Card)의 그림자 |
+
+AdminShell 틀. 강조 토큰은 모두 {semantic.status.teal} 에서 나온다 — --teal 하나를 덮으면 틀 안의 강조색이 따라온다.
 
 ### Component · Overlay
 
@@ -270,7 +307,7 @@ Button 과 버튼 모양 부품(CopyButton · Pagination · RowMenu 단추 · Di
 | `--overlay-radius` | `6px` | = | `--radius-md` | 모서리 |
 | `--overlay-bg` | `#ffffff` | `#161d1a` | `--surface` | 바탕 |
 | `--overlay-border` | `#b9c4bd` | `#3d4a44` | `--border-strong` | 테두리 |
-| `--overlay-shadow` | `0 18px 45px rgba(36, 47, 43, 0.08)` | `0 18px 45px rgba(0, 0, 0, 0.45)` | `--shadow` | 그림자 |
+| `--overlay-shadow` | `0 10px 28px rgba(17, 20, 19, 0.1), 0 1px 3px rgba(17, 20, 19, 0.06)` | `0 14px 32px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.35)` | `--shadow` | 그림자 |
 | `--overlay-backdrop` | `none` | = | `none` | 바탕 뒤 흐림(backdrop-filter) — 유리 면이면 blur(16px) saturate(1.5) 처럼 날값을 그대로 쓰고 bg 를 반투명 의미 토큰으로 |
 | `--overlay-item-radius` | `4px` | = | `--radius-sm` | 목록 항목 모서리(Combobox 선택지 · RowMenu 항목) |
 | `--overlay-scrim` | `color-mix(in srgb, #17201c 55%, transparent)` | `color-mix(in srgb, #e7ece9 55%, transparent)` | `color-mix(in srgb, var(--inverse) 55%, transparent)` | Dialog 뒤 덮개 |
@@ -385,17 +422,21 @@ Values the semantic tokens reference. Never use these directly in screen CSS or 
 | `--p-neutral-150` | `#eff4f1` | JSON · 로그 블록 바탕 |
 | `--p-neutral-200` | `#eef2f0` | 옅은 면 |
 | `--p-neutral-250` | `#e7ece9` | code · 알약 바탕 / 다크의 반전 바탕 |
+| `--p-neutral-280` | `#e6ece8` | 표 가로줄 |
 | `--p-neutral-300` | `#d8dfda` | 옅은 선 / 다크의 본문 글자 |
 | `--p-neutral-400` | `#b9c4bd` | 진한 선 |
 | `--p-neutral-500` | `#9aa6a0` | 다크의 보조 글자 |
+| `--p-neutral-550` | `#7c8981` | 라이트 입력칸 경계(흰 바탕에서 3:1) |
 | `--p-neutral-600` | `#69706c` | 보조 글자 |
 | `--p-neutral-800` | `#2a2d2b` | 본문 글자 |
 | `--p-neutral-850` | `#17201c` | 반전 바탕(검정 버튼 · 브랜드 마크) |
 | `--p-neutral-900` | `#111413` | 강한 글자 / 다크의 반전 글자 |
 | `--p-night-400` | `#3d4a44` | 진한 선 |
+| `--p-night-450` | `#66786f` | 다크 입력칸 경계(3:1) |
 | `--p-night-500` | `#2b3631` | 옅은 선 |
 | `--p-night-600` | `#212b27` | code 바탕 |
 | `--p-night-700` | `#1d2622` | 옅은 면 |
+| `--p-night-750` | `#202a25` | 다크 표 가로줄 |
 | `--p-night-800` | `#161d1a` | 다크 카드 · 입력칸 바탕 |
 | `--p-night-850` | `#131a17` | 카드 안 바탕 |
 | `--p-night-900` | `#0f1412` | 다크 화면 바탕 |
@@ -418,8 +459,8 @@ Values the semantic tokens reference. Never use these directly in screen CSS or 
 | `--p-alpha-night-88` | `rgba(15, 20, 18, 0.88)` | 다크 헤더 바탕 |
 | `--p-alpha-teal-8` | `rgba(15, 118, 110, 0.08)` | 라이트 강조 번짐 |
 | `--p-alpha-teal-10` | `rgba(92, 214, 198, 0.1)` | 다크 강조 번짐 |
-| `--p-shadow-raised-light` | `0 18px 45px rgba(36, 47, 43, 0.08)` | 라이트 떠 있는 면 |
-| `--p-shadow-raised-dark` | `0 18px 45px rgba(0, 0, 0, 0.45)` | 다크 떠 있는 면 |
+| `--p-shadow-raised-light` | `0 10px 28px rgba(17, 20, 19, 0.1), 0 1px 3px rgba(17, 20, 19, 0.06)` | 라이트 떠 있는 면 |
+| `--p-shadow-raised-dark` | `0 14px 32px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.35)` | 다크 떠 있는 면 |
 | `--p-font-family-sans` | `'Avenir Next', 'IBM Plex Sans KR', 'Noto Sans KR', ui-sans-serif, system-ui, sans-serif` | 본문 서체 |
 | `--p-font-family-mono` | `'JetBrains Mono', 'SFMono-Regular', Consolas, ui-monospace, monospace` | 고정폭 서체 |
 | `--p-space-1` | `4px` | 촘촘한 간격 |

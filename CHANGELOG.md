@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — 어드민 재디자인 토큰 (2026-12-22)
+
+- 새 의미 토큰 `border-field`(입력칸 경계 3:1) · `border-subtle`(표 가로줄), 새 부품 토큰 `button.height*` · `field.height` · `table.*` · `admin-shell.*`. `field.border` 는 `border-field` 를 가리킨다.
+- `--shadow`(떠 있는 면) 가 더 작고 또렷해졌다.
+- 브랜드 색 덮는 법을 `docs/design-tokens.md` 에 적었다(`--teal` 하나).
+
 ### Fixed — `@skeleton/ui/router` `useUnsavedGuard` 의 `allowLeave` (2026-12-22)
 
 - `allowLeave()` 가 계속 켜져 있지 않다 — 화면(pathname)이 바뀌거나 `unsaved` 가 `false` 가 되면 풀린다. 탭 닫기 경고도 `allowLeave` 를 따른다.

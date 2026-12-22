@@ -93,9 +93,14 @@ export interface Rgba {
   a: number
 }
 
-/** `#rgb` · `#rrggbb` · `rgb(…)` · `rgba(…)` (쉼표 꼴) */
+/** `#rgb` · `#rrggbb` · `rgb(…)` · `rgba(…)` (쉼표 꼴) · `color-mix(in srgb, <색> N%, transparent)` */
 export function parseColor(text: string): Rgba {
   const value = text.trim()
+  const mix = /^color-mix\(in srgb,\s*(.+?)\s+([\d.]+)%,\s*transparent\)$/i.exec(value)
+  if (mix) {
+    const base = parseColor(mix[1])
+    return { ...base, a: (base.a * +mix[2]) / 100 }
+  }
   const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value)
   if (hex) {
     const h = hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join('') : hex[1]

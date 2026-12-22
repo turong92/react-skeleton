@@ -21,6 +21,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `--shadow`(떠 있는 면) 가 더 작고 또렷해졌다.
 - 브랜드 색 덮는 법을 `docs/design-tokens.md` 에 적었다(`--teal` 하나).
 
+### Changed — 어드민 화면을 공용 부품으로 다시 배치 (2026-12-22)
+
+- `ui` `Table`: 줄을 세로 가운데로 맞추고, 폰 폭(40rem 이하)에서는 줄마다 카드처럼 쌓아 열 이름을 함께 보여 준다.
+- `auth`: 계정 · API 키 검색 줄을 `FilterBar` 로, 계정 표에 아바타, 역할 삭제는 줄 메뉴로. 아이디 찾기는 Enter 로 보낸다(「Find」 단추 없음). `locale` prop 추가.
+- `job-queue` · `inquiry`: 목록은 `FilterBar`, 상세는 `PageHeader` + `DetailLayout` + `DescriptionList`. `back` prop 과 `detail.facts` 문구 추가.
+- `payment`(admin): 결제 목록의 조건 줄을 `FilterBar` 로, 결제 한 건은 상세 틀로. `AdminOrderPanel` 에 `back` prop. 환불 · 이력 소제목이 h2 가 됐다.
+- `rewards`(admin): 필터 줄을 `FilterBar` 로, 쿠폰 상세를 상세 틀로, 표 줄의 「회수」를 줄 메뉴로. 라벨 `couponDetail.details` 추가.
+
 ### Fixed — `@skeleton/ui/router` `useUnsavedGuard` 의 `allowLeave` (2026-12-22)
 
 - `allowLeave()` 가 계속 켜져 있지 않다 — 화면(pathname)이 바뀌거나 `unsaved` 가 `false` 가 되면 풀린다. 탭 닫기 경고도 `allowLeave` 를 따른다.

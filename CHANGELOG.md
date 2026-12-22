@@ -45,7 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added — `@skeleton/app-control/deploy` 옛 조각 파일 실패 시 새로고침 (2026-12-22)
 
-- `installStaleChunkReload()`: 배포 뒤 열려 있던 탭이 사라진 조각을 부르면(`vite:preloadError`) 1분에 한 번만 새로고침한다. `quietChunkErrors`(미리 받기) · `reloadOnceForNewVersion` · `isChunkLoadError`. 다른 앱에서 검증. 앱이 부를 때만 동작한다.
+- `installStaleChunkReload()`: 배포 뒤 열려 있던 탭이 사라진 조각을 부르면(`vite:preloadError`) 1분에 한 번만 새로고침한다. 돌려주는 `{ quiet(task), uninstall }`(`quiet` 는 미리 받기) · `reloadOnceForNewVersion` · `isChunkLoadError`. 다른 앱에서 검증. 앱이 부를 때만 동작한다.
 
 ### Added — 4xx 는 재시도하지 않는다 · 직전 `/me` 로 첫 칠 (2026-12-09)
 

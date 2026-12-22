@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   installStaleChunkReload,
   isChunkLoadError,
-  quietChunkErrors,
   reloadOnceForNewVersion,
 } from './staleChunkReload'
 
@@ -78,15 +77,33 @@ describe('installStaleChunkReload', () => {
   // 미리 받기 실패로 화면 전체가 새로고침되면 저장 안 된 작업이 사라진다
   it('미리 받는 동안 난 조각 실패는 새로고침하지 않고, 끝난 뒤의 실패는 다시 새로고침한다', async () => {
     const { target, reload } = fakeWindow()
-    installStaleChunkReload(target, memory(), () => 1_000_000)
+    const { quiet } = installStaleChunkReload(target, memory(), () => 1_000_000)
     const during = new Event('vite:preloadError', { cancelable: true })
-    await quietChunkErrors(async () => {
+    await quiet(async () => {
       target.dispatchEvent(during)
     })
     expect(reload).not.toHaveBeenCalled()
     expect(during.defaultPrevented).toBe(false)
     target.dispatchEvent(new Event('vite:preloadError', { cancelable: true }))
     expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('미리 받기 표시는 설치마다 따로다', async () => {
+    const a = fakeWindow()
+    const b = fakeWindow()
+    const first = installStaleChunkReload(a.target, memory(), () => 1_000_000)
+    installStaleChunkReload(b.target, memory(), () => 1_000_000)
+    await first.quiet(async () => {
+      b.target.dispatchEvent(new Event('vite:preloadError', { cancelable: true }))
+    })
+    expect(b.reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('uninstall 뒤에는 새로고침하지 않는다', () => {
+    const { target, reload } = fakeWindow()
+    installStaleChunkReload(target, memory(), () => 1_000_000).uninstall()
+    target.dispatchEvent(new Event('vite:preloadError', { cancelable: true }))
+    expect(reload).not.toHaveBeenCalled()
   })
 
   it('저장소가 없거나 쓰기가 던지면 새로고침하지 않고 오류 화면에 맡긴다', () => {

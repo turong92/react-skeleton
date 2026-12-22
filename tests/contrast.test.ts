@@ -41,6 +41,7 @@ const PAIRS: Pair[] = [
   ...['--bg', '--surface', '--amber-soft', '--code-bg'].map(
     (bg): Pair => ({ fg: '--amber', bg, min: BODY, use: 'warning text / pills' }),
   ),
+  { fg: '--amber', bg: '--card-bg', min: BODY, use: 'warning number on a card' },
   ...['--bg', '--surface', '--red-soft', '--code-bg'].map(
     (bg): Pair => ({ fg: '--red', bg, min: BODY, use: 'error text / pills' }),
   ),

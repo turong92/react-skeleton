@@ -34,19 +34,20 @@
   background: var(--teal);
 }
 
+/* 섞는 비율은 면 바탕과 3:1(비텍스트)을 지키는 선 — StackedBar 스토리가 잰다 */
 .part[data-tone='accent-mid'],
 .swatch[data-tone='accent-mid'] {
-  background: color-mix(in srgb, var(--teal) 60%, var(--surface));
+  background: color-mix(in srgb, var(--teal) 85%, var(--surface));
 }
 
 .part[data-tone='accent-soft'],
 .swatch[data-tone='accent-soft'] {
-  background: color-mix(in srgb, var(--teal) 30%, var(--surface));
+  background: color-mix(in srgb, var(--teal) 70%, var(--surface));
 }
 
 .part[data-tone='neutral'],
 .swatch[data-tone='neutral'] {
-  background: var(--border-strong);
+  background: color-mix(in srgb, var(--text-muted) 75%, var(--surface));
 }
 
 .part[data-tone='warning'],

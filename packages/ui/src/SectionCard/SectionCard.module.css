@@ -88,14 +88,14 @@
   flex: none;
 }
 
-/* 머리 오른쪽 링크는 그냥 글자로 보이지 않게 */
-.aside a {
+/* 머리 오른쪽의 맨 링크는 그냥 글자로 보이지 않게 — 클래스가 있는 링크(버튼 모양 등)는 제 모양을 지킨다 */
+.aside > a:not([class]) {
   text-decoration: underline;
   text-underline-offset: 0.2em;
   font-weight: 600;
 }
 
-.aside a:hover {
+.aside > a:not([class]):hover {
   color: var(--teal);
 }
 

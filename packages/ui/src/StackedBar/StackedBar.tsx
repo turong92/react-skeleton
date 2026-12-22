@@ -10,22 +10,21 @@ export type StackedBarSegment = {
 }
 
 export type StackedBarProps = {
-  /** 막대 이름 — 낭독기는 「이름: 칸 값, …」으로 읽는다 */
+  /** 묶음 이름 — 낭독기는 이 이름 아래 범례의 이름 · 값을 읽는다(막대는 숨긴다) */
   label: string
   segments: readonly StackedBarSegment[]
 }
 
 /** 부분/전체 — 얇은 비율 막대 하나와 범례(색 견본 · 이름 · 숫자). 값이 0 인 칸은 범례에만 남는다 */
 export function StackedBar({ label, segments }: StackedBarProps) {
-  const spoken = segments.map((segment) => `${segment.label} ${segment.value}`).join(', ')
   return (
-    <div className={styles.stacked}>
-      <div className={styles.bar} role="img" aria-label={`${label}: ${spoken}`}>
+    <div className={styles.stacked} role="group" aria-label={label}>
+      <div className={styles.bar} aria-hidden="true">
         {segments
           .filter((segment) => segment.value > 0)
-          .map((segment) => (
+          .map((segment, index) => (
             <span
-              key={segment.label}
+              key={`${index}-${segment.label}`}
               className={styles.part}
               data-tone={segment.tone ?? 'accent'}
               style={{ flexGrow: segment.value }}
@@ -33,9 +32,9 @@ export function StackedBar({ label, segments }: StackedBarProps) {
           ))}
       </div>
       <StatGroup>
-        {segments.map((segment) => (
+        {segments.map((segment, index) => (
           <Stat
-            key={segment.label}
+            key={`${index}-${segment.label}`}
             label={
               <>
                 <span className={styles.swatch} data-tone={segment.tone ?? 'accent'} aria-hidden />

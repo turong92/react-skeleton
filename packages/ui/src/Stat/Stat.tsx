@@ -6,7 +6,10 @@ export type StatProps = {
   value: ReactNode
   /** 숫자 아래 보조 설명 */
   hint?: string
-  /** `warning` 은 숫자를 경고 글자색으로 — `accent` 는 검정 그대로 */
+  /**
+   * `warning` 은 숫자를 경고 글자색으로.
+   * @deprecated 값 `accent` — 모양이 `neutral` 과 같다(호환용으로만 남긴다).
+   */
   tone?: 'neutral' | 'accent' | 'warning'
 }
 

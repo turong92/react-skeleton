@@ -21,6 +21,7 @@ import { expect, fn } from 'storybook/test'
  * 복사해서 쓸 때: `DashboardState` 는 `useQuery` 결과에서 만든다(isPending → loading, isError → error, data → ready).
  * 한 화면의 데이터라 한 번에 가져와 한 상태로 다룬다. 비었을 때는 「왜 비었고 다음에 무엇을 하는가」를 말한다(`EmptyState` 의 `action`).
  * 좁은 화면에서는 `Split` 과 판 격자가 위아래로 쌓인다. 「View …」 는 앱의 라우터 링크로 바꾼다.
+ * 표 안 링크는 TextLink(sample 의 `components/TextLink`) — 여기서는 앱을 import 하지 않아 같은 모양을 style 로 준다.
  */
 type Todo = { id: string; what: string; detail: string; when: string; action: string }
 type SyncJob = { kind: string; state: 'Waiting' | 'Stuck'; count: number }
@@ -43,6 +44,12 @@ const pair = {
   gap: 'var(--space-lg)',
   gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 22rem), 1fr))',
 } as const
+const textLink = {
+  color: 'var(--text-strong)',
+  fontWeight: 600,
+  textDecoration: 'underline',
+  textUnderlineOffset: '0.2em',
+} as const
 const muted = { color: 'var(--text-muted)', fontWeight: 500 } as const
 const warning = { color: 'var(--amber)', fontWeight: 600 } as const
 
@@ -59,7 +66,11 @@ const sizeColumns: TableColumn<NoteSize>[] = [
   {
     key: 'title',
     header: 'Note',
-    render: (row) => <a href={`#notes/${row.id}`}>{row.title}</a>,
+    render: (row) => (
+      <a href={`#notes/${row.id}`} style={textLink}>
+        {row.title}
+      </a>
+    ),
   },
   { key: 'size', header: 'Size', render: (row) => row.size, align: 'end' },
 ]
@@ -274,7 +285,10 @@ export const Ready: Story = {
       canvas.getByRole('heading', { level: 1, name: 'Good morning, Sumin' }),
     ).toBeVisible()
     await expect(canvas.getAllByRole('table')).toHaveLength(3)
-    await expect(canvas.getByRole('img', { name: /Published 20/ })).toBeVisible()
+    await expect(canvas.getByRole('group', { name: 'Notes by status' })).toBeVisible()
+    await expect(
+      getComputedStyle(canvas.getByRole('link', { name: 'Quarterly plan' })).textDecorationLine,
+    ).toBe('underline')
     // 좁은 폭에서 열 머리가 줄마다 반복되므로 판 제목 · 표 이름과 다른 짧은 낱말
     await expect(canvas.queryAllByText('Largest notes', { selector: 'th *, th, td *' })).toEqual([])
     for (const name of ['View notes', 'View links', 'View queue', 'View usage'])

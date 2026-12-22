@@ -33,8 +33,20 @@ export const Default: Story = {
 
 /** `aside` 의 링크는 눌리는 것으로 보이고, 면은 테두리만 둔다(그림자 없음) */
 export const AsideLink: Story = {
-  args: { aside: <a href="#all">View all</a> },
+  args: {
+    aside: (
+      <>
+        <a href="#all">View all</a>
+        {/* 클래스를 가진 링크(버튼 모양 등)는 제 모양을 지킨다 */}
+        <a href="#new" className="own">
+          New
+        </a>
+      </>
+    ),
+  },
   play: async ({ canvas }) => {
+    const own = getComputedStyle(canvas.getByRole('link', { name: 'New' }))
+    await expect(own.textDecorationLine).toBe('none')
     const link = getComputedStyle(canvas.getByRole('link', { name: 'View all' }))
     await expect(link.textDecorationLine).toBe('underline')
     await expect(link.fontWeight).toBe('600')

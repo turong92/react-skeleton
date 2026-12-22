@@ -2837,7 +2837,8 @@
         "PageHeader",
         "EmptyState",
         "showApiError",
-        "toastPromise"
+        "toastPromise",
+        "@skeleton/ui/router#useUnsavedGuard"
       ],
       "needs": ["api-client", "time"],
       "backend": null,

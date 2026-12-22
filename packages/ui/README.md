@@ -57,6 +57,17 @@ import { Button, Card, Field, Input } from '@skeleton/ui'
 
 부품 모양은 CSS Modules + 토큰이라 테마(라이트/다크)를 그대로 따른다. 모양(모서리 · 바탕 · 테두리 · 그림자 · 흐림)을 바꾸고 싶으면 `tokens.json` 의 `component` 절(`--button-radius` · `--card-bg` · `--overlay-backdrop` …)을 바꾼다 — 내부 CSS 를 고치지 않는다. 묶음과 손잡이 목록은 `docs/design-tokens.md` 「부품(component) 층」.
 
+## 저장 안 한 채 나가기 막기 (`@skeleton/ui/router`)
+
+`react-router-dom` 7 이 필요한 선택 내보내기(data router 전용).
+
+```tsx
+const { blocker, allowLeave } = useUnsavedGuard(dirty)
+<ConfirmDialog open={blocker.state === 'blocked'} onConfirm={() => blocker.proceed?.()} onClose={() => blocker.reset?.()} … />
+```
+
+화면 안 이동은 `blocker` 로, 탭 닫기 · 새로고침은 브라우저 경고로 막는다. 저장하고 바로 이동할 때는 `allowLeave()` 를 먼저 부른다(그 화면에서는 이후 막지 않는다). 검색어 · 해시만 바뀌는 이동은 막지 않는다.
+
 ## 키보드 · 포커스
 
 - 네이티브 요소를 우선한다: `Checkbox` · `Switch` 는 `<input type=checkbox>`, `Dialog` 는 `<dialog>`, `Textarea` · `Select` 는 네이티브 — Space · 폼 제출 · 포커스는 브라우저가 한다.

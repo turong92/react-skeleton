@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — `@skeleton/ui/router` `useUnsavedGuard` (2026-12-22)
+
+저장 안 한 변경이 있으면 화면 안 이동을 막고(`blocker`) 탭 닫기 · 새로고침에는 브라우저 경고를 띄운다. `react-router-dom` 은 선택 peer 의존.
+
 ### Added — `@skeleton/auth/in-app-browser` 인앱 브라우저 바깥 열기 (2026-12-22)
 
 카톡 · 라인은 바깥 브라우저 주소로, 안드로이드의 이름 있는 앱은 intent 로 넘기고, 못 여는 곳은 `'banner'`. `openInExternalBrowser(window, { appUaMark? })` 를 앱이 부를 때만 동작한다.

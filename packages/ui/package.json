@@ -9,6 +9,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./router": {
+      "types": "./src/router/index.ts",
+      "default": "./src/router/index.ts"
+    },
     "./base.css": "./src/base.css"
   },
   "types": "./src/index.ts",
@@ -22,11 +26,18 @@
   },
   "peerDependencies": {
     "react": "^19.0.0",
+    "react-router-dom": "^7.0.0",
     "sonner": "^2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react-router-dom": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
+    "react-router-dom": "^7.14.1",
     "sonner": "^2.0.7"
   }
 }

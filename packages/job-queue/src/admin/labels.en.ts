@@ -38,6 +38,7 @@ export const defaultJobQueueLabels: JobQueueLabels = {
     },
   },
   detail: {
+    facts: 'Details',
     type: 'Type',
     status: 'Status',
     attempts: 'Attempts',

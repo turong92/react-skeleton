@@ -1,8 +1,19 @@
 import { ApiRequestError, ErrorCodes } from '@skeleton/api-client'
 import { formatInstant } from '@skeleton/time'
-import { Alert, Badge, Button, ConfirmDialog, Field, Skeleton, Textarea } from '@skeleton/ui'
+import {
+  Alert,
+  Badge,
+  Button,
+  ConfirmDialog,
+  DescriptionList,
+  DetailLayout,
+  Field,
+  PageHeader,
+  Skeleton,
+  Textarea,
+} from '@skeleton/ui'
 import { useMutation } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import type { InquiryAdminApi } from './adminApi'
 import { inquiryAdminErrorMessage, isToolOff, mergeInquiryAdminLabels } from './errors'
 import { useInquiryAdminDetail, useInquiryAdminMutation } from './hooks'
@@ -18,6 +29,8 @@ export type AdminInquiryDetailProps = {
   labels?: Partial<InquiryAdminLabels>
   locale?: string
   formatTime?: (iso: string) => string
+  /** 제목 위의 돌아가기 링크(라우팅은 앱이 한다) - 없으면 그리지 않는다 */
+  back?: ReactNode
 }
 
 /**
@@ -36,6 +49,7 @@ function InquiryDetailBody({
   labels: given,
   locale,
   formatTime = (iso) => formatInstant(iso, { locale }),
+  back,
 }: AdminInquiryDetailProps) {
   const labels = mergeInquiryAdminLabels(given)
   const t = labels.detail
@@ -88,111 +102,107 @@ function InquiryDetailBody({
     status.mutate(row.status === 'NEW' ? 'DONE' : 'NEW', { onError: setFailure })
   }
 
+  const email =
+    row.replyEmailMasked === null ? (
+      t.noEmail
+    ) : (
+      <span className={styles.inline}>
+        <span>{reveal.data ?? row.replyEmailMasked}</span>
+        {mayReveal && reveal.data === undefined && (
+          <Button
+            variant="secondary"
+            size="sm"
+            loading={reveal.isPending}
+            loadingLabel={t.revealing}
+            onClick={showEmail}
+          >
+            {t.revealEmail}
+          </Button>
+        )}
+      </span>
+    )
+  const facts = [
+    { key: 'created', label: t.created, value: formatTime(row.createdAt) },
+    ...(row.handledAt
+      ? [{ key: 'handled', label: t.handled, value: formatTime(row.handledAt) }]
+      : []),
+    { key: 'language', label: t.language, value: row.lang },
+    { key: 'context', label: t.context, value: row.context ?? '-' },
+    { key: 'account', label: t.account, value: row.signedIn ? t.signedIn : t.guest },
+    { key: 'email', label: t.email, value: email },
+  ]
+
   return (
     <div className={styles.page}>
-      {failure !== null && <Alert tone="danger">{inquiryAdminErrorMessage(failure, labels)}</Alert>}
-      <dl className={styles.facts}>
-        <dt>{t.kind}</dt>
-        <dd>{labels.kind[row.kind]}</dd>
-        <dt>{t.status}</dt>
-        <dd>
+      <PageHeader
+        title={labels.kind[row.kind]}
+        back={back}
+        badge={
           <Badge tone={row.status === 'NEW' ? 'warning' : 'success'}>
             {labels.status[row.status]}
           </Badge>
-        </dd>
-        <dt>{t.created}</dt>
-        <dd>{formatTime(row.createdAt)}</dd>
-        {row.handledAt && (
-          <>
-            <dt>{t.handled}</dt>
-            <dd>{formatTime(row.handledAt)}</dd>
-          </>
-        )}
-        <dt>{t.language}</dt>
-        <dd>{row.lang}</dd>
-        <dt>{t.context}</dt>
-        <dd>{row.context ?? '-'}</dd>
-        <dt>{t.account}</dt>
-        <dd>{row.signedIn ? t.signedIn : t.guest}</dd>
-        <dt>{t.email}</dt>
-        <dd>
-          {row.replyEmailMasked === null ? (
-            t.noEmail
-          ) : (
-            <span className={styles.inline}>
-              <span>{reveal.data ?? row.replyEmailMasked}</span>
-              {mayReveal && reveal.data === undefined && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  loading={reveal.isPending}
-                  loadingLabel={t.revealing}
-                  onClick={showEmail}
-                >
-                  {t.revealEmail}
-                </Button>
-              )}
-            </span>
-          )}
-        </dd>
-      </dl>
-      <section aria-label={t.body}>
-        <p className={styles.body}>{row.body}</p>
-      </section>
-      {row.reply ? (
-        <section aria-label={t.reply.heading}>
-          <h2 className={styles.heading}>{t.reply.heading}</h2>
-          <p className={styles.body}>{row.reply.body}</p>
-          <p>{t.reply.sentAt(formatTime(row.reply.at))}</p>
-        </section>
-      ) : (
-        handle && (
-          <form className={styles.page} onSubmit={ask}>
-            <Field label={t.reply.label}>
-              {(control) => (
-                <Textarea
-                  {...control}
-                  rows={5}
-                  value={draft}
-                  onChange={(event) => setDraft(event.target.value)}
-                />
-              )}
-            </Field>
-            <div>
-              <Button
-                type="submit"
-                disabled={!draft.trim()}
-                loading={reply.isPending}
-                loadingLabel={labels.loading}
-              >
-                {t.reply.send}
-              </Button>
-            </div>
-            <ConfirmDialog
-              open={confirming}
-              onClose={() => setConfirming(false)}
-              onConfirm={send}
-              title={t.reply.confirm.title}
-              description={t.reply.confirm.description}
-              confirmLabel={t.reply.confirm.confirm}
-              cancelLabel={t.reply.confirm.cancel}
+        }
+        actions={
+          handle ? (
+            <Button
+              variant="secondary"
+              loading={status.isPending}
               loadingLabel={labels.loading}
-            />
-          </form>
-        )
-      )}
-      {handle && (
-        <div>
-          <Button
-            variant="secondary"
-            loading={status.isPending}
-            loadingLabel={labels.loading}
-            onClick={flip}
-          >
-            {row.status === 'NEW' ? t.markDone : t.markNew}
-          </Button>
-        </div>
-      )}
+              onClick={flip}
+            >
+              {row.status === 'NEW' ? t.markDone : t.markNew}
+            </Button>
+          ) : undefined
+        }
+      />
+      {failure !== null && <Alert tone="danger">{inquiryAdminErrorMessage(failure, labels)}</Alert>}
+      <DetailLayout asideLabel={t.facts} aside={<DescriptionList items={facts} />}>
+        <section aria-label={t.body}>
+          <p className={styles.body}>{row.body}</p>
+        </section>
+        {row.reply ? (
+          <section aria-label={t.reply.heading}>
+            <h2 className={styles.heading}>{t.reply.heading}</h2>
+            <p className={styles.body}>{row.reply.body}</p>
+            <p>{t.reply.sentAt(formatTime(row.reply.at))}</p>
+          </section>
+        ) : (
+          handle && (
+            <form className={styles.page} onSubmit={ask}>
+              <Field label={t.reply.label}>
+                {(control) => (
+                  <Textarea
+                    {...control}
+                    rows={5}
+                    value={draft}
+                    onChange={(event) => setDraft(event.target.value)}
+                  />
+                )}
+              </Field>
+              <div>
+                <Button
+                  type="submit"
+                  disabled={!draft.trim()}
+                  loading={reply.isPending}
+                  loadingLabel={labels.loading}
+                >
+                  {t.reply.send}
+                </Button>
+              </div>
+              <ConfirmDialog
+                open={confirming}
+                onClose={() => setConfirming(false)}
+                onConfirm={send}
+                title={t.reply.confirm.title}
+                description={t.reply.confirm.description}
+                confirmLabel={t.reply.confirm.confirm}
+                cancelLabel={t.reply.confirm.cancel}
+                loadingLabel={labels.loading}
+              />
+            </form>
+          )
+        )}
+      </DetailLayout>
     </div>
   )
 }

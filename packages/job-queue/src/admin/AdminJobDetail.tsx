@@ -1,6 +1,14 @@
 import { formatInstant } from '@skeleton/time'
-import { Alert, Badge, Button, Skeleton } from '@skeleton/ui'
-import { useState } from 'react'
+import {
+  Alert,
+  Badge,
+  Button,
+  DescriptionList,
+  DetailLayout,
+  PageHeader,
+  Skeleton,
+} from '@skeleton/ui'
+import { useState, type ReactNode } from 'react'
 import type { JobAdminApi } from '../jobAdminApi'
 import { jobStatusTone } from './jobStatusTone'
 import { isJobNotFound, isToolOff, jobErrorMessage, mergeJobQueueLabels } from './errors'
@@ -16,6 +24,8 @@ export type AdminJobDetailProps = {
   labels?: Partial<JobQueueLabels>
   locale?: string
   formatTime?: (iso: string) => string
+  /** 제목 위의 돌아가기 링크(라우팅은 앱이 한다) - 없으면 그리지 않는다 */
+  back?: ReactNode
 }
 
 /** 작업 한 건 - 시도 횟수 · 마지막 오류, 멎은(DEAD) 작업만 「다시 돌리기」. 이미 돌았으면(409) 안내하고 다시 읽는다 */
@@ -26,6 +36,7 @@ export function AdminJobDetail({
   labels: given,
   locale,
   formatTime = (iso) => formatInstant(iso, { locale }),
+  back,
 }: AdminJobDetailProps) {
   const labels = mergeJobQueueLabels(given)
   const t = labels.detail
@@ -59,48 +70,36 @@ export function AdminJobDetail({
     retry.mutate(id, { onError: setFailure })
   }
 
+  const facts = [
+    { key: 'attempts', label: t.attempts, value: `${job.attempts} / ${job.maxAttempts}` },
+    { key: 'nextRun', label: t.nextRun, value: formatTime(job.nextRunAt) },
+    { key: 'created', label: t.created, value: formatTime(job.createdAt) },
+    { key: 'updated', label: t.updated, value: formatTime(job.updatedAt) },
+    ...(job.lane ? [{ key: 'lane', label: t.lane, value: job.lane }] : []),
+    ...(job.logContext ? [{ key: 'logContext', label: t.logContext, value: job.logContext }] : []),
+  ]
+
   return (
     <div className={styles.page}>
+      <PageHeader
+        title={job.type}
+        back={back}
+        badge={<Badge tone={jobStatusTone(job.status)}>{labels.status[job.status]}</Badge>}
+        actions={
+          canRetry && job.status === 'DEAD' ? (
+            <Button loading={retry.isPending} loadingLabel={labels.loading} onClick={run}>
+              {t.retry}
+            </Button>
+          ) : undefined
+        }
+      />
       {failure !== null && <Alert tone="danger">{jobErrorMessage(failure, labels)}</Alert>}
-      <dl className={styles.facts}>
-        <dt>{t.type}</dt>
-        <dd>{job.type}</dd>
-        <dt>{t.status}</dt>
-        <dd>
-          <Badge tone={jobStatusTone(job.status)}>{labels.status[job.status]}</Badge>
-        </dd>
-        <dt>{t.attempts}</dt>
-        <dd>{`${job.attempts} / ${job.maxAttempts}`}</dd>
-        <dt>{t.nextRun}</dt>
-        <dd>{formatTime(job.nextRunAt)}</dd>
-        <dt>{t.created}</dt>
-        <dd>{formatTime(job.createdAt)}</dd>
-        <dt>{t.updated}</dt>
-        <dd>{formatTime(job.updatedAt)}</dd>
-        {job.lane && (
-          <>
-            <dt>{t.lane}</dt>
-            <dd>{job.lane}</dd>
-          </>
-        )}
-        {job.logContext && (
-          <>
-            <dt>{t.logContext}</dt>
-            <dd>{job.logContext}</dd>
-          </>
-        )}
-        <dt>{t.lastError}</dt>
-        <dd>
+      <DetailLayout asideLabel={t.facts} aside={<DescriptionList items={facts} />}>
+        <section>
+          <h2 className={styles.heading}>{t.lastError}</h2>
           <p className={styles.error}>{job.lastError ?? t.noError}</p>
-        </dd>
-      </dl>
-      {canRetry && job.status === 'DEAD' && (
-        <div>
-          <Button loading={retry.isPending} loadingLabel={labels.loading} onClick={run}>
-            {t.retry}
-          </Button>
-        </div>
-      )}
+        </section>
+      </DetailLayout>
     </div>
   )
 }

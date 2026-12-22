@@ -37,6 +37,7 @@ export const koInquiryAdminLabels: InquiryAdminLabels = {
     },
   },
   detail: {
+    facts: '상세 정보',
     kind: '종류',
     status: '상태',
     created: '받은 때',

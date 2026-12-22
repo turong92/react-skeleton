@@ -5,6 +5,7 @@ import {
   Button,
   EmptyState,
   Field,
+  FilterBar,
   Pagination,
   Select,
   Skeleton,
@@ -47,8 +48,8 @@ export function AdminInquiries({
 
   return (
     <div className={styles.page}>
-      <div className={styles.toolbar}>
-        <Field label={t.filter}>
+      <FilterBar label={t.caption}>
+        <Field label={t.filter} labelHidden>
           {(control) => (
             <Select
               {...control}
@@ -64,7 +65,7 @@ export function AdminInquiries({
             </Select>
           )}
         </Field>
-      </div>
+      </FilterBar>
       {list.isPending ? (
         <Skeleton label={labels.loading} />
       ) : list.isError ? (

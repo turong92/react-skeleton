@@ -35,6 +35,8 @@ export type JobQueueLabels = {
     pagination: { label: string; previous: string; next: string; page: (n: number) => string }
   }
   detail: {
+    /** 상세의 속성 칸 이름 */
+    facts: string
     type: string
     status: string
     attempts: string

@@ -37,6 +37,8 @@ export type InquiryAdminLabels = {
     pagination: { label: string; previous: string; next: string; page: (n: number) => string }
   }
   detail: {
+    /** 상세의 속성 칸 이름 */
+    facts: string
     kind: string
     status: string
     created: string

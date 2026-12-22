@@ -37,6 +37,7 @@ export const defaultInquiryAdminLabels: InquiryAdminLabels = {
     },
   },
   detail: {
+    facts: 'Details',
     kind: 'Kind',
     status: 'Status',
     created: 'Received',

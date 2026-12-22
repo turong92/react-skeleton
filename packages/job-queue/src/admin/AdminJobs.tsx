@@ -5,13 +5,13 @@ import {
   Button,
   EmptyState,
   Field,
-  Input,
+  FilterBar,
   Pagination,
   Select,
   Skeleton,
   Table,
 } from '@skeleton/ui'
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import type { JobAdminApi } from '../jobAdminApi'
 import { JOB_STATUSES, type AdminJob, type JobStatus } from '../types'
 import { isToolOff, mergeJobQueueLabels } from './errors'
@@ -46,16 +46,24 @@ export function AdminJobs({
   const list = useJobList(api, { ...(status ? { status } : {}), ...(type ? { type } : {}) }, page)
   const totalPages = list.data ? Math.ceil(list.data.total / JOB_ADMIN_PAGE_SIZE) : 0
 
-  const apply = (event: FormEvent) => {
-    event.preventDefault()
+  const apply = () => {
     setType(typeDraft.trim())
     setPage(0)
   }
 
   return (
     <div className={styles.page}>
-      <form className={styles.toolbar} onSubmit={apply}>
-        <Field label={t.filterStatus}>
+      <FilterBar
+        label={t.caption}
+        search={{
+          label: t.filterType,
+          placeholder: t.filterType,
+          value: typeDraft,
+          onChange: setTypeDraft,
+          onSubmit: apply,
+        }}
+      >
+        <Field label={t.filterStatus} labelHidden>
           {(control) => (
             <Select
               {...control}
@@ -74,19 +82,10 @@ export function AdminJobs({
             </Select>
           )}
         </Field>
-        <Field label={t.filterType}>
-          {(control) => (
-            <Input
-              {...control}
-              value={typeDraft}
-              onChange={(event) => setTypeDraft(event.target.value)}
-            />
-          )}
-        </Field>
         <Button type="submit" variant="secondary">
           {t.apply}
         </Button>
-      </form>
+      </FilterBar>
       {list.isPending ? (
         <Skeleton label={labels.loading} />
       ) : list.isError ? (

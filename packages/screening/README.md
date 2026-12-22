@@ -25,15 +25,15 @@ const api = createScreeningAdminApi(apiClient)
 
 ## 공개 표면
 
-| 이름                                                                | 하는 일                                                                                                                           |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `createScreeningAdminApi(client, { basePath })`                     | `terms` · `addTerm` · `removeTerm` · `stats` · `rejections`(커서 쪽). `basePath` 기본 `/admin/screening`, 끝 `/` 는 뗀다          |
-| `AdminScreeningTerms`                                               | 사전 — 종류 · 원문 · 다듬은 꼴, 종류로 거르기, 낱말 더하기 · 빼기(`can('screening.manage')` 가 없으면 입력칸과 단추가 숨는다)     |
-| `AdminScreeningStats`                                               | 검수 통계 — 날 · 종류 · 낱말별 걸린 수의 표, 기간 7 · 30 · 90일                                                                   |
-| `AdminScreeningRejections`                                          | 거절 기록 — 때 · 참조 · 걸린 낱말, 최근 순 · 더 보기                                                                              |
+| 이름                                                                                          | 하는 일                                                                                                                                           |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createScreeningAdminApi(client, { basePath })`                                               | `terms` · `addTerm` · `removeTerm` · `stats` · `rejections`(커서 쪽). `basePath` 기본 `/admin/screening`, 끝 `/` 는 뗀다                          |
+| `AdminScreeningTerms`                                                                         | 사전 — 종류 · 원문 · 다듬은 꼴, 종류로 거르기, 낱말 더하기 · 빼기(`can('screening.manage')` 가 없으면 입력칸과 단추가 숨는다)                     |
+| `AdminScreeningStats`                                                                         | 검수 통계 — 날 · 종류 · 낱말별 걸린 수의 표, 기간 7 · 30 · 90일                                                                                   |
+| `AdminScreeningRejections`                                                                    | 거절 기록 — 때 · 참조 · 걸린 낱말, 최근 순 · 더 보기                                                                                              |
 | `useScreeningTerms` · `useScreeningStats` · `useScreeningRejections` · `useScreeningMutation` | TanStack Query 훅. staleTime 60초 · 창 복귀 때 다시 읽지 않음 · 재시도 1회 · 폴링 없음. 바꾸고 나면(실패해도) 이 `basePath` 의 조회를 다시 읽는다 |
-| `SCREENING_PERMISSIONS`                                             | `screening.read`(보기) · `screening.manage`(바꾸기). 화면은 `can(key)` 로 숨길 뿐 — 검사는 서버가 한다                             |
-| `defaultScreeningLabels` · `koScreeningLabels`                      | 문구(prop `labels` 로 일부만 바꿔도 된다)                                                                                         |
+| `SCREENING_PERMISSIONS`                                                                       | `screening.read`(보기) · `screening.manage`(바꾸기). 화면은 `can(key)` 로 숨길 뿐 — 검사는 서버가 한다                                            |
+| `defaultScreeningLabels` · `koScreeningLabels`                                                | 문구(prop `labels` 로 일부만 바꿔도 된다)                                                                                                         |
 
 ## 오류
 

@@ -60,12 +60,12 @@ const api = createAppControlAdminApi(apiClient) // 어드민: 앱마다 baseUrl 
 <AppControlAdmin api={api} can={useCan()} labels={koAppControlAdminLabels} locale="ko-KR" />
 ```
 
-| 내보내는 것 | 하는 일 |
-| --- | --- |
-| `createAppControlAdminApi(client, { basePath? })` | `state()`(`GET /admin/app-control`) · `setFlag(key, { enabled, clientVisible, description })` · `setMaintenance({ enabled, message, endsAt })` · `setPlatform(platform, { minVersion, recommendedVersion, storeUrl })`(모두 `PUT`, 통째로 바꾼다). `basePath`(속성)는 baseUrl 이 붙은 전체 주소 — 캐시 키 범위 |
-| `AppControlAdmin` | 점검 모드(스위치 · 안내 문구 · 끝 예정, 「저장」을 눌러야 반영) · 기능 스위치(켜고 끄면 바로 저장, 보임 여부 · 설명은 그대로 다시 보낸다 · 새 스위치 더하기) · 플랫폼별 최소 · 권장 버전 · 스토어 주소(비운 칸은 그 규칙을 없앤다 · 플랫폼 더하기). `can('app-control.write')` 가 거짓이면 잠긴다 |
-| `useAppControlState(api)` · `useAppControlAction(api, run)` · `appControlAdminKeys` | 조회 · 바꾸기 훅(끝나면 이 앱의 조회를 다시 읽는다). 캐시 키에 `api.basePath` 가 들어가 한 어드민이 여러 앱을 보여도 섞이지 않는다 |
-| `koAppControlAdminLabels` · `defaultAppControlAdminLabels` · `mergeAppControlAdminLabels` · `appControlAdminErrorMessage` | 문구(기본 영어) · 403 · 400 · 그 밖을 한 문장으로 |
+| 내보내는 것                                                                                                               | 하는 일                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createAppControlAdminApi(client, { basePath? })`                                                                         | `state()`(`GET /admin/app-control`) · `setFlag(key, { enabled, clientVisible, description })` · `setMaintenance({ enabled, message, endsAt })` · `setPlatform(platform, { minVersion, recommendedVersion, storeUrl })`(모두 `PUT`, 통째로 바꾼다). `basePath`(속성)는 baseUrl 이 붙은 전체 주소 — 캐시 키 범위 |
+| `AppControlAdmin`                                                                                                         | 점검 모드(스위치 · 안내 문구 · 끝 예정, 「저장」을 눌러야 반영) · 기능 스위치(켜고 끄면 바로 저장, 보임 여부 · 설명은 그대로 다시 보낸다 · 새 스위치 더하기) · 플랫폼별 최소 · 권장 버전 · 스토어 주소(비운 칸은 그 규칙을 없앤다 · 플랫폼 더하기). `can('app-control.write')` 가 거짓이면 잠긴다              |
+| `useAppControlState(api)` · `useAppControlAction(api, run)` · `appControlAdminKeys`                                       | 조회 · 바꾸기 훅(끝나면 이 앱의 조회를 다시 읽는다). 캐시 키에 `api.basePath` 가 들어가 한 어드민이 여러 앱을 보여도 섞이지 않는다                                                                                                                                                                             |
+| `koAppControlAdminLabels` · `defaultAppControlAdminLabels` · `mergeAppControlAdminLabels` · `appControlAdminErrorMessage` | 문구(기본 영어) · 403 · 400 · 그 밖을 한 문장으로                                                                                                                                                                                                                                                              |
 
 스위치 · 플랫폼 삭제(`DELETE`)와 부분 수정(`PATCH`)은 이 화면에 없다. 조회 404(서버의 `admin.enabled` 꺼짐)는 토스트 없이 「서버에서 꺼져 있어요」 안내.
 **모듈이 없는 백엔드**: 401 · 403 · 404 · 405 는 다시 묻지 않고 앱의 전역 오류 토스트도 거른다(`meta.quietStatuses`).

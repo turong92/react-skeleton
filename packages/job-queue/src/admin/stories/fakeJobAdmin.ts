@@ -55,8 +55,15 @@ export function createFakeJobAdmin(initial: AdminJob[] = seed()) {
   const api: JobAdminApi = {
     basePath: '/admin/jobs',
     list: async ({ status, type, page, size }) => {
-      const matched = rows.filter((r) => (!status || r.status === status) && (!type || r.type === type))
-      return { items: matched.slice(page * size, (page + 1) * size), total: matched.length, page, size }
+      const matched = rows.filter(
+        (r) => (!status || r.status === status) && (!type || r.type === type),
+      )
+      return {
+        items: matched.slice(page * size, (page + 1) * size),
+        total: matched.length,
+        page,
+        size,
+      }
     },
     get: async (id) => find(id),
     retry: async (id) => {

@@ -5,7 +5,7 @@ SPA 앱 한 개를 이미지 하나로 — 빌드한 `dist/` 를 nginx 가 주�
 | 파일                      | 하는 일                                                                                                                                             |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Dockerfile`              | 1단계 `pnpm install --frozen-lockfile` → `pnpm --filter <APP> build`, 2단계 비루트 nginx(`nginx-unprivileged`, uid 101)                             |
-| `nginx.conf.template`     | SPA 서빙 · `/api/v1/` · `/ws/notifications` 프록시 · 엣지 헤더. 시작할 때 nginx 이미지가 `${…}` 를 환경변수로 채운다                                                |
+| `nginx.conf.template`     | SPA 서빙 · `/api/v1/` · `/ws/notifications` 프록시 · 엣지 헤더. 시작할 때 nginx 이미지가 `${…}` 를 환경변수로 채운다                                |
 | `env.envsh`               | nginx 전에 환경변수의 기본값을 채우고 검사한다(없는 `API_UPSTREAM` · 경로가 붙은 주소 · 잘못된 포트 · 겹치거나 예약된 헤더 이름 · 설정을 깨는 글자) |
 | `Dockerfile.dockerignore` | 빌드 컨텍스트 제외 목록(BuildKit)                                                                                                                   |
 
@@ -20,15 +20,15 @@ docker run --rm -p 8080:8080 -e API_UPSTREAM=http://<백엔드 호스트>:8080 <
 
 설치는 `--frozen-lockfile` 이라 `pnpm-lock.yaml` 이 워크스페이스와 맞아야 한다(찍은 직후면 `pnpm install --no-frozen-lockfile` 결과를 먼저 커밋). `VITE_API_BASE_URL` 은 주지 않는다 — 앱이 상대 주소 `/api/v1` 로 부르고 nginx 가 받는다. 그 밖의 `VITE_*`(`VITE_SITE_URL` 등)는 빌드 때 굳으므로 필요하면 Dockerfile 의 빌드 단계에 `ARG` · `ENV` 로 더한다.
 
-| 환경변수                | 기본값             | 뜻                                                                                                                                                                                                                |
-| ----------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 환경변수                | 기본값             | 뜻                                                                                                                                                                                                                               |
+| ----------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `API_UPSTREAM`          | (필수)             | 백엔드 `scheme://호스트[:포트]` — 경로 · 끝의 `/` 없이(요청 경로 `/api/v1/…` · `/ws/notifications` 가 그대로 간다). `Host` · TLS SNI 는 이 호스트, https 면 인증서를 확인한다. 호스트는 영문 · 숫자 · `._-`(IPv6 주소는 안 된다) |
-| `PORT`                  | `8080`             | 듣는 포트(Cloud Run 이 주는 값)                                                                                                                                                                                   |
-| `FORWARDED_PROTO`       | `https`            | 백엔드에 보내는 `X-Forwarded-Proto`(`http` · `https`)와 그 포트 `X-Forwarded-Port`(443 · 80). 브라우저가 보낸 값은 쓰지 않는다 — 앞단이 TLS 를 끝내는 배포의 기본값, 앞단 없이 http 로 바로 열면 `http`           |
-| `EDGE_SECRET`           | (비어 있음)        | 백엔드에 보낼 엣지 비밀. 비면 그 헤더를 보내지 않는다. 영문 · 숫자 · `._~+/=-` 만(`openssl rand -hex 32`)                                                                                                         |
-| `EDGE_SECRET_HEADER`    | `X-Origin-Auth`    | 엣지 비밀을 싣는 헤더 이름. 세 이름은 서로 겹칠 수 없고(대소문자 무시) `Host` · `Connection` · `Upgrade` · `Content-Length` · `Forwarded` · `X-Forwarded-*` · `X-Real-IP` 는 못 쓴다                              |
-| `CLIENT_IP_HEADER`      | `CF-Connecting-IP` | 클라이언트 주소를 싣는 헤더 이름                                                                                                                                                                                  |
-| `CLIENT_COUNTRY_HEADER` | `CF-IPCountry`     | 나라 헤더 이름 — 이 nginx 는 나라를 모르므로 늘 비워(지워) 보낸다                                                                                                                                                 |
+| `PORT`                  | `8080`             | 듣는 포트(Cloud Run 이 주는 값)                                                                                                                                                                                                  |
+| `FORWARDED_PROTO`       | `https`            | 백엔드에 보내는 `X-Forwarded-Proto`(`http` · `https`)와 그 포트 `X-Forwarded-Port`(443 · 80). 브라우저가 보낸 값은 쓰지 않는다 — 앞단이 TLS 를 끝내는 배포의 기본값, 앞단 없이 http 로 바로 열면 `http`                          |
+| `EDGE_SECRET`           | (비어 있음)        | 백엔드에 보낼 엣지 비밀. 비면 그 헤더를 보내지 않는다. 영문 · 숫자 · `._~+/=-` 만(`openssl rand -hex 32`)                                                                                                                        |
+| `EDGE_SECRET_HEADER`    | `X-Origin-Auth`    | 엣지 비밀을 싣는 헤더 이름. 세 이름은 서로 겹칠 수 없고(대소문자 무시) `Host` · `Connection` · `Upgrade` · `Content-Length` · `Forwarded` · `X-Forwarded-*` · `X-Real-IP` 는 못 쓴다                                             |
+| `CLIENT_IP_HEADER`      | `CF-Connecting-IP` | 클라이언트 주소를 싣는 헤더 이름                                                                                                                                                                                                 |
+| `CLIENT_COUNTRY_HEADER` | `CF-IPCountry`     | 나라 헤더 이름 — 이 nginx 는 나라를 모르므로 늘 비워(지워) 보낸다                                                                                                                                                                |
 
 헤더 이름 기본값은 kotlin-skeleton 의 클라이언트 IP 방식 `edge-secret` 이 지금 읽는 이름(Cloudflare 앞단을 가정)이다. 백엔드에서 이 이름을 바꾸는 설정은 kotlin-skeleton 의 별도 PR 로 들어온다 — 이름을 바꾸면 양쪽을 같이 바꾼다.
 

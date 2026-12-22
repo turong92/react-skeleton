@@ -43,8 +43,7 @@ export function createScreeningAdminApi(
     basePath: client.endpoint(base),
     terms: (query = {}) =>
       client.list<ScreeningTerm>(`${base}/terms`, { params: defined({ ...query }) }),
-    addTerm: (ref) =>
-      client.value<ScreeningTerm>(`${base}/terms`, { method: 'POST', json: ref }),
+    addTerm: (ref) => client.value<ScreeningTerm>(`${base}/terms`, { method: 'POST', json: ref }),
     removeTerm: (ref) =>
       client.noContent(`${base}/terms`, { method: 'DELETE', params: { ...ref } }),
     stats: (query = {}) =>

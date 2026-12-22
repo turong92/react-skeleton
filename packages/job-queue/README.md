@@ -21,13 +21,13 @@ const api: JobAdminApi = {
 
 ## 공개 표면
 
-| 이름                                          | 하는 일                                                                                                                  |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `JobAdminApi`                                 | `list`(`status` · `type` · `page` 0 기반 · `size`) · `get` · `retry`. 경로 · HTTP 는 앱이 채운다                           |
+| 이름                                          | 하는 일                                                                                                                     |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `JobAdminApi`                                 | `list`(`status` · `type` · `page` 0 기반 · `size`) · `get` · `retry`. 경로 · HTTP 는 앱이 채운다                            |
 | `AdminJobs`                                   | 목록 — 상태(기본 멈춤)와 종류로 거르고 쪽을 넘긴다. 종류는 「적용」을 눌러야 반영된다. 「열기」는 `onOpen(id)`(라우팅은 앱) |
-| `AdminJobDetail`                              | 상세 — 시도 횟수 · 다음 실행 · 마지막 오류. DEAD 일 때만 「다시 돌리기」(`canRetry={false}` 면 숨김, 서버가 다시 판정)        |
-| `useJobList` · `useJobDetail` · `useJobRetry` | TanStack Query 훅(staleTime 60초 · 재시도 1회). 다시 시도 뒤(실패해도) 이 `basePath` 의 조회를 다시 읽는다                |
-| `defaultJobQueueLabels` · `koJobQueueLabels`  | 문구(prop `labels` 로 일부만 바꿔도 된다)                                                                                |
+| `AdminJobDetail`                              | 상세 — 시도 횟수 · 다음 실행 · 마지막 오류. DEAD 일 때만 「다시 돌리기」(`canRetry={false}` 면 숨김, 서버가 다시 판정)      |
+| `useJobList` · `useJobDetail` · `useJobRetry` | TanStack Query 훅(staleTime 60초 · 재시도 1회). 다시 시도 뒤(실패해도) 이 `basePath` 의 조회를 다시 읽는다                  |
+| `defaultJobQueueLabels` · `koJobQueueLabels`  | 문구(prop `labels` 로 일부만 바꿔도 된다)                                                                                   |
 
 ## 오류
 

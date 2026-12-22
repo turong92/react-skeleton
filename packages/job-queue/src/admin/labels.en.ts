@@ -5,7 +5,8 @@ export const defaultJobQueueLabels: JobQueueLabels = {
   loadFailed: 'Could not load. Please try again.',
   retry: 'Try again',
   errors: {
-    notRetryable: 'This job is not stopped any more, so it cannot be retried. The latest state was loaded.',
+    notRetryable:
+      'This job is not stopped any more, so it cannot be retried. The latest state was loaded.',
     notFound: 'This job no longer exists.',
     forbidden: 'You do not have permission to do this.',
     notEnabled: 'This tool is turned off on the server.',

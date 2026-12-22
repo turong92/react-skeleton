@@ -55,7 +55,9 @@ function PlatformForm({ api, platform, writable, labels }: FormProps) {
 
   return (
     <form className={styles.form} aria-label={platform?.platform ?? t.add} onSubmit={submit}>
-      {save.isError && <Alert tone="danger">{appControlAdminErrorMessage(save.error, labels)}</Alert>}
+      {save.isError && (
+        <Alert tone="danger">{appControlAdminErrorMessage(save.error, labels)}</Alert>
+      )}
       {save.isSuccess && platform && <Alert tone="success">{labels.saved}</Alert>}
       <div className={styles.fields}>
         {platform ? (
@@ -75,7 +77,12 @@ function PlatformForm({ api, platform, writable, labels }: FormProps) {
         )}
         <Field label={t.minVersionLabel}>
           {(control) => (
-            <Input {...control} value={min} disabled={!writable} onChange={(e) => setMin(e.target.value)} />
+            <Input
+              {...control}
+              value={min}
+              disabled={!writable}
+              onChange={(e) => setMin(e.target.value)}
+            />
           )}
         </Field>
         <Field label={t.recommendedVersionLabel}>

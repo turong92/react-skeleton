@@ -37,7 +37,10 @@ const rejection = (over: Partial<ScreeningRejection> = {}): ScreeningRejection =
 function fakeApi(over: Partial<ScreeningAdminApi> = {}): ScreeningAdminApi {
   return {
     basePath: '/apps/story/admin/screening',
-    terms: vi.fn(async () => [term(), term({ kind: 'spam', term: 'Casino', normalized: 'casino' })]),
+    terms: vi.fn(async () => [
+      term(),
+      term({ kind: 'spam', term: 'Casino', normalized: 'casino' }),
+    ]),
     addTerm: vi.fn(async (ref) => term(ref)),
     removeTerm: vi.fn(async () => undefined),
     stats: vi.fn(async () => [stat()]),

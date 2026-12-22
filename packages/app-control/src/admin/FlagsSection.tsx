@@ -45,7 +45,9 @@ export function FlagsSection({ api, flags, writable, labels, formatTime }: Props
   return (
     <SectionCard id="app-control-flags" title={t.title}>
       <div className={styles.form}>
-        {save.isError && <Alert tone="danger">{appControlAdminErrorMessage(save.error, labels)}</Alert>}
+        {save.isError && (
+          <Alert tone="danger">{appControlAdminErrorMessage(save.error, labels)}</Alert>
+        )}
         {flags.length === 0 ? (
           <p className={styles.note}>{t.empty}</p>
         ) : (

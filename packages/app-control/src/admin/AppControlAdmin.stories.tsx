@@ -40,7 +40,9 @@ export const FlipASwitch: Story = {
 }
 
 export const ReadOnly: Story = {
-  render: (args) => <AppControlAdmin {...args} api={createFakeAppControlAdmin().api} can={() => false} />,
+  render: (args) => (
+    <AppControlAdmin {...args} api={createFakeAppControlAdmin().api} can={() => false} />
+  ),
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole('switch', { name: 'new-home' })).toBeDisabled()
     await expect(canvas.queryByRole('button', { name: '저장' })).toBeNull()

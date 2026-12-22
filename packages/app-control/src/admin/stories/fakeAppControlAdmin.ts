@@ -1,7 +1,4 @@
-import type {
-  AdminAppControlState,
-  AppControlAdminApi,
-} from '../appControlAdminApi'
+import type { AdminAppControlState, AppControlAdminApi } from '../appControlAdminApi'
 
 const at = '2026-12-03T09:00:00Z'
 
@@ -9,12 +6,33 @@ const at = '2026-12-03T09:00:00Z'
 export function createFakeAppControlAdmin() {
   let current: AdminAppControlState = {
     flags: [
-      { key: 'new-home', enabled: false, clientVisible: true, description: '새 홈 화면', updatedBy: 'ops', updatedAt: at },
-      { key: 'kill-uploads', enabled: false, clientVisible: false, description: null, updatedBy: 'ops', updatedAt: at },
+      {
+        key: 'new-home',
+        enabled: false,
+        clientVisible: true,
+        description: '새 홈 화면',
+        updatedBy: 'ops',
+        updatedAt: at,
+      },
+      {
+        key: 'kill-uploads',
+        enabled: false,
+        clientVisible: false,
+        description: null,
+        updatedBy: 'ops',
+        updatedAt: at,
+      },
     ],
     maintenance: { enabled: false, message: null, endsAt: null, updatedBy: null, updatedAt: null },
     platforms: [
-      { platform: 'web', minVersion: '1.2', recommendedVersion: '1.4', storeUrl: null, updatedBy: 'ops', updatedAt: at },
+      {
+        platform: 'web',
+        minVersion: '1.2',
+        recommendedVersion: '1.4',
+        storeUrl: null,
+        updatedBy: 'ops',
+        updatedAt: at,
+      },
     ],
   }
   const api: AppControlAdminApi = {
@@ -22,7 +40,12 @@ export function createFakeAppControlAdmin() {
     state: async () => current,
     setFlag: async (key, input) => {
       const next = { key, ...input, updatedBy: 'you', updatedAt: at }
-      current = { ...current, flags: [...current.flags.filter((f) => f.key !== key), next].sort((a, b) => a.key.localeCompare(b.key)) }
+      current = {
+        ...current,
+        flags: [...current.flags.filter((f) => f.key !== key), next].sort((a, b) =>
+          a.key.localeCompare(b.key),
+        ),
+      }
       return next
     },
     setMaintenance: async (input) => {
@@ -32,7 +55,10 @@ export function createFakeAppControlAdmin() {
     },
     setPlatform: async (platform, input) => {
       const next = { platform, ...input, updatedBy: 'you', updatedAt: at }
-      current = { ...current, platforms: [...current.platforms.filter((p) => p.platform !== platform), next] }
+      current = {
+        ...current,
+        platforms: [...current.platforms.filter((p) => p.platform !== platform), next],
+      }
       return next
     },
   }

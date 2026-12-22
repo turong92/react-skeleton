@@ -11,12 +11,33 @@ import type { AdminAppControlState, AppControlAdminApi } from './appControlAdmin
 const at = '2026-12-03T09:00:00Z'
 const state = (): AdminAppControlState => ({
   flags: [
-    { key: 'new-ui', enabled: false, clientVisible: true, description: 'Redesign', updatedBy: 'ops', updatedAt: at },
-    { key: 'kill-x', enabled: true, clientVisible: false, description: null, updatedBy: 'ops', updatedAt: at },
+    {
+      key: 'new-ui',
+      enabled: false,
+      clientVisible: true,
+      description: 'Redesign',
+      updatedBy: 'ops',
+      updatedAt: at,
+    },
+    {
+      key: 'kill-x',
+      enabled: true,
+      clientVisible: false,
+      description: null,
+      updatedBy: 'ops',
+      updatedAt: at,
+    },
   ],
   maintenance: { enabled: false, message: null, endsAt: null, updatedBy: null, updatedAt: null },
   platforms: [
-    { platform: 'ios', minVersion: '1.2', recommendedVersion: null, storeUrl: null, updatedBy: 'ops', updatedAt: at },
+    {
+      platform: 'ios',
+      minVersion: '1.2',
+      recommendedVersion: null,
+      storeUrl: null,
+      updatedBy: 'ops',
+      updatedAt: at,
+    },
   ],
 })
 
@@ -33,12 +54,7 @@ function fakeApi(over: Partial<AppControlAdminApi> = {}): AppControlAdminApi {
 }
 
 const failure = (status: number) =>
-  new ApiRequestError(
-    { code: 'X', status, title: 'x', timestamp: at },
-    't',
-    's',
-    'p',
-  )
+  new ApiRequestError({ code: 'X', status, title: 'x', timestamp: at }, 't', 's', 'p')
 
 let root: Root | undefined
 let host: HTMLElement | undefined
@@ -61,7 +77,8 @@ async function mount(node: ReactNode) {
   await settle()
 }
 const text = () => document.body.textContent ?? ''
-const form = (name: string) => document.querySelector<HTMLFormElement>(`form[aria-label="${name}"]`)!
+const form = (name: string) =>
+  document.querySelector<HTMLFormElement>(`form[aria-label="${name}"]`)!
 const input = (scope: ParentNode, label: string) => {
   const l = [...scope.querySelectorAll('label')].find((x) => x.textContent?.startsWith(label))
   expect(l, `label ${label}`).toBeDefined()
@@ -84,8 +101,7 @@ const toggle = (name: string) =>
   [...document.querySelectorAll<HTMLInputElement>('input[role="switch"]')].find(
     (i) => document.getElementById(i.getAttribute('aria-labelledby')!)?.textContent === name,
   )!
-const save = (scope: ParentNode) =>
-  scope.querySelector<HTMLButtonElement>('button[type="submit"]')
+const save = (scope: ParentNode) => scope.querySelector<HTMLButtonElement>('button[type="submit"]')
 
 describe('AppControlAdmin', () => {
   it('lists flags with their visibility, maintenance state and platform policies', async () => {

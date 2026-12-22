@@ -40,7 +40,9 @@ export function MaintenanceSection({ api, maintenance, writable, labels }: Props
   return (
     <SectionCard id="app-control-maintenance" title={t.title}>
       <form className={styles.form} aria-label={t.title} onSubmit={submit}>
-        {save.isError && <Alert tone="danger">{appControlAdminErrorMessage(save.error, labels)}</Alert>}
+        {save.isError && (
+          <Alert tone="danger">{appControlAdminErrorMessage(save.error, labels)}</Alert>
+        )}
         {save.isSuccess && <Alert tone="success">{labels.saved}</Alert>}
         <SwitchRow
           title={t.switchTitle}

@@ -28,7 +28,12 @@ const job = (over: Partial<AdminJob> = {}): AdminJob => ({
 })
 
 const failure = (status: number, code = 'X') =>
-  new ApiRequestError({ code, status, title: 'x', timestamp: '2026-12-03T00:00:00Z' }, 't', 's', 'p')
+  new ApiRequestError(
+    { code, status, title: 'x', timestamp: '2026-12-03T00:00:00Z' },
+    't',
+    's',
+    'p',
+  )
 
 function fakeApi(over: Partial<JobAdminApi> = {}): JobAdminApi {
   return {
@@ -75,7 +80,9 @@ const set = async (el: HTMLInputElement | HTMLSelectElement, value: string) => {
   const setter = Object.getOwnPropertyDescriptor(proto.prototype, 'value')!.set!
   act(() => {
     setter.call(el, value)
-    el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }))
+    el.dispatchEvent(
+      new Event(el instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }),
+    )
   })
   await settle()
 }
@@ -104,14 +111,24 @@ describe('AdminJobs 목록', () => {
     expect(api.list).toHaveBeenLastCalledWith({ status: 'PENDING', page: 0, size: 20 })
     await set(field<HTMLInputElement>(L.list.filterType), ' mail.send ')
     await click(button(L.list.apply))
-    expect(api.list).toHaveBeenLastCalledWith({ status: 'PENDING', type: 'mail.send', page: 0, size: 20 })
+    expect(api.list).toHaveBeenLastCalledWith({
+      status: 'PENDING',
+      type: 'mail.send',
+      page: 0,
+      size: 20,
+    })
     await set(field<HTMLSelectElement>(L.list.filterStatus), '')
     expect(api.list).toHaveBeenLastCalledWith({ type: 'mail.send', page: 0, size: 20 })
   })
 
   it('쪽 이동은 0 부터 센 번호로 다시 읽는다', async () => {
     const api = fakeApi({
-      list: vi.fn(async ({ page }) => ({ items: [job({ id: 100 + page })], total: 45, page, size: 20 })),
+      list: vi.fn(async ({ page }) => ({
+        items: [job({ id: 100 + page })],
+        total: 45,
+        page,
+        size: 20,
+      })),
     })
     await mount(<AdminJobs api={api} onOpen={() => {}} />)
     await click(document.querySelector('nav button[aria-label="Next page"]'))
@@ -178,7 +195,9 @@ describe('AdminJobDetail 상세', () => {
   })
 
   it('없는 작업(404)은 찾을 수 없다고 말한다', async () => {
-    const api = fakeApi({ get: vi.fn(async () => Promise.reject(failure(404, ErrorCodes.JOB_NOT_FOUND))) })
+    const api = fakeApi({
+      get: vi.fn(async () => Promise.reject(failure(404, ErrorCodes.JOB_NOT_FOUND))),
+    })
     await mount(<AdminJobDetail api={api} id={41} />)
     expect(text()).toContain(L.errors.notFound)
   })
@@ -186,7 +205,9 @@ describe('AdminJobDetail 상세', () => {
 
 describe('jobErrorMessage', () => {
   it('서버 코드에 따라 한 문장을 고른다', () => {
-    expect(jobErrorMessage(failure(409, ErrorCodes.JOB_NOT_RETRYABLE), L)).toBe(L.errors.notRetryable)
+    expect(jobErrorMessage(failure(409, ErrorCodes.JOB_NOT_RETRYABLE), L)).toBe(
+      L.errors.notRetryable,
+    )
     expect(jobErrorMessage(failure(404, ErrorCodes.JOB_NOT_FOUND), L)).toBe(L.errors.notFound)
     expect(jobErrorMessage(new Error('x'), L)).toBe(L.errors.generic)
   })

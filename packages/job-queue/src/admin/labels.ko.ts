@@ -5,7 +5,8 @@ export const koJobQueueLabels: JobQueueLabels = {
   loadFailed: '불러오지 못했어요. 다시 시도해 주세요.',
   retry: '다시 시도',
   errors: {
-    notRetryable: '이 작업은 이미 멈춘 상태가 아니라서 다시 돌릴 수 없어요. 최신 상태로 다시 읽었어요.',
+    notRetryable:
+      '이 작업은 이미 멈춘 상태가 아니라서 다시 돌릴 수 없어요. 최신 상태로 다시 읽었어요.',
     notFound: '없는 작업이에요.',
     forbidden: '이 일을 할 권한이 없어요.',
     notEnabled: '서버에서 이 도구가 꺼져 있어요.',

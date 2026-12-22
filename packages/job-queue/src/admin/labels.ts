@@ -22,7 +22,14 @@ export type JobQueueLabels = {
     allStatuses: string
     filterType: string
     apply: string
-    columns: { id: string; type: string; status: string; attempts: string; nextRun: string; open: string }
+    columns: {
+      id: string
+      type: string
+      status: string
+      attempts: string
+      nextRun: string
+      open: string
+    }
     open: string
     openTitle: (id: number) => string
     pagination: { label: string; previous: string; next: string; page: (n: number) => string }

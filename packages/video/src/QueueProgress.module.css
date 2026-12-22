@@ -23,7 +23,9 @@
   flex: 1;
   min-inline-size: 0;
   block-size: 32px;
-  margin-inline: var(--space-sm); /* 손잡이(20px)는 0% · 100% 에서 막대 밖으로 반폭 나간다 - gap 과 합쳐 양옆 시간 글자를 덮지 않게 */
+  margin-inline: var(
+    --space-sm
+  ); /* 손잡이(20px)는 0% · 100% 에서 막대 밖으로 반폭 나간다 - gap 과 합쳐 양옆 시간 글자를 덮지 않게 */
 }
 
 .range {

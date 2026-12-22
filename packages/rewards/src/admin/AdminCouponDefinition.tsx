@@ -4,9 +4,12 @@ import {
   Badge,
   Button,
   Card,
+  DescriptionList,
+  DetailLayout,
   EmptyState,
   Field,
   PageHeader,
+  RowMenu,
   Select,
   Skeleton,
   Stat,
@@ -115,178 +118,185 @@ export function AdminCouponDefinition({
 
   return (
     <div className={styles.page}>
-      <PageHeader title={definition.name} back={back} />
-      <Card>
-        <dl className={styles.facts}>
-          <Fact label={t.status}>
-            <Badge>{labels.coupons.status[definition.status]}</Badge>
-          </Fact>
-          <Fact label={t.benefit}>
-            {stageSummary(definition.stages, userLabels.coupon, {
-              currency: definition.currency,
-              locale,
-            })}
-          </Fact>
-          <Fact label={t.issuePeriod}>
-            {periodText(definition.issueStartsAt, definition.issueEndsAt, t, formatTime)}
-          </Fact>
-          <Fact label={t.usePeriod}>{validPeriodText(definition, t, formatTime)}</Fact>
-        </dl>
-      </Card>
-
-      <Card title={t.stats.title}>
-        {stats.isPending ? (
-          <Skeleton lines={2} label={labels.loading} />
-        ) : stats.isError ? (
-          <Alert tone="danger">{labels.loadFailed}</Alert>
-        ) : (
-          <div className={styles.stats}>
-            {(['issued', 'available', 'reserved', 'used', 'expired', 'revoked'] as const).map(
-              (key) => (
-                <Stat
-                  key={key}
-                  label={t.stats[key]}
-                  value={new Intl.NumberFormat(locale).format(stats.data[key])}
-                />
-              ),
-            )}
-            <Stat
-              label={t.stats.discountTotal}
-              value={
-                stats.data.discountTotals.length === 0
-                  ? t.stats.noDiscount
-                  : stats.data.discountTotals.map((d) => money(d.amount, d.currency)).join(' · ')
-              }
-            />
-          </div>
-        )}
-      </Card>
-
-      <section className={styles.issued} aria-labelledby={issuedTitleId}>
-        <h2 id={issuedTitleId}>{t.issuedList.title}</h2>
-        <Field label={t.issuedList.statusFilter}>
-          {(control) => (
-            <Select
-              {...control}
-              value={status}
-              onChange={(event) => setStatus(event.target.value as CouponStatus | '')}
-            >
-              <option value="">{t.issuedList.all}</option>
-              {STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {userLabels.coupon.status[s]}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        {revoke.isError && <Alert tone="danger">{adminErrorMessage(revoke.error, labels)}</Alert>}
-        {issued.isPending ? (
-          <Skeleton label={labels.loading} />
-        ) : issued.isError ? (
-          <Alert
-            tone="danger"
-            action={
-              <Button variant="secondary" size="sm" onClick={() => void issued.refetch()}>
-                {labels.retry}
-              </Button>
-            }
-          >
-            {labels.loadFailed}
-          </Alert>
-        ) : (
-          <>
-            {/* 상태를 바꾼 직후에는 새로 오는 동안 앞 목록이 흐리게 보인다 */}
-            <div
-              className={issued.isPlaceholderData ? styles.stale : undefined}
-              aria-busy={issued.isPlaceholderData}
-            >
-              <Table
-                caption={t.issuedList.caption}
-                rows={rows}
-                rowKey={(coupon) => coupon.id}
-                empty={<EmptyState title={t.issuedList.empty} headingLevel={3} />}
-                columns={[
-                  {
-                    key: 'account',
-                    header: t.issuedList.columns.account,
-                    rowHeader: true,
-                    render: (coupon) => account(coupon.accountId, coupon.accountLabel),
-                  },
-                  {
-                    key: 'status',
-                    header: t.issuedList.columns.status,
-                    render: (coupon) => (
-                      <Badge tone={TONE[coupon.status]}>
-                        {userLabels.coupon.status[coupon.status]}
-                      </Badge>
-                    ),
-                  },
-                  {
-                    key: 'issuedAt',
-                    header: t.issuedList.columns.issuedAt,
-                    render: (coupon) => formatTime(coupon.issuedAt),
-                  },
-                  {
-                    key: 'expiresAt',
-                    header: t.issuedList.columns.expiresAt,
-                    render: (coupon) => (coupon.expiresAt ? formatTime(coupon.expiresAt) : '-'),
-                  },
-                  {
-                    key: 'usedAt',
-                    header: t.issuedList.columns.usedAt,
-                    render: (coupon) => (coupon.usedAt ? formatTime(coupon.usedAt) : '-'),
-                  },
-                  {
-                    key: 'order',
-                    header: t.issuedList.columns.order,
-                    render: (coupon) => coupon.orderRef ?? '-',
-                  },
-                  {
-                    key: 'actions',
-                    header: t.issuedList.columns.actions,
-                    render: (coupon) =>
-                      allowed &&
-                      coupon.status === 'AVAILABLE' && (
-                        <Button
-                          variant="danger"
-                          size="sm"
-                          aria-label={t.issuedList.revoke(coupon.accountId)}
-                          loading={revoke.isPending && revoke.variables === coupon.id}
-                          loadingLabel={labels.loading}
-                          onClick={() => revoke.mutate(coupon.id)}
-                        >
-                          {labels.coupons.revokeButton}
-                        </Button>
-                      ),
-                  },
-                ]}
+      <PageHeader
+        title={definition.name}
+        back={back}
+        badge={<Badge>{labels.coupons.status[definition.status]}</Badge>}
+      />
+      <DetailLayout
+        asideLabel={t.details}
+        aside={
+          <DescriptionList
+            items={[
+              {
+                key: 'benefit',
+                label: t.benefit,
+                value: stageSummary(definition.stages, userLabels.coupon, {
+                  currency: definition.currency,
+                  locale,
+                }),
+              },
+              {
+                key: 'issuePeriod',
+                label: t.issuePeriod,
+                value: periodText(definition.issueStartsAt, definition.issueEndsAt, t, formatTime),
+              },
+              {
+                key: 'usePeriod',
+                label: t.usePeriod,
+                value: validPeriodText(definition, t, formatTime),
+              },
+            ]}
+          />
+        }
+      >
+        <Card title={t.stats.title}>
+          {stats.isPending ? (
+            <Skeleton lines={2} label={labels.loading} />
+          ) : stats.isError ? (
+            <Alert tone="danger">{labels.loadFailed}</Alert>
+          ) : (
+            <div className={styles.stats}>
+              {(['issued', 'available', 'reserved', 'used', 'expired', 'revoked'] as const).map(
+                (key) => (
+                  <Stat
+                    key={key}
+                    label={t.stats[key]}
+                    value={new Intl.NumberFormat(locale).format(stats.data[key])}
+                  />
+                ),
+              )}
+              <Stat
+                label={t.stats.discountTotal}
+                value={
+                  stats.data.discountTotals.length === 0
+                    ? t.stats.noDiscount
+                    : stats.data.discountTotals.map((d) => money(d.amount, d.currency)).join(' · ')
+                }
               />
             </div>
-            {issued.hasNextPage && (
-              <div>
-                <Button
-                  variant="secondary"
-                  loading={issued.isFetchingNextPage}
-                  loadingLabel={labels.loading}
-                  onClick={() => void issued.fetchNextPage()}
-                >
-                  {t.issuedList.more}
-                </Button>
-              </div>
-            )}
-          </>
-        )}
-      </section>
-    </div>
-  )
-}
+          )}
+        </Card>
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className={styles.fact}>
-      <dt>{label}</dt>
-      <dd>{children}</dd>
+        <section className={styles.issued} aria-labelledby={issuedTitleId}>
+          <h2 id={issuedTitleId}>{t.issuedList.title}</h2>
+          <Field label={t.issuedList.statusFilter}>
+            {(control) => (
+              <Select
+                {...control}
+                value={status}
+                onChange={(event) => setStatus(event.target.value as CouponStatus | '')}
+              >
+                <option value="">{t.issuedList.all}</option>
+                {STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {userLabels.coupon.status[s]}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          {revoke.isError && <Alert tone="danger">{adminErrorMessage(revoke.error, labels)}</Alert>}
+          {issued.isPending ? (
+            <Skeleton label={labels.loading} />
+          ) : issued.isError ? (
+            <Alert
+              tone="danger"
+              action={
+                <Button variant="secondary" size="sm" onClick={() => void issued.refetch()}>
+                  {labels.retry}
+                </Button>
+              }
+            >
+              {labels.loadFailed}
+            </Alert>
+          ) : (
+            <>
+              {/* 상태를 바꾼 직후에는 새로 오는 동안 앞 목록이 흐리게 보인다 */}
+              <div
+                className={issued.isPlaceholderData ? styles.stale : undefined}
+                aria-busy={issued.isPlaceholderData}
+              >
+                <Table
+                  caption={t.issuedList.caption}
+                  rows={rows}
+                  rowKey={(coupon) => coupon.id}
+                  empty={<EmptyState title={t.issuedList.empty} headingLevel={3} />}
+                  columns={[
+                    {
+                      key: 'account',
+                      header: t.issuedList.columns.account,
+                      rowHeader: true,
+                      render: (coupon) => account(coupon.accountId, coupon.accountLabel),
+                    },
+                    {
+                      key: 'status',
+                      header: t.issuedList.columns.status,
+                      render: (coupon) => (
+                        <Badge tone={TONE[coupon.status]}>
+                          {userLabels.coupon.status[coupon.status]}
+                        </Badge>
+                      ),
+                    },
+                    {
+                      key: 'issuedAt',
+                      header: t.issuedList.columns.issuedAt,
+                      render: (coupon) => formatTime(coupon.issuedAt),
+                    },
+                    {
+                      key: 'expiresAt',
+                      header: t.issuedList.columns.expiresAt,
+                      render: (coupon) => (coupon.expiresAt ? formatTime(coupon.expiresAt) : '-'),
+                    },
+                    {
+                      key: 'usedAt',
+                      header: t.issuedList.columns.usedAt,
+                      render: (coupon) => (coupon.usedAt ? formatTime(coupon.usedAt) : '-'),
+                    },
+                    {
+                      key: 'order',
+                      header: t.issuedList.columns.order,
+                      render: (coupon) => coupon.orderRef ?? '-',
+                    },
+                    {
+                      key: 'actions',
+                      header: t.issuedList.columns.actions,
+                      render: (coupon) =>
+                        allowed &&
+                        coupon.status === 'AVAILABLE' && (
+                          <RowMenu
+                            label={t.issuedList.revoke(coupon.accountId)}
+                            items={[
+                              {
+                                key: 'revoke',
+                                label: labels.coupons.revokeButton,
+                                danger: true,
+                                disabled: revoke.isPending && revoke.variables === coupon.id,
+                                onSelect: () => revoke.mutate(coupon.id),
+                              },
+                            ]}
+                          />
+                        ),
+                    },
+                  ]}
+                />
+              </div>
+              {issued.hasNextPage && (
+                <div>
+                  <Button
+                    variant="secondary"
+                    loading={issued.isFetchingNextPage}
+                    loadingLabel={labels.loading}
+                    onClick={() => void issued.fetchNextPage()}
+                  >
+                    {t.issuedList.more}
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+      </DetailLayout>
     </div>
   )
 }

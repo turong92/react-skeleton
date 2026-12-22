@@ -282,6 +282,8 @@ export type RewardsAdminLabels = {
     tooMany: string
   }
   couponDetail: {
+    /** 상세 옆 칸(혜택 · 기간)의 접근성 이름 */
+    details: string
     /** 목록 행의 이름 링크 낭독 - 「자세히: ○○」(보이는 글자로 시작) */
     open: (name: string) => string
     back: string

@@ -12,6 +12,7 @@ import {
   Select,
   Skeleton,
   Table,
+  RowMenu,
 } from '@skeleton/ui'
 import { useId, useState, type FormEvent } from 'react'
 import { defaultRewardsLabels, type RewardsLabels } from '../labels'
@@ -320,16 +321,18 @@ export function AdminCouponDefinitions({
                     render: (c) =>
                       allowed &&
                       c.status === 'AVAILABLE' && (
-                        <Button
-                          variant="danger"
-                          size="sm"
-                          aria-label={t.revoke(c.name)}
-                          loading={mutations.revoke.isPending}
-                          loadingLabel={labels.loading}
-                          onClick={() => mutations.revoke.mutate(c.id)}
-                        >
-                          {t.revokeButton}
-                        </Button>
+                        <RowMenu
+                          label={t.revoke(c.name)}
+                          items={[
+                            {
+                              key: 'revoke',
+                              label: t.revokeButton,
+                              danger: true,
+                              disabled: mutations.revoke.isPending,
+                              onSelect: () => mutations.revoke.mutate(c.id),
+                            },
+                          ]}
+                        />
                       ),
                   },
                 ]}

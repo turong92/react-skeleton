@@ -6,8 +6,10 @@ import {
   Dialog,
   EmptyState,
   Field,
+  FilterBar,
   Input,
   PageHeader,
+  RowMenu,
   Select,
   Skeleton,
   Table,
@@ -70,22 +72,24 @@ export function AdminBadgeAwards({
     <div className={styles.page}>
       <PageHeader title={t.title} />
       <div className={styles.filters}>
-        <Field label={t.badgeFilter}>
-          {(control) => (
-            <Select
-              {...control}
-              value={badgeId}
-              onChange={(event) => setBadgeId(event.target.value)}
-            >
-              <option value="">{t.allBadges}</option>
-              {badges.data?.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        <FilterBar label={t.title}>
+          <Field label={t.badgeFilter} labelHidden>
+            {(control) => (
+              <Select
+                {...control}
+                value={badgeId}
+                onChange={(event) => setBadgeId(event.target.value)}
+              >
+                <option value="">{t.allBadges}</option>
+                {badges.data?.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        </FilterBar>
         {searchAccounts &&
           (account ? (
             <p className={styles.picked}>
@@ -152,17 +156,20 @@ export function AdminBadgeAwards({
                   render: (r) =>
                     allowed &&
                     revocable.has(r.id) && (
-                      <Button
-                        variant="danger"
-                        size="sm"
-                        aria-label={t.revokeFor(
+                      <RowMenu
+                        label={t.revokeFor(
                           r.badgeName ?? t.deletedBadge,
                           r.accountLabel || r.accountId,
                         )}
-                        onClick={() => setRevoking(r)}
-                      >
-                        {t.revoke}
-                      </Button>
+                        items={[
+                          {
+                            key: 'revoke',
+                            label: t.revoke,
+                            danger: true,
+                            onSelect: () => setRevoking(r),
+                          },
+                        ]}
+                      />
                     ),
                 },
               ]}

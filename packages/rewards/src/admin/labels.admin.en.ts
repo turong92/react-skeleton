@@ -287,6 +287,7 @@ export const defaultRewardsAdminLabels: RewardsAdminLabels = {
     tooMany: 'There are more matches. Narrow the search.',
   },
   couponDetail: {
+    details: 'Details',
     open: (name) => `Details: ${name}`,
     back: 'Back to coupons',
     notFound: 'This coupon no longer exists.',

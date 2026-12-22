@@ -278,6 +278,7 @@ export const koRewardsAdminLabels: RewardsAdminLabels = {
     tooMany: '결과가 더 있어요. 더 좁혀서 찾아 주세요.',
   },
   couponDetail: {
+    details: '자세히',
     open: (name) => `자세히: ${name}`,
     back: '쿠폰 목록으로',
     notFound: '이제 없는 쿠폰이에요.',

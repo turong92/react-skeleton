@@ -3,7 +3,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  min-height: var(--button-height-touch);
   padding: 0 var(--space-md);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);

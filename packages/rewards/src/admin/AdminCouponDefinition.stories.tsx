@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, waitFor, within } from 'storybook/test'
+import { expect, screen, waitFor, within } from 'storybook/test'
 import { koRewardsLabels } from '../labels'
 import { createFakeAdmin } from '../stories/fakeAdmin'
 import { WithQuery } from '../stories/WithQuery'
@@ -75,6 +75,7 @@ export const RevokeUpdatesTheNumbers: Story = {
     await userEvent.selectOptions(await canvas.findByLabelText('상태'), 'AVAILABLE')
     const first = (await canvas.findAllByRole('button', { name: /회수/ }))[0]!
     await userEvent.click(first)
+    await userEvent.click(await screen.findByRole('menuitem', { name: '회수' }))
     await waitFor(() => expect(stats.getByText('회수').closest('dl')).toHaveTextContent('1'))
   },
 }

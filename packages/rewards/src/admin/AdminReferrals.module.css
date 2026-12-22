@@ -3,12 +3,6 @@
   gap: var(--space-lg);
 }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-md);
-}
-
 .detail {
   display: flex;
   flex-wrap: wrap;

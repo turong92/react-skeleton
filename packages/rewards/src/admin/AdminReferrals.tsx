@@ -6,6 +6,7 @@ import {
   Dialog,
   EmptyState,
   Field,
+  FilterBar,
   Input,
   PageHeader,
   RowMenu,
@@ -90,7 +91,7 @@ export function AdminReferrals({
   return (
     <div className={styles.page}>
       <PageHeader title={t.title} />
-      <div className={styles.filters}>
+      <FilterBar label={t.title}>
         <Field label={t.statusFilter}>
           {(control) => (
             <Select
@@ -119,7 +120,7 @@ export function AdminReferrals({
             </Select>
           )}
         </Field>
-      </div>
+      </FilterBar>
       {mutations.approve.isError && (
         <Alert tone="danger">{adminErrorMessage(mutations.approve.error, labels)}</Alert>
       )}

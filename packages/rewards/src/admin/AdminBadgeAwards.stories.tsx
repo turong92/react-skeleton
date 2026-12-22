@@ -48,6 +48,7 @@ export const RevokeNeedsAReason: Story = {
     const buttons = await canvas.findAllByRole('button', { name: /^회수:/ })
     await expect(buttons).toHaveLength(1)
     await userEvent.click(buttons[0])
+    await userEvent.click(await screen.findByRole('menuitem', { name: '회수' }))
     const dialog = within(await screen.findByRole('dialog', { name: '배지 회수' }))
     await expect(dialog.getByRole('button', { name: '회수' })).toBeDisabled()
     await userEvent.type(dialog.getByLabelText(/^회수 사유/), '   ')

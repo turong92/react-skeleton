@@ -32,6 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `moderation`(admin): 대상 필터 줄을 `FilterBar` 로. `app-control`(admin): 입력 줄 정렬.
 - `reviews` · `notifications` · `screening` · `workspace`(admin): 거르기 · 검색 줄을 `FilterBar` 로. 리뷰 큐의 「숨기기」는 줄의 ⋯ 메뉴 안으로. 공지 상세는 `PageHeader` 배지 + `DetailLayout` + `DescriptionList`. 필터 라벨은 화면에서 숨고 접근 이름으로 남는다 — 앱 테스트가 `getByLabelText` 로 찾던 곳은 `getByRole` 로 바꿔야 할 수 있다.
 - `DetailLayout` 옆 칸의 `DescriptionList` 는 이름을 값 위에 쌓는다. 숨긴 필터의 「전체」 옵션은 무엇의 전체인지 적는다(「상태 전체」·`All statuses`) — 이 문구로 옵션을 찾는 앱 테스트는 바꿔야 한다.
+- `PageHeader` 의 돌아가기 꺾쇠는 `backIcon` 을 켠 때만 그린다(「← …」 를 넘기던 화면에 화살표가 두 번 나오지 않게).
+- 표 칸 위아래 여백 기본값은 `space-md` — 촘촘한 `space-sm` 은 `AdminShell` 안에서만. `Avatar` 에 `alt=""` 를 주면 머리글자도 장식으로 숨긴다.
+- 토큰 범위 덮기: `component.<부품>.$extensions.skeleton.scope` → `tokens.css` 의 `[data-…]` 블록(`AdminShell` 의 촘촘 높이 · 강조 바탕이 이것을 쓴다). 부품 CSS 에서 `--변수` 를 선언하지 않는다.
+- 틀 밖 터치 화면의 `FilterBar` 단추 높이 44px, 폰 메뉴를 연 채 창을 넓히면 서랍이 닫힌다, 틀 안 강조 바탕(10%) 위 글자 대비 여유.
 
 ### Fixed — `@skeleton/ui/router` `useUnsavedGuard` 의 `allowLeave` (2026-12-22)
 

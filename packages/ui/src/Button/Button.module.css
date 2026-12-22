@@ -112,6 +112,7 @@
 }
 
 .button[data-variant='inverse']:hover:not(:disabled):not([aria-disabled='true']) {
+  border-color: var(--surface-muted);
   background: var(--surface-muted);
 }
 

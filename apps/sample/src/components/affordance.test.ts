@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 /*
  * 눌리는 것은 한눈에 눌리는 것으로 보인다(원칙: docs/ui-catalog.md 맨 위; 같은 단정의 나머지는 tests/affordance.css.test.ts) —
- * 참조 앱의 링크 부품: 글자 링크는 밑줄, 링크 카드는 쉬는 상태에서 테두리가 있고 44px 이상, hover · focus 가 다르게 보인다(링크 모양 버튼은 `@skeleton/ui` 의 `LinkButton`).
+ * 참조 앱의 링크 부품: 글자 링크는 밑줄, 링크 카드는 쉬는 상태에서 테두리가 있고 44px 이상, hover · focus 가 다르게 보인다(링크 모양 버튼은 `@skeleton/ui/router` 의 `LinkButton`).
  */
 const css = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8')
 function body(text: string, selector: string): string {

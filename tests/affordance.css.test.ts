@@ -9,7 +9,7 @@ import { REPO } from './support/loadWorkspaces'
  * hover · focus 가 다르게 보인다(원칙: docs/ui-catalog.md 맨 위). 스타일 파일을 읽어 단정한다.
  * 정말 인라인 링크여야 하는 것은 밑줄 + 링크색. 눌리는 요소를 더하면 아래 표에 한 줄 더한다.
  * 이 레포에서 찍은 프로젝트는 패키지를 골라 가므로, 패키지 폴더가 없는 줄은 건너뛴다(폴더가 있는데 파일이 없으면 실패 — 이름을 바꾸면 알려야 한다).
- * 참조 앱의 링크 부품(TextLink · LinkCard · LinkButton)은 apps 쪽 affordance.test.ts 가 맡는다.
+ * 참조 앱의 링크 부품(TextLink · LinkCard)은 apps 쪽 affordance.test.ts 가 맡는다.
  */
 const css = (path: string) => readFileSync(join(REPO, path), 'utf8')
 const has = (dir: string) => existsSync(join(REPO, dir))
@@ -135,7 +135,7 @@ describe.each(ROWS.filter((r) => has(r.dir)))('$name affordance', (row) => {
 
 describe.skipIf(!has('packages/ui'))('Button affordance', () => {
   const button = css('packages/ui/src/Button/Button.module.css')
-  const FILLED_OR_OUTLINED = ['primary', 'secondary', 'ghost', 'danger'] as const
+  const FILLED_OR_OUTLINED = ['primary', 'secondary', 'ghost', 'danger', 'inverse'] as const
 
   it.each(FILLED_OR_OUTLINED)('%s has a visible border or fill while resting', (variant) => {
     const rule = body(`.button[data-variant='${variant}']`, button)

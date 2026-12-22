@@ -17,7 +17,6 @@ export type NumberStepperProps = {
   increaseLabel?: string
 }
 
-
 /** − 값 + 로 숫자 하나를 조금씩 바꾼다. 단계 표시는 다른 부품(`Stepper`) */
 export function NumberStepper({
   label,

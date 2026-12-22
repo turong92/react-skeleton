@@ -2,29 +2,123 @@
   "_": "인앱 브라우저 판별 기준 표. 서버가 첫 칠에 같은 규칙을 쓰는 앱은 양쪽 시험이 이 표를 읽게 한다. 규칙을 바꾸면 이 표부터. to 는 location.replace 로 갈 주소, banner 는 강제로 못 여는 곳(안내 띠), null 은 아무것도 안 함(바깥 브라우저 · 크롤러)",
   "href": "https://example.com/p/AAAAAAAAAAA?x=1#write",
   "cases": [
-    { "name": "카톡 안드로이드", "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36 KAKAOTALK 2510150", "to": "kakaotalk://web/openExternal?url=https%3A%2F%2Fexample.com%2Fp%2FAAAAAAAAAAA%3Fx%3D1%23write" },
-    { "name": "카톡 iOS", "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KAKAOTALK 2510150", "to": "kakaotalk://web/openExternal?url=https%3A%2F%2Fexample.com%2Fp%2FAAAAAAAAAAA%3Fx%3D1%23write" },
-    { "name": "라인 안드로이드", "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36 Line/14.9.0", "to": "https://example.com/p/AAAAAAAAAAA?x=1&openExternalBrowser=1#write" },
-    { "name": "라인 iOS", "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari Line/14.9.0", "to": "https://example.com/p/AAAAAAAAAAA?x=1&openExternalBrowser=1#write" },
-    { "name": "인스타 안드로이드", "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36 Instagram 330.0.0.0 Android", "to": "intent://example.com/p/AAAAAAAAAAA?x=1#Intent;scheme=https;S.browser_fallback_url=https%3A%2F%2Fexample.com%2Fp%2FAAAAAAAAAAA%3Fx%3D1%23write;end" },
-    { "name": "페북 안드로이드", "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/470.0.0.0;]", "to": "intent://example.com/p/AAAAAAAAAAA?x=1#Intent;scheme=https;S.browser_fallback_url=https%3A%2F%2Fexample.com%2Fp%2FAAAAAAAAAAA%3Fx%3D1%23write;end" },
-    { "name": "네이버 앱 안드로이드", "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36 NAVER(inapp; search; 1000; 12.0.0)", "to": "intent://example.com/p/AAAAAAAAAAA?x=1#Intent;scheme=https;S.browser_fallback_url=https%3A%2F%2Fexample.com%2Fp%2FAAAAAAAAAAA%3Fx%3D1%23write;end" },
-    { "name": "밴드 안드로이드", "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36 BAND/13.0.0", "to": "intent://example.com/p/AAAAAAAAAAA?x=1#Intent;scheme=https;S.browser_fallback_url=https%3A%2F%2Fexample.com%2Fp%2FAAAAAAAAAAA%3Fx%3D1%23write;end" },
-    { "name": "이름 없는 안드로이드 웹뷰(앱 안 웹뷰 · intent 가 막힐 수 있다)는 안내 띠만", "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36", "banner": true },
-    { "name": "http 주소는 건드리지 않는다", "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KAKAOTALK 2510150", "href": "http://example.com/p/AAAAAAAAAAA", "to": null },
-    { "name": "인스타 iOS", "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 330.0.0.0", "banner": true },
-    { "name": "페북 iOS", "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/470.0.0.0;]", "banner": true },
-    { "name": "Safari 없는 iOS 웹뷰", "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148", "banner": true },
-    { "name": "iOS 사파리", "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1", "to": null },
-    { "name": "iOS 크롬", "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/126.0 Mobile/15E148 Safari/604.1", "to": null },
-    { "name": "안드로이드 크롬", "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36", "to": null },
-    { "name": "데스크톱 크롬", "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36", "to": null },
-    { "name": "카톡 미리보기 봇", "ua": "facebookexternalhit/1.1;kakaotalk-scrap/1.0; (+https://devtalk.kakao.com/)", "to": null },
+    {
+      "name": "카톡 안드로이드",
+      "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36 KAKAOTALK 2510150",
+      "to": "kakaotalk://web/openExternal?url=https%3A%2F%2Fexample.com%2Fp%2FAAAAAAAAAAA%3Fx%3D1%23write"
+    },
+    {
+      "name": "카톡 iOS",
+      "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KAKAOTALK 2510150",
+      "to": "kakaotalk://web/openExternal?url=https%3A%2F%2Fexample.com%2Fp%2FAAAAAAAAAAA%3Fx%3D1%23write"
+    },
+    {
+      "name": "라인 안드로이드",
+      "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36 Line/14.9.0",
+      "to": "https://example.com/p/AAAAAAAAAAA?x=1&openExternalBrowser=1#write"
+    },
+    {
+      "name": "라인 iOS",
+      "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari Line/14.9.0",
+      "to": "https://example.com/p/AAAAAAAAAAA?x=1&openExternalBrowser=1#write"
+    },
+    {
+      "name": "인스타 안드로이드",
+      "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36 Instagram 330.0.0.0 Android",
+      "to": "intent://example.com/p/AAAAAAAAAAA?x=1#Intent;scheme=https;S.browser_fallback_url=https%3A%2F%2Fexample.com%2Fp%2FAAAAAAAAAAA%3Fx%3D1%23write;end"
+    },
+    {
+      "name": "페북 안드로이드",
+      "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/470.0.0.0;]",
+      "to": "intent://example.com/p/AAAAAAAAAAA?x=1#Intent;scheme=https;S.browser_fallback_url=https%3A%2F%2Fexample.com%2Fp%2FAAAAAAAAAAA%3Fx%3D1%23write;end"
+    },
+    {
+      "name": "네이버 앱 안드로이드",
+      "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36 NAVER(inapp; search; 1000; 12.0.0)",
+      "to": "intent://example.com/p/AAAAAAAAAAA?x=1#Intent;scheme=https;S.browser_fallback_url=https%3A%2F%2Fexample.com%2Fp%2FAAAAAAAAAAA%3Fx%3D1%23write;end"
+    },
+    {
+      "name": "밴드 안드로이드",
+      "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36 BAND/13.0.0",
+      "to": "intent://example.com/p/AAAAAAAAAAA?x=1#Intent;scheme=https;S.browser_fallback_url=https%3A%2F%2Fexample.com%2Fp%2FAAAAAAAAAAA%3Fx%3D1%23write;end"
+    },
+    {
+      "name": "이름 없는 안드로이드 웹뷰(앱 안 웹뷰 · intent 가 막힐 수 있다)는 안내 띠만",
+      "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36",
+      "banner": true
+    },
+    {
+      "name": "http 주소는 건드리지 않는다",
+      "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KAKAOTALK 2510150",
+      "href": "http://example.com/p/AAAAAAAAAAA",
+      "to": null
+    },
+    {
+      "name": "인스타 iOS",
+      "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 330.0.0.0",
+      "banner": true
+    },
+    {
+      "name": "페북 iOS",
+      "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/470.0.0.0;]",
+      "banner": true
+    },
+    {
+      "name": "Safari 없는 iOS 웹뷰",
+      "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+      "banner": true
+    },
+    {
+      "name": "iOS 사파리",
+      "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
+      "to": null
+    },
+    {
+      "name": "iOS 크롬",
+      "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/126.0 Mobile/15E148 Safari/604.1",
+      "to": null
+    },
+    {
+      "name": "안드로이드 크롬",
+      "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36",
+      "to": null
+    },
+    {
+      "name": "데스크톱 크롬",
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
+      "to": null
+    },
+    {
+      "name": "카톡 미리보기 봇",
+      "ua": "facebookexternalhit/1.1;kakaotalk-scrap/1.0; (+https://devtalk.kakao.com/)",
+      "to": null
+    },
     { "name": "라인 미리보기 봇", "ua": "facebookexternalhit/1.1;line-poker/1.0", "to": null },
-    { "name": "구글 봇", "ua": "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P; wv) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "to": null },
-    { "name": "슬랙 봇", "ua": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)", "to": null },
-    { "name": "우리 앱(안드 웹뷰 + MyApp)", "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36 MyApp/1.0.0", "to": null },
-    { "name": "우리 앱(iOS 웹뷰 + MyApp)", "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MyApp/1.0.0", "to": null },
-    { "name": "이미 라인 바깥 열기 쿼리가 있으면 그대로", "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36 Line/14.9.0", "href": "https://example.com/p/AAAAAAAAAAA?openExternalBrowser=1", "to": null }
+    {
+      "name": "구글 봇",
+      "ua": "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P; wv) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "to": null
+    },
+    {
+      "name": "슬랙 봇",
+      "ua": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+      "to": null
+    },
+    {
+      "name": "우리 앱(안드 웹뷰 + MyApp)",
+      "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36 MyApp/1.0.0",
+      "to": null
+    },
+    {
+      "name": "우리 앱(iOS 웹뷰 + MyApp)",
+      "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MyApp/1.0.0",
+      "to": null
+    },
+    {
+      "name": "이미 라인 바깥 열기 쿼리가 있으면 그대로",
+      "ua": "Mozilla/5.0 (Linux; Android 14; SM-S918N; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36 Line/14.9.0",
+      "href": "https://example.com/p/AAAAAAAAAAA?openExternalBrowser=1",
+      "to": null
+    }
   ]
 }

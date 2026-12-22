@@ -1,4 +1,4 @@
-import { Alert, Button, EmptyState, Field, Select, Skeleton, Table } from '@skeleton/ui'
+import { Alert, Button, EmptyState, Field, FilterBar, Select, Skeleton, Table } from '@skeleton/ui'
 import { useState } from 'react'
 import type { ScreeningAdminApi } from '../screeningApi'
 import type { ScreeningStat } from '../types'
@@ -21,8 +21,8 @@ export function AdminScreeningStats({ api, labels: given }: AdminScreeningStatsP
 
   return (
     <div className={styles.page}>
-      <div className={styles.toolbar}>
-        <Field label={t.period}>
+      <FilterBar label={t.period}>
+        <Field label={t.period} labelHidden>
           {(control) => (
             <Select
               {...control}
@@ -37,7 +37,7 @@ export function AdminScreeningStats({ api, labels: given }: AdminScreeningStatsP
             </Select>
           )}
         </Field>
-      </div>
+      </FilterBar>
       {list.isPending ? (
         <Skeleton label={labels.loading} />
       ) : list.isError ? (

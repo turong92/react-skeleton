@@ -1,4 +1,14 @@
-import { Alert, Button, EmptyState, Field, Input, Select, Skeleton, Table } from '@skeleton/ui'
+import {
+  Alert,
+  Button,
+  EmptyState,
+  Field,
+  FilterBar,
+  Input,
+  Select,
+  Skeleton,
+  Table,
+} from '@skeleton/ui'
 import { useState, type FormEvent } from 'react'
 import { allowAll, SCREENING_PERMISSIONS, type CanFn } from '../permissions'
 import type { ScreeningAdminApi } from '../screeningApi'
@@ -98,8 +108,8 @@ export function AdminScreeningTerms({
         </Alert>
       ) : (
         <>
-          <div className={styles.toolbar}>
-            <Field label={t.filter}>
+          <FilterBar label={t.filter}>
+            <Field label={t.filter} labelHidden>
               {(control) => (
                 <Select
                   {...control}
@@ -115,7 +125,7 @@ export function AdminScreeningTerms({
                 </Select>
               )}
             </Field>
-          </div>
+          </FilterBar>
           <Table<ScreeningTerm>
             caption={t.caption}
             rows={rows}

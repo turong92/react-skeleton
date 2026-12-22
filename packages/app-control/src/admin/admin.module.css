@@ -27,7 +27,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-md);
-  align-items: end;
+  /* 도움말이 붙은 칸이 있어도 라벨과 입력칸이 윗줄에 맞는다 */
+  align-items: start;
+}
+
+/* 고칠 수 없는 플랫폼 이름은 칸이 아니라 줄의 제목이다 */
+.name {
+  flex-basis: 100%;
 }
 
 .note {

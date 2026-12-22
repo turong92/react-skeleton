@@ -1,5 +1,15 @@
 import { formatInstant } from '@skeleton/time'
-import { Alert, Badge, Button, EmptyState, Field, Select, Skeleton, Table } from '@skeleton/ui'
+import {
+  Alert,
+  Badge,
+  Button,
+  EmptyState,
+  Field,
+  FilterBar,
+  Select,
+  Skeleton,
+  Table,
+} from '@skeleton/ui'
 import { useId, useState } from 'react'
 import type { ModerationAdminApi } from '../moderationApi'
 import { allowAll, MODERATION_PERMISSIONS, type CanFn } from '../permissions'
@@ -55,8 +65,8 @@ export function AdminModerationTargets({
 
   return (
     <div className={styles.page}>
-      <div className={styles.toolbar}>
-        <Field label={t.filter}>
+      <FilterBar label={t.caption}>
+        <Field label={t.filter} labelHidden>
           {(control) => (
             <Select
               {...control}
@@ -72,7 +82,7 @@ export function AdminModerationTargets({
             </Select>
           )}
         </Field>
-      </div>
+      </FilterBar>
       {failure !== null && <Alert tone="danger">{moderationErrorMessage(failure, labels)}</Alert>}
       {list.isPending ? (
         <Skeleton label={labels.loading} />

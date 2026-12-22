@@ -61,7 +61,7 @@ function PlatformForm({ api, platform, writable, labels }: FormProps) {
       {save.isSuccess && platform && <Alert tone="success">{labels.saved}</Alert>}
       <div className={styles.fields}>
         {platform ? (
-          <strong>{platform.platform}</strong>
+          <strong className={styles.name}>{platform.platform}</strong>
         ) : (
           <Field label={t.nameLabel}>
             {(control) => (

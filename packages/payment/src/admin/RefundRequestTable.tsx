@@ -72,6 +72,7 @@ export function RefundRequestTable({
       key: 'payment',
       header: text.columns.payment,
       // 주문 번호는 한 덩어리 — 꺾지 않고 표가 옆으로 스크롤된다
+      wrap: 'nowrap',
       rowHeader: true,
       render: (refund) => <span className={sharedStyles.code}>{refund.orderId}</span>,
     },

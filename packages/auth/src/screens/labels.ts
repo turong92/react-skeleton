@@ -983,7 +983,7 @@ export const defaultAuthLabels: AuthLabels = asDefault({
   adminSearchLoginId: 'Find by username (exact match)',
   adminFindLoginId: 'Find',
   adminStatusFilter: 'Status',
-  adminStatusAll: 'All',
+  adminStatusAll: 'All statuses',
   adminColumns: {
     email: 'Email',
     name: 'Name',

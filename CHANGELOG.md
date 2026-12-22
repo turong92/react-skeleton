@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ui` `FilterBar`: `search` 에 `hint`(`aria-describedby` 로 연결) · `autoComplete` · `spellCheck`. 필터 줄 안 단추 높이를 칸 높이에 맞춤.
 - `moderation`(admin): 대상 필터 줄을 `FilterBar` 로. `app-control`(admin): 입력 줄 정렬.
 - `reviews` · `notifications` · `screening` · `workspace`(admin): 거르기 · 검색 줄을 `FilterBar` 로. 리뷰 큐의 「숨기기」는 줄의 ⋯ 메뉴 안으로. 공지 상세는 `PageHeader` 배지 + `DetailLayout` + `DescriptionList`. 필터 라벨은 화면에서 숨고 접근 이름으로 남는다 — 앱 테스트가 `getByLabelText` 로 찾던 곳은 `getByRole` 로 바꿔야 할 수 있다.
+- `DetailLayout` 옆 칸의 `DescriptionList` 는 이름을 값 위에 쌓는다. 숨긴 필터의 「전체」 옵션은 무엇의 전체인지 적는다(「상태 전체」·`All statuses`) — 이 문구로 옵션을 찾는 앱 테스트는 바꿔야 한다.
 
 ### Fixed — `@skeleton/ui/router` `useUnsavedGuard` 의 `allowLeave` (2026-12-22)
 

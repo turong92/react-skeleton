@@ -475,7 +475,7 @@ export const koAuthLabels: AuthLabels = {
   adminSearchLoginId: '아이디로 찾기 (정확히 일치)',
   adminFindLoginId: '찾기',
   adminStatusFilter: '상태',
-  adminStatusAll: '전체',
+  adminStatusAll: '상태 전체',
   adminColumns: {
     email: '이메일',
     name: '이름',

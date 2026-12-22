@@ -37,7 +37,7 @@ export const defaultModerationLabels: ModerationLabels = {
     caption: 'Reportable items',
     empty: 'No items yet.',
     filter: 'Status',
-    allStatuses: 'All',
+    allStatuses: 'All statuses',
     columns: { target: 'Item', status: 'Status', updated: 'Changed', actions: 'Actions' },
     updatedBy: (who) => `by ${who}`,
     hide: 'Hide',

@@ -18,7 +18,7 @@ export const defaultInquiryAdminLabels: InquiryAdminLabels = {
     caption: 'Inquiries',
     empty: 'No inquiries here.',
     filter: 'Status',
-    allStatuses: 'All',
+    allStatuses: 'All statuses',
     columns: {
       created: 'Received',
       kind: 'Kind',

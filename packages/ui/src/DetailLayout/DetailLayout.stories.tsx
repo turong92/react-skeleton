@@ -21,3 +21,19 @@ export const Default: Story = {
     await expect(canvas.getByRole('complementary', { name: 'Properties' })).toBeVisible()
   },
 }
+
+/** 옆 칸은 좁아서 `DescriptionList` 가 이름을 값 위에 쌓는다. 본문의 목록은 가로 그대로다 */
+export const StackedProperties: Story = {
+  args: {
+    children: <DescriptionList items={[{ key: 'note', label: 'Note', value: 'Renews yearly' }]} />,
+    aside: (
+      <DescriptionList items={[{ key: 'email', label: 'Email', value: 'owner@example.com' }]} />
+    ),
+  },
+  play: async ({ canvas }) => {
+    const box = (text: string) => canvas.getByText(text).getBoundingClientRect()
+    await expect(box('owner@example.com').top).toBeGreaterThanOrEqual(box('Email').bottom)
+    await expect(box('owner@example.com').left).toBe(box('Email').left)
+    await expect(box('Renews yearly').left).toBeGreaterThan(box('Note').right)
+  },
+}

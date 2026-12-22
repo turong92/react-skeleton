@@ -17,7 +17,7 @@ export const koJobQueueLabels: JobQueueLabels = {
     caption: '작업 목록',
     empty: '해당하는 작업이 없어요.',
     filterStatus: '상태',
-    allStatuses: '전체',
+    allStatuses: '상태 전체',
     filterType: '작업 종류',
     apply: '적용',
     columns: {

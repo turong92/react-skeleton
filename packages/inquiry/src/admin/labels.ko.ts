@@ -18,7 +18,7 @@ export const koInquiryAdminLabels: InquiryAdminLabels = {
     caption: '문의 목록',
     empty: '문의가 없어요.',
     filter: '상태',
-    allStatuses: '전체',
+    allStatuses: '상태 전체',
     columns: {
       created: '받은 때',
       kind: '종류',

@@ -18,7 +18,7 @@ export const koScreeningLabels: ScreeningLabels = {
     caption: '금칙어 사전',
     empty: '아직 낱말이 없어요.',
     filter: '종류로 거르기',
-    allKinds: '전체',
+    allKinds: '종류 전체',
     columns: { kind: '종류', term: '낱말', normalized: '다듬은 꼴', actions: '처리' },
     addKind: '종류',
     addTerm: '낱말',

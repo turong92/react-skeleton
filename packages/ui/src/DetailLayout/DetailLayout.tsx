@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { StackedContext } from '../DescriptionList/stackedContext'
 import styles from './DetailLayout.module.css'
 
 export type DetailLayoutProps = {
@@ -16,7 +17,7 @@ export function DetailLayout({ children, aside, asideLabel }: DetailLayoutProps)
     <div className={styles.layout}>
       <div className={styles.body}>{children}</div>
       <aside className={styles.aside} aria-label={asideLabel}>
-        {aside}
+        <StackedContext.Provider value={true}>{aside}</StackedContext.Provider>
       </aside>
     </div>
   )

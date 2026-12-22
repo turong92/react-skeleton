@@ -17,7 +17,7 @@ export const koReviewsAdminLabels: ReviewsAdminLabels = {
     title: '리뷰 관리',
     caption: '관리할 리뷰',
     queueLabel: '보기',
-    queues: { reported: '신고됨', hidden: '숨김', all: '전체' },
+    queues: { reported: '신고됨', hidden: '숨김', all: '전체 리뷰' },
     more: '더 보기',
     empty: {
       reported: '기다리는 신고가 없어요.',

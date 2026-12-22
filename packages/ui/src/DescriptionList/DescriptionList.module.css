@@ -11,6 +11,16 @@
   align-items: baseline;
 }
 
+/* 좁은 자리(`DetailLayout` 옆 칸) — 이름을 값 위에 쌓는다 */
+.stacked {
+  gap: var(--space-md);
+}
+
+.stacked .row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xs);
+}
+
 .label {
   color: var(--text-muted);
   font-size: var(--font-size-small);

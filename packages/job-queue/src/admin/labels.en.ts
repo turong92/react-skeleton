@@ -17,7 +17,7 @@ export const defaultJobQueueLabels: JobQueueLabels = {
     caption: 'Jobs',
     empty: 'No jobs here.',
     filterStatus: 'Status',
-    allStatuses: 'All',
+    allStatuses: 'All statuses',
     filterType: 'Job type',
     apply: 'Apply',
     columns: {

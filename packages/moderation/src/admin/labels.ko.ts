@@ -37,7 +37,7 @@ export const koModerationLabels: ModerationLabels = {
     caption: '신고 대상',
     empty: '아직 대상이 없어요.',
     filter: '상태',
-    allStatuses: '전체',
+    allStatuses: '상태 전체',
     columns: { target: '대상', status: '상태', updated: '바뀐 때', actions: '처리' },
     updatedBy: (who) => who,
     hide: '가리기',

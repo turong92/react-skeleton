@@ -113,7 +113,7 @@ export const defaultPaymentAdminLabels: PaymentAdminLabels = {
     statusFilter: 'Status',
     statusAll: 'All statuses',
     settlementFilter: 'How it was paid',
-    settlementAll: 'All',
+    settlementAll: 'All payment types',
     settlementExempt: 'Payment waived',
     search: 'Payment number',
     searchHint: 'Type the payment number or the provider payment number exactly',

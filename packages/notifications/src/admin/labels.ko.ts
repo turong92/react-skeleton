@@ -40,7 +40,7 @@ export const koBroadcastAdminLabels: BroadcastAdminLabels = {
     empty: '아직 공지가 없어요.',
     loadMore: '더 보기',
     filter: '상태',
-    allStatuses: '전체',
+    allStatuses: '상태 전체',
     columns: {
       title: '제목',
       type: '종류',

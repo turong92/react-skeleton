@@ -18,7 +18,7 @@ export const defaultScreeningLabels: ScreeningLabels = {
     caption: 'Blocked terms',
     empty: 'No terms yet.',
     filter: 'Filter by kind',
-    allKinds: 'All',
+    allKinds: 'All kinds',
     columns: { kind: 'Kind', term: 'Term', normalized: 'Normalized', actions: 'Actions' },
     addKind: 'Kind',
     addTerm: 'Term',

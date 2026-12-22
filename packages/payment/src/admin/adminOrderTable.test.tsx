@@ -130,7 +130,7 @@ describe('AdminOrderTable', () => {
       onFilterChange: noop,
     })
     expect(out).toContain('role="search"')
-    expect(out).toContain('모든 상태')
+    expect(out).toContain('상태 전체')
     expect(out).toContain('일부 환불됨')
     expect(out).toContain('결제 번호')
     expect(out).toContain('>찾기<')

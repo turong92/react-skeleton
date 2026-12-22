@@ -17,7 +17,7 @@ export const defaultReviewsAdminLabels: ReviewsAdminLabels = {
     title: 'Review moderation',
     caption: 'Reviews to moderate',
     queueLabel: 'Show',
-    queues: { reported: 'Reported', hidden: 'Hidden', all: 'All' },
+    queues: { reported: 'Reported', hidden: 'Hidden', all: 'All reviews' },
     more: 'Show more',
     empty: {
       reported: 'No reports waiting.',

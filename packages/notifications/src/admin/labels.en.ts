@@ -40,7 +40,7 @@ export const defaultBroadcastAdminLabels: BroadcastAdminLabels = {
     empty: 'No announcements yet.',
     loadMore: 'Show more',
     filter: 'Status',
-    allStatuses: 'All',
+    allStatuses: 'All statuses',
     columns: {
       title: 'Title',
       type: 'Type',

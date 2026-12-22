@@ -40,6 +40,13 @@ describe('Avatar', () => {
     expect(renderToStaticMarkup(<Avatar name="Ada" src="/a.png" alt="" />)).toContain('alt=""')
   })
 
+  it('alt="" marks the initials as decoration too — the name beside it is not read twice', () => {
+    const html = renderToStaticMarkup(<Avatar name="Ada Lovelace" alt="" />)
+    expect(html).toContain('aria-hidden="true"')
+    expect(html).not.toContain('role="img"')
+    expect(html).not.toContain('aria-label')
+  })
+
   it('size is a data attribute (no inline pixels)', () => {
     expect(renderToStaticMarkup(<Avatar name="Ada" size="lg" />)).toContain('data-size="lg"')
   })

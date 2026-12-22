@@ -23,6 +23,13 @@ function body(selector: string, within: string): string {
 const value = (text: string, property: string) =>
   text.match(new RegExp(`(?:^|[\\s;])${property}:\\s*([^;]+);`))?.[1].trim()
 const px = (text: string | undefined) => Number(text?.replace('px', ''))
+// 높이를 토큰 변수로 쓰면 tokens.css 의 기본값(첫 선언)으로 푼다
+const tokensCss = css('packages/tokens/tokens.css')
+const token = (ref: string | undefined): string | undefined => {
+  const name = ref?.match(/^var\((--[\w-]+)\)$/)?.[1]
+  if (!name) return ref
+  return token(value(tokensCss, name))
+}
 const visible = (v: string | undefined) => v !== undefined && v !== 'transparent'
 
 type Row = {
@@ -32,6 +39,8 @@ type Row = {
   file: string
   /** 쉬는 상태의 규칙 */
   base: string
+  /** 마우스에서의 최소 높이(기본 44) — 작은 단추 모양인 줄 끝 링크는 36, 거친 포인터에서는 늘 44 */
+  restMin?: number
 }
 
 const ROWS: Row[] = [
@@ -76,6 +85,7 @@ const ROWS: Row[] = [
     dir: 'packages/rewards',
     file: 'packages/rewards/src/admin/shared.module.css',
     base: '.actionLink',
+    restMin: 36,
   },
   {
     name: 'two-factor "open in the app" link',
@@ -97,7 +107,14 @@ describe.each(ROWS.filter((r) => has(r.dir)))('$name affordance', (row) => {
   it('is a bordered box (a visible solid border), at least 44px tall, with a pointer', () => {
     expect(value(rest, 'border')).toMatch(/solid/)
     expect(value(rest, 'border')).not.toMatch(/transparent/)
-    expect(px(value(rest, 'min-height') ?? value(rest, 'height'))).toBeGreaterThanOrEqual(44)
+    expect(px(token(value(rest, 'min-height') ?? value(rest, 'height')))).toBeGreaterThanOrEqual(
+      row.restMin ?? 44,
+    )
+    const coarse = css(row.file).split('@media (pointer: coarse)')[1]
+    const touch = coarse === undefined ? rest : body(row.base, coarse) || rest
+    expect(px(token(value(touch, 'min-height') ?? value(touch, 'height')))).toBeGreaterThanOrEqual(
+      44,
+    )
     expect(value(rest, 'cursor')).toBe('pointer')
   })
 })
@@ -123,11 +140,6 @@ describe.skipIf(!has('packages/ui'))('Button affordance', () => {
   })
 
   // 높이는 토큰 변수다 — 기본값은 tokens.css 에서 푼다
-  const tokens = css('packages/tokens/tokens.css')
-  const token = (ref: string | undefined) => {
-    const name = ref?.match(/^var\((--[\w-]+)\)$/)?.[1]
-    return name ? value(tokens, name) : undefined
-  }
   const height = (text: string) => px(token(value(text, 'min-height')))
 
   it('touch targets: md is at least 44px tall, sm at least 36px (44px on coarse pointers)', () => {
@@ -140,10 +152,11 @@ describe.skipIf(!has('packages/ui'))('Button affordance', () => {
   })
 
   it('the compact heights stay inside AdminShell: 32/28px with a mouse, 44px on coarse pointers', () => {
-    const shell = css('packages/ui/src/AdminShell/AdminShell.module.css')
-    const coarseAt = shell.indexOf('@media (pointer: coarse)')
-    const mouse = body('.shell', shell.slice(0, coarseAt))
-    const touch = body('.shell', shell.slice(coarseAt))
+    // 덮기는 tokens.json 의 scope 가 만든 `[data-admin-shell]` 블록이고, AdminShell 은 그 속성만 단다
+    expect(css('packages/ui/src/AdminShell/AdminShell.tsx')).toContain('data-admin-shell')
+    const coarseAt = tokensCss.indexOf('@media (pointer: coarse)')
+    const mouse = body('[data-admin-shell]', tokensCss.slice(0, coarseAt))
+    const touch = body('[data-admin-shell]', tokensCss.slice(coarseAt))
     const compact = {
       '--button-height': '32px',
       '--button-height-sm': '28px',
@@ -154,6 +167,24 @@ describe.skipIf(!has('packages/ui'))('Button affordance', () => {
       expect(token(value(mouse, name)), name).toBe(size)
       expect(token(value(touch, name)), `${name} (coarse)`).toBe('44px')
     }
+  })
+
+  it('a FilterBar button is as tall as the fields with a mouse, and 44px on coarse pointers', () => {
+    const bar = css('packages/ui/src/FilterBar/FilterBar.module.css')
+    const coarse = bar.split('@media (pointer: coarse)')[1] ?? ''
+    expect(value(body('.controls > button', bar.split('@media')[0]), 'min-height')).toBe(
+      'var(--field-height)',
+    )
+    expect(height(body('.controls > button', coarse))).toBeGreaterThanOrEqual(44)
+  })
+
+  it('tables are compact only inside AdminShell', () => {
+    const [component, scoped] = [
+      body('[data-theme]', tokensCss),
+      body('[data-admin-shell]', tokensCss),
+    ]
+    expect(value(component, '--table-cell-pad-y')).toBe('var(--space-md)')
+    expect(value(scoped, '--table-cell-pad-y')).toBe('var(--space-sm)')
   })
 
   it('every state is distinguishable: hover, active, focus-visible, and a dimmed disabled', () => {

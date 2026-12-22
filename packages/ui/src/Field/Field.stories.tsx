@@ -39,6 +39,15 @@ export const WithHint: Story = {
   },
 }
 
+/** `labelHidden` — 라벨은 화면에서만 감춘다. 입력칸의 이름은 그대로 */
+export const LabelHidden: Story = {
+  args: { labelHidden: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('textbox', { name: 'Email' })).toBeVisible()
+    await expect(canvas.getByText('Email').getBoundingClientRect().width).toBeLessThanOrEqual(1)
+  },
+}
+
 export const Required: Story = {
   args: { required: true },
   play: async ({ canvas }) => {

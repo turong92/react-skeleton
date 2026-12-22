@@ -127,6 +127,15 @@ const PAIRS: Pair[] = [
   // 입력칸 경계는 보여야 한다(3:1)
   { fg: '--field-border', bg: '--field-bg', min: UI, use: 'input boundary' },
   { fg: '--field-border', bg: '--bg', min: UI, use: 'input boundary on the page' },
+  // 어드민 틀 안의 --teal-soft(surface 에 섞은 불투명 색) 위 글자
+  ...['--teal', '--text-strong'].map(
+    (fg): Pair => ({
+      fg,
+      bg: '--admin-shell-accent-soft',
+      min: BODY,
+      use: 'accent text / pills inside the admin shell',
+    }),
+  ),
   // UI 경계 · 포커스
   { fg: '--teal', bg: '--surface', min: UI, use: 'focus border' },
   { fg: '--teal', bg: '--bg', min: UI, use: 'focus border' },

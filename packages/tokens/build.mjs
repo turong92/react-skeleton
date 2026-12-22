@@ -191,7 +191,35 @@ export function resolveTokens(json) {
       }
     }
   }
-  return Object.assign(tokens, { groups, themes })
+  return Object.assign(tokens, { groups, themes, scopes: readScopes(json, byPath) })
+}
+
+/*
+ * 범위 덮기 — `component.<부품>.$extensions.skeleton.scope = { attribute, set, coarse? }`. 그 부품이 `attribute` 를 단
+ * 요소 안에서만 다른 토큰의 값을 바꾼다. set(과 거친 포인터에서 다시 덮는 coarse)은 「덮을 토큰 경로 → 참조 하나」다.
+ * 화면 · 부품 CSS 는 `--이름` 을 선언하지 않는다(tests/tokens.wiring.test.ts) — 덮는 곳도 생성물 하나다.
+ */
+function readScopes(json, byPath) {
+  return Object.entries(json.component ?? {}).flatMap(([part, node]) => {
+    const scope = node?.$extensions?.[EXT]?.scope
+    if (!scope) return []
+    const fail = (why) => {
+      throw new Error(`component.${part} scope: ${why}`)
+    }
+    if (!/^data-[a-z][a-z0-9-]*$/.test(scope.attribute ?? ''))
+      fail(`attribute must be data-<name>, got ${JSON.stringify(scope.attribute)}`)
+    const rows = (values) =>
+      Object.entries(values ?? {}).map(([target, raw]) => {
+        const ref = /^\{([^{}]+)\}$/.exec(raw)?.[1]
+        for (const path of [target, ref]) {
+          const token = byPath.get(path)
+          if (!token || token.layer === 'primitive')
+            fail(`${target}: "${path ?? raw}" is not a semantic or component token`)
+        }
+        return [byPath.get(target).cssName, byPath.get(ref).cssName]
+      })
+    return [{ attribute: scope.attribute, set: rows(scope.set), coarse: rows(scope.coarse) }]
+  })
 }
 
 function renderCss(tokens) {
@@ -266,6 +294,15 @@ function renderCss(tokens) {
     )
     groupBlock((t) => t.value, '  ', 'component')
     lines.push('}')
+  }
+  for (const { attribute, set, coarse } of tokens.scopes) {
+    const block = (rows, indent) => [
+      `${indent}[${attribute}] {`,
+      ...rows.map(([name, ref]) => `${indent}  ${name}: var(${ref});`),
+      `${indent}}`,
+    ]
+    lines.push('', `/* scope — overrides inside [${attribute}] only */`, ...block(set, ''))
+    if (coarse.length) lines.push('', '@media (pointer: coarse) {', ...block(coarse, '  '), '}')
   }
   return `${lines.join('\n')}\n`
 }

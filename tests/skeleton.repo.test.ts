@@ -144,6 +144,7 @@ describe('the skeleton repo', () => {
       .filter((f) => f.path.endsWith('.stories.tsx'))
       .map((f) => f.path)
     expect(stories.sort()).toEqual([
+      'src/patterns/AdminShellPage.stories.tsx',
       'src/patterns/DashboardPage.stories.tsx',
       'src/patterns/DetailPage.stories.tsx',
       'src/patterns/ForbiddenPage.stories.tsx',

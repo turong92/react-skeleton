@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Badge } from '../Badge/Badge'
 import { Button } from '../Button/Button'
 import { Drawer } from '../Drawer/Drawer'
@@ -65,6 +65,16 @@ export function AdminShell({
 }: AdminShellProps) {
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
+  // 서랍을 연 채 창을 넓히면 왼쪽 메뉴가 비어 있다 — 넓어지면 서랍을 닫는다(폭은 module.css 와 같은 값)
+  useEffect(() => {
+    if (!open) return
+    const narrow = window.matchMedia?.('(max-width: 48rem)')
+    const onChange = (e: MediaQueryListEvent) => {
+      if (!e.matches) setOpen(false)
+    }
+    narrow?.addEventListener('change', onChange)
+    return () => narrow?.removeEventListener('change', onChange)
+  }, [open])
   const menu = (
     <>
       {switcher && <div className={styles.switcher}>{switcher}</div>}
@@ -112,7 +122,7 @@ export function AdminShell({
     </>
   )
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-admin-shell>
       <div className={styles.rail}>{!open && menu}</div>
       <div className={styles.main}>
         <header className={styles.head} data-empty={header ? undefined : true}>

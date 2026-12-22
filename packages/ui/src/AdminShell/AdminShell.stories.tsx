@@ -56,7 +56,7 @@ const meta = {
     switcher: <strong>Acme Admin</strong>,
     user: (
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
-        <Avatar name="Sam Lee" size="sm" />
+        <Avatar name="Sam Lee" size="sm" alt="" />
         <span>Sam Lee</span>
       </div>
     ),

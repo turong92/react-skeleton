@@ -3,7 +3,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--button-height-touch);
+  min-height: var(--button-height-sm);
   padding: 0 var(--space-md);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
@@ -15,6 +15,12 @@
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .actionLink {
+    min-height: var(--button-height-touch);
+  }
 }
 
 .actionLink:hover {

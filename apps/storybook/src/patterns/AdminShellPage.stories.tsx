@@ -69,7 +69,7 @@ function AccountsPage(props: {
       rowHeader: true,
       render: (account) => (
         <span style={row}>
-          <Avatar name={account.name} size="sm" />
+          <Avatar name={account.name} size="sm" alt="" />
           <span>
             {account.name}
             <br />

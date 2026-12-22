@@ -9,7 +9,13 @@ const workspaces = loadWorkspaces()
 const tokensCss =
   workspaces.find((w) => w.dir === 'packages/tokens')?.files.find((f) => f.path === 'tokens.css')
     ?.text ?? ''
-const componentBlock = tokensCss.slice(Math.max(0, tokensCss.indexOf('/* component')))
+// 범위 덮기(`/* scope`)는 component 절 뒤에 온다 — 거기서 참조한 부품 토큰도 화면을 바꾸는 손잡이다
+const scopeStart = tokensCss.indexOf('/* scope')
+const scopeCss = scopeStart < 0 ? '' : tokensCss.slice(scopeStart)
+const componentBlock = tokensCss.slice(
+  Math.max(0, tokensCss.indexOf('/* component')),
+  scopeStart < 0 ? undefined : scopeStart,
+)
 const declared = [...componentBlock.matchAll(/^ {2}(--[a-z0-9-]+):/gm)].map((m) => m[1])
 const ui = workspaces.find((w) => w.dir === 'packages/ui')
 const uiModules = (ui?.files ?? []).filter((f) => f.path.endsWith('.module.css'))
@@ -29,7 +35,7 @@ describe.skipIf(!ui)('component tokens', () => {
   })
 
   it.each(declared)('%s is used by @skeleton/ui CSS', (name) => {
-    expect(uiCss).toContain(`var(${name})`)
+    expect(uiCss + scopeCss).toContain(`var(${name})`)
   })
 
   it('surfaces that can blur read their backdrop handle', () => {

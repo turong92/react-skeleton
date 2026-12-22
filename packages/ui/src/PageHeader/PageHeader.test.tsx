@@ -20,12 +20,17 @@ describe('PageHeader', () => {
     expect(html.indexOf('<h1')).toBeLessThan(html.indexOf('New'))
   })
 
-  it('puts a badge beside the title, outside the h1, and a chevron before the back link', () => {
-    const html = renderToStaticMarkup(
-      <PageHeader title="Acme" badge={<b>Active</b>} back={<a href="/">Back</a>} />,
-    )
+  it('puts a badge beside the title, outside the h1', () => {
+    const html = renderToStaticMarkup(<PageHeader title="Acme" badge={<b>Active</b>} />)
     expect(html).toMatch(/<h1[^>]*>Acme<\/h1><b>Active<\/b>/)
-    expect(html).toMatch(/data-icon="chevron-left"[\s\S]*Back/)
+  })
+
+  it('draws a chevron before the back link only when backIcon is on', () => {
+    const back = <a href="/">Back</a>
+    const plain = renderToStaticMarkup(<PageHeader title="T" back={back} />)
+    expect(plain).not.toContain('data-icon')
+    const withIcon = renderToStaticMarkup(<PageHeader title="T" back={back} backIcon />)
+    expect(withIcon).toMatch(/data-icon="chevron-left"[\s\S]*Back/)
   })
 
   it('has no description, back or actions wrapper when none is given', () => {

@@ -290,7 +290,7 @@
   --card-backdrop: none;
 
   /* Component · Table */
-  --table-cell-pad-y: var(--space-sm);
+  --table-cell-pad-y: var(--space-md);
   --table-head-bg: var(--surface-alt);
   --table-line: var(--border-subtle);
 
@@ -303,7 +303,7 @@
   --admin-shell-rail-muted: var(--text-muted);
   --admin-shell-rail-active-bg: color-mix(in srgb, var(--teal) 8%, transparent);
   --admin-shell-rail-active-mark: var(--teal);
-  --admin-shell-accent-soft: color-mix(in srgb, var(--teal) 14%, var(--surface));
+  --admin-shell-accent-soft: color-mix(in srgb, var(--teal) 10%, var(--surface));
   --admin-shell-accent-wash: color-mix(in srgb, var(--teal) 8%, transparent);
   --admin-shell-font-size: 14px;
   --admin-shell-title-size: var(--font-size-heading);
@@ -364,4 +364,28 @@
 
   /* Component · Skeleton */
   --skeleton-bg: var(--surface-muted);
+}
+
+/* scope — overrides inside [data-admin-shell] only */
+[data-admin-shell] {
+  --teal-wash: var(--admin-shell-accent-wash);
+  --teal-soft: var(--admin-shell-accent-soft);
+  --button-hover-wash: var(--admin-shell-accent-wash);
+  --choice-selected-bg: var(--admin-shell-accent-wash);
+  --field-focus-ring: var(--admin-shell-accent-soft);
+  --card-shadow: var(--admin-shell-card-shadow);
+  --button-height: var(--admin-shell-control-height);
+  --button-height-sm: var(--admin-shell-control-height-sm);
+  --button-height-menu: var(--admin-shell-control-height-sm);
+  --field-height: var(--admin-shell-control-height);
+  --table-cell-pad-y: var(--space-sm);
+}
+
+@media (pointer: coarse) {
+  [data-admin-shell] {
+    --button-height: var(--button-height-touch);
+    --button-height-sm: var(--button-height-touch);
+    --button-height-menu: var(--button-height-touch);
+    --field-height: var(--button-height-touch);
+  }
 }

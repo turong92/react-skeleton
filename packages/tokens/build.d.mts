@@ -48,7 +48,14 @@ export interface TokenGroup {
   note: string
 }
 
-export type Tokens = Token[] & { groups: TokenGroup[]; themes: Theme[] }
+/** 범위 덮기 한 벌 — `[attribute]` 안에서만 `[덮는 --이름, 참조 --이름]`. coarse 는 거친 포인터에서 다시 덮는 것 */
+export interface Scope {
+  attribute: string
+  set: [string, string][]
+  coarse: [string, string][]
+}
+
+export type Tokens = Token[] & { groups: TokenGroup[]; themes: Theme[]; scopes: Scope[] }
 
 export function resolveTokens(json: unknown): Tokens
 

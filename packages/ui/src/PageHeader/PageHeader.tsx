@@ -10,17 +10,20 @@ export type PageHeaderProps = {
   actions?: ReactNode
   /** 제목 위 자리 — 돌아가기 링크 */
   back?: ReactNode
+  /** `back` 앞에 꺾쇠를 그린다 — 링크 글에 화살표(`←`)가 없을 때 켠다 */
+  backIcon?: boolean
   /** 제목 옆 자리 — 상태 `<Badge>` */
   badge?: ReactNode
 }
 
 /** 화면의 첫 줄: 돌아가기 · 제목 · 설명 · 액션 */
-export function PageHeader({ title, description, actions, back, badge }: PageHeaderProps) {
+export function PageHeader(props: PageHeaderProps) {
+  const { title, description, actions, back, backIcon = false, badge } = props
   return (
     <header className={styles.header}>
       {back && (
         <div className={styles.back}>
-          <Icon name="chevron-left" />
+          {backIcon && <Icon name="chevron-left" />}
           {back}
         </div>
       )}

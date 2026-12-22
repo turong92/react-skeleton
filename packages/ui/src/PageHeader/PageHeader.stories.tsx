@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
+import { Badge } from '../Badge/Badge'
 import { Button } from '../Button/Button'
 import { PageHeader } from './PageHeader'
 
@@ -39,6 +40,28 @@ export const WithActionsAndBack: Story = {
     await userEvent.tab()
     await expect(canvas.getByRole('button', { name: 'Export' })).toHaveFocus()
     await expect(canvas.getByRole('button', { name: 'New note' })).toBeVisible()
+  },
+}
+
+/** `badge` 는 제목 옆에 — 제목(`h1`)의 이름에는 들어가지 않는다 */
+export const WithBadge: Story = {
+  args: { badge: <Badge tone="success">Published</Badge> },
+  play: async ({ canvas }) => {
+    const heading = canvas.getByRole('heading', { level: 1, name: 'Notes' })
+    const badge = canvas.getByText('Published')
+    await expect(heading).not.toContainElement(badge)
+    await expect(badge.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      heading.getBoundingClientRect().right,
+    )
+  },
+}
+
+/** 링크 글에 화살표가 없으면 `backIcon` 으로 꺾쇠를 켠다 */
+export const BackWithIcon: Story = {
+  args: { back: <a href="#notes">All notes</a>, backIcon: true },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole('link', { name: 'All notes' })).toBeVisible()
+    await expect(canvasElement.querySelector('[data-icon="chevron-left"]')).toBeVisible()
   },
 }
 

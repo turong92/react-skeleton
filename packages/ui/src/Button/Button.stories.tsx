@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn } from 'storybook/test'
+import { Icon } from '../Icon/Icon'
 import { Button } from './Button'
 
 /**
@@ -101,6 +102,18 @@ export const AriaDisabledLooksDisabledAndIgnoresHover: Story = {
     const resting = getComputedStyle(button).backgroundColor
     await userEvent.hover(button)
     await expect(getComputedStyle(button).backgroundColor).toBe(resting)
+  },
+}
+
+/** 글 앞의 `icon` 은 장식 — 단추의 이름은 글 그대로다 */
+export const WithIcon: Story = {
+  args: { icon: <Icon name="search" /> },
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole('button', { name: 'Save' })
+    await expect(button.querySelector('[data-icon="search"]')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    )
   },
 }
 

@@ -6,7 +6,7 @@ export type AvatarProps = {
   /** 사람 이름 — 사진이 없으면 머리글자, 접근 가능한 이름은 항상 이것 */
   name: string
   src?: string
-  /** 사진의 `alt`(기본 이름). 이름이 옆에 이미 보이면 `""` */
+  /** 사진의 `alt`(기본 이름). 이름이 옆에 이미 보이면 `""` — 머리글자도 장식이 되어 읽지 않는다 */
   alt?: string
   size?: 'sm' | 'md' | 'lg'
   className?: string
@@ -27,8 +27,7 @@ export function Avatar({ name, src, alt, size = 'md', className }: AvatarProps) 
       className={classes}
       data-size={size}
       data-tone={toneOf(name)}
-      role="img"
-      aria-label={name}
+      {...(alt === '' ? { 'aria-hidden': true } : { role: 'img', 'aria-label': name })}
     >
       <span aria-hidden="true">{initialsOf(name)}</span>
     </span>

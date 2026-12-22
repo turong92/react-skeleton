@@ -93,7 +93,7 @@ export interface Rgba {
   a: number
 }
 
-/** `#rgb` · `#rrggbb` · `rgb(…)` · `rgba(…)` (쉼표 꼴) · `color-mix(in srgb, <색> N%, transparent)` */
+/** `#rgb` · `#rrggbb` · `rgb(…)` · `rgba(…)` (쉼표 꼴) · `color-mix(in srgb, <색> N%, transparent | <색>)` */
 export function parseColor(text: string): Rgba {
   const value = text.trim()
   const mix = /^color-mix\(in srgb,\s*(.+?)\s+([\d.]+)%,\s*transparent\)$/i.exec(value)
@@ -101,6 +101,9 @@ export function parseColor(text: string): Rgba {
     const base = parseColor(mix[1])
     return { ...base, a: (base.a * +mix[2]) / 100 }
   }
+  // 불투명한 두 색 섞기 — `color-mix(in srgb, <색> N%, <색>)`
+  const blend = /^color-mix\(in srgb,\s*(.+?)\s+([\d.]+)%,\s*(.+?)\)$/i.exec(value)
+  if (blend) return over({ ...parseColor(blend[1]), a: +blend[2] / 100 }, parseColor(blend[3]))
   const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value)
   if (hex) {
     const h = hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join('') : hex[1]

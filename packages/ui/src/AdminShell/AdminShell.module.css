@@ -1,17 +1,8 @@
+/*
+ * 틀 안에서만 달라지는 토큰(강조 바탕 · 촘촘한 높이 · 표 여백)은 tokens.json 의 `component.admin-shell` scope 가
+ * `[data-admin-shell]` 블록으로 만든다 — 여기서는 `--이름` 을 선언하지 않는다
+ */
 .shell {
-  /* 틀 안의 강조 바탕 · 면 그림자 — 강조색(--teal) 하나를 따라간다 */
-  --teal-wash: var(--admin-shell-accent-wash);
-  --teal-soft: var(--admin-shell-accent-soft);
-  --button-hover-wash: var(--admin-shell-accent-wash);
-  --choice-selected-bg: var(--admin-shell-accent-wash);
-  --field-focus-ring: var(--admin-shell-accent-soft);
-  --card-shadow: var(--admin-shell-card-shadow);
-  /* 촘촘한 높이는 틀 안에서만 — 공개 화면의 단추 · 입력칸은 기본값 그대로 */
-  --button-height: var(--admin-shell-control-height);
-  --button-height-sm: var(--admin-shell-control-height-sm);
-  --button-height-menu: var(--admin-shell-control-height-sm);
-  --field-height: var(--admin-shell-control-height);
-
   display: grid;
   grid-template-columns: var(--admin-shell-rail-width) minmax(0, 1fr);
   min-height: 100vh;
@@ -156,15 +147,6 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-@media (pointer: coarse) {
-  .shell {
-    --button-height: var(--button-height-touch);
-    --button-height-sm: var(--button-height-touch);
-    --button-height-menu: var(--button-height-touch);
-    --field-height: var(--button-height-touch);
-  }
 }
 
 @media (max-width: 48rem) {

@@ -276,7 +276,7 @@ Button 과 버튼 모양 부품(CopyButton · Pagination · RowMenu 단추 · Di
 
 | token | light | dark | reference | purpose |
 |---|---|---|---|---|
-| `--table-cell-pad-y` | `8px` | = | `--space-sm` | 칸 위아래 여백 |
+| `--table-cell-pad-y` | `12px` | = | `--space-md` | 칸 위아래 여백(어드민 틀 안에서는 space-sm) |
 | `--table-head-bg` | `#fbfcfb` | `#131a17` | `--surface-alt` | 머리 줄 바탕 |
 | `--table-line` | `#e6ece8` | `#202a25` | `--border-subtle` | 가로줄 |
 
@@ -294,7 +294,7 @@ Table.
 | `--admin-shell-rail-muted` | `#69706c` | `#9aa6a0` | `--text-muted` | 묶음 제목 |
 | `--admin-shell-rail-active-bg` | `color-mix(in srgb, #0f766e 8%, transparent)` | `color-mix(in srgb, #5cd6c6 8%, transparent)` | `color-mix(in srgb, var(--teal) 8%, transparent)` | 현재 메뉴 바탕 |
 | `--admin-shell-rail-active-mark` | `#0f766e` | `#5cd6c6` | `--teal` | 현재 메뉴 표시선 · 글자 |
-| `--admin-shell-accent-soft` | `color-mix(in srgb, #0f766e 14%, #ffffff)` | `color-mix(in srgb, #5cd6c6 14%, #161d1a)` | `color-mix(in srgb, var(--teal) 14%, var(--surface))` | 틀 안의 --teal-soft(포커스 링 · 눌린 바탕) |
+| `--admin-shell-accent-soft` | `color-mix(in srgb, #0f766e 10%, #ffffff)` | `color-mix(in srgb, #5cd6c6 10%, #161d1a)` | `color-mix(in srgb, var(--teal) 10%, var(--surface))` | 틀 안의 --teal-soft(포커스 링 · 눌린 바탕) |
 | `--admin-shell-accent-wash` | `color-mix(in srgb, #0f766e 8%, transparent)` | `color-mix(in srgb, #5cd6c6 8%, transparent)` | `color-mix(in srgb, var(--teal) 8%, transparent)` | 틀 안의 --teal-wash(hover · 고른 바탕) |
 | `--admin-shell-font-size` | `14px` | = | `14px` | 틀 안 기본 글자 |
 | `--admin-shell-title-size` | `20px` | = | `--font-size-heading` | 화면 제목(h1) |

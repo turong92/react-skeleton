@@ -7,6 +7,45 @@ import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import { build, check, main, resolveTokens } from '../build.mjs'
 
+describe('scoped overrides — component.<part>.$extensions.skeleton.scope', () => {
+  type Scope = { attribute: string; set: Record<string, string>; coarse?: Record<string, string> }
+  const scoped = (scope: Scope) => ({
+    ...fixture(),
+    component: {
+      shell: {
+        $extensions: { skeleton: { title: 'Shell', scope } },
+        tint: { $value: '{semantic.accent.brand}', $type: 'color' },
+      },
+    },
+  })
+  const scope = {
+    attribute: 'data-shell',
+    set: { 'semantic.surface.card': '{component.shell.tint}' },
+    coarse: { 'semantic.surface.card': '{semantic.accent.brand}' },
+  }
+
+  it('writes an attribute block (and a coarse-pointer one) that overrides those variables', () => {
+    const { css } = build({ root: sandbox(scoped(scope)).root, write: false })
+    expect(css).toContain('[data-shell] {\n  --card: var(--shell-tint);\n}')
+    expect(css).toContain(
+      '@media (pointer: coarse) {\n  [data-shell] {\n    --card: var(--brand);\n  }\n}',
+    )
+    expect(css.indexOf('[data-shell] {')).toBeGreaterThan(css.indexOf('[data-theme] {'))
+  })
+
+  it.each([
+    [
+      'an unknown target',
+      { ...scope, set: { 'semantic.surface.nope': '{semantic.accent.brand}' } },
+    ],
+    ['a missing reference', { ...scope, set: { 'semantic.surface.card': '{semantic.nope}' } }],
+    ['a raw value', { ...scope, coarse: { 'semantic.surface.card': '#000000' } }],
+    ['a bad attribute', { ...scope, attribute: '.shell' }],
+  ])('throws on %s', (_name, bad) => {
+    expect(() => resolveTokens(scoped(bad))).toThrow(/scope/)
+  })
+})
+
 /*
  * 생성기(design/tokens/build.mjs) 동작 — 작은 가짜 정본으로 잰다. 실제 tokens.json 과 생성물의 일치는 tokens.test.ts.
  */

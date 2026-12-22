@@ -674,9 +674,12 @@ describe('operator tools (opt-in @skeleton/auth/admin)', () => {
     await page.goto(`${baseUrl}/admin/accounts`)
     await pwExpect(page.getByRole('table', { name: auth.adminCaption })).toBeVisible()
     await page.getByLabel(auth.adminSearch).fill('user@example.com') // 목록은 쪽으로 나뉜다 — 검색으로 찾는다
-    await pwExpect(page.getByText('user@example.com', { exact: true })).toBeVisible()
+    // 이메일 칸은 행 머리다 — 역할 · 이름으로 찾는다(글자로 찾으면 낭독에서 뺀 아바타 머리글자가 같은 요소에 붙어 온다)
+    await pwExpect(
+      page.getByRole('rowheader', { name: 'user@example.com', exact: true }),
+    ).toBeVisible()
     await page.getByLabel(auth.adminSearch).fill(emailNext)
-    await pwExpect(page.getByText(emailNext)).toBeVisible()
+    await pwExpect(page.getByRole('rowheader', { name: emailNext, exact: true })).toBeVisible()
     await pwExpect(
       page.getByRole('row', { name: new RegExp(emailNext) }).getByText(auth.adminStatus.DELETED),
     ).toBeVisible()

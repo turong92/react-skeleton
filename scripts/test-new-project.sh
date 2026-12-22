@@ -167,7 +167,7 @@ check "README 에 남은 패키지 표와 다음 단계 명령이 있다" bash -
 STORIES="$(cd "$A" && find packages apps -name '*.stories.tsx' -not -path '*/node_modules/*' | sort | tr '\n' ' ')"
 check "남은 패키지(ui · theme · auth · time)의 스토리가 따라온다" bash -c "test -f '$A/packages/ui/src/Button/Button.stories.tsx' && test -f '$A/packages/theme/src/ThemeToggle.stories.tsx' && test -f '$A/packages/auth/src/RequireAuth.stories.tsx' && test -f '$A/packages/time/src/formats.stories.tsx'"
 check "지운 패키지(notifications · storage · captcha-turnstile · board · i18n)의 스토리는 없다" bash -c "! echo '$STORIES' | grep -qE 'notifications|storage|captcha-turnstile|packages/board|packages/i18n'"
-check "Patterns 7개(대시보드 · 목록 · 폼 · 상세 · 로그인 · 403 · 설정)와 토큰 문서가 따라온다" bash -c "ls '$A/apps/storybook/src/patterns/' | grep -c stories | grep -q '^7$' && test -f '$A/apps/storybook/src/tokens/Tokens.stories.tsx'"
+check "Patterns 8개(대시보드 · 목록 · 폼 · 상세 · 로그인 · 403 · 설정 · 어드민 틀)와 토큰 문서가 따라온다" bash -c "ls '$A/apps/storybook/src/patterns/' | grep -c stories | grep -q '^8$' &&test -f '$A/apps/storybook/src/tokens/Tokens.stories.tsx'"
 check "docs/ui-catalog.md 는 남은 스토리만 적는다 (적힌 경로가 모두 있다)" bash -c "test -f '$A/docs/ui-catalog.md' && grep -oE '\`(packages|apps)/[^\` ]+\.stories\.tsx\`' '$A/docs/ui-catalog.md' | tr -d '\`' | while read -r f; do test -f '$A/'\$f || { echo missing \$f; exit 1; }; done"
 check "AGENTS.md 에 에이전트 안내(스토리 먼저 · Patterns 목록)가 따라온다" bash -c "grep -q 'Storybook' '$A/AGENTS.md' && grep -q 'apps/storybook/src/patterns/ListPage.stories.tsx' '$A/AGENTS.md' && grep -q 'ui-catalog.md' '$A/AGENTS.md'"
 check "날 요소 · 인라인 값 막는 ESLint 규칙과 그 테스트가 따라온다" bash -c "grep -q 'UI_ONLY' '$A/eslint.config.js' && test -f '$A/tests/eslint.uiOnly.test.ts' && test -f '$A/tests/stories.test.ts'"

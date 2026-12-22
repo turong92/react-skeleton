@@ -1,0 +1,3538 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>어드민 시안 A 장부, Acme 운영 도구</title>
+    <meta
+      name="description"
+      content="Acme 어드민 방향 A 장부 시안: 운영 대시보드, 계정 목록, 작업 상세, 문의 상세."
+    />
+    <style>
+      /* Hallmark · shape: app screen · genre: modern-minimal · theme: skeleton-teal-ledger · posture: restrained · scope: app · v2.0.0 */
+      /* critique: 방향 A 장부. 기존 청록(--teal)과 초록기 회색, Avenir Next / IBM Plex Sans KR을 유지하며 카드와 그림자를 덜어내고 1px 구분선과 촘촘한 표 중심 밀도로 정리했다. */
+
+      :root,
+      [data-theme='light'] {
+        color-scheme: light;
+
+        /* Surface (skeleton tokens) */
+        --bg: #f5f7f6;
+        --surface: #ffffff;
+        --surface-alt: #fbfcfb;
+        --surface-muted: #eef2f0;
+        --surface-sunken: #eff4f1;
+        --code-bg: #e7ece9;
+        --header-bg: rgba(255, 255, 255, 0.92);
+        --inverse: #17201c;
+        --on-inverse: #ffffff;
+
+        /* Text */
+        --text: #2a2d2b;
+        --text-muted: #69706c;
+        --text-strong: #111413;
+
+        /* Border */
+        --border: #d8dfda;
+        --border-strong: #b9c4bd;
+        --border-subtle: #e6ece8; /* NEW: 표 가로줄과 그래프 눈금용 옅은 1px 선 */
+
+        /* Accent and status */
+        --teal: #0f766e;
+        --teal-soft: #dff5f0;
+        --teal-wash: rgba(15, 118, 110, 0.08);
+        --amber: #975c0f;
+        --amber-soft: #fff0d5;
+        --red: #b33b2e;
+        --red-soft: #ffe2de;
+        --red-border: #f5b5ad;
+
+        /* Effect */
+        --shadow: 0 10px 28px rgba(17, 20, 19, 0.1), 0 1px 3px rgba(17, 20, 19, 0.06);
+        --stage-bg: #e8edea; /* NEW: 1280x800 화면 틀 바깥 시안 바탕 */
+
+        /* Font */
+        --sans:
+          'Avenir Next', 'IBM Plex Sans KR', 'Noto Sans KR', ui-sans-serif, system-ui, sans-serif;
+        --mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, ui-monospace, monospace;
+
+        /* Spacing (4px grid) */
+        --space-xs: 4px;
+        --space-sm: 8px;
+        --space-md: 12px;
+        --space-lg: 16px;
+        --space-xl: 20px;
+        --space-2xl: 24px;
+        --space-3xl: 32px;
+
+        /* Radius */
+        --radius-sm: 4px;
+        --radius-md: 6px;
+        --radius-lg: 8px;
+        --radius-full: 9999px;
+
+        /* Type scale */
+        --font-size-caption: 12px;
+        --font-size-small: 13px;
+        --font-size-dense: 14px; /* NEW: 어드민 장부 기본 본문 크기(13~14px) */
+        --font-size-body: 15px;
+        --font-size-subheading: 16px;
+        --font-size-heading: 20px;
+        --font-size-title: 28px;
+        --line-height-tight: 1.2;
+        --line-height-snug: 1.35;
+        --line-height-normal: 1.5;
+
+        /* Layout & control sizing */
+        --sidebar-w: 232px; /* NEW: 왼쪽 메뉴 고정 폭 */
+        --detail-aside-w: 280px; /* NEW: 상세 화면 오른쪽 속성 폭 */
+        --control-h: 32px; /* NEW: 데스크톱 기본 컨트롤 높이 */
+        --control-h-sm: 28px; /* NEW: 표 안 컨트롤 높이 */
+        --control-h-touch: 44px; /* NEW: 거친 포인터 최소 터치 높이 */
+        --row-h: 44px; /* NEW: 표 기본 줄 높이 */
+        --dur-micro: 120ms; /* NEW: 상태 전환 시간 */
+        --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); /* NEW: 상태 전환 곡선 */
+      }
+
+      [data-theme='dark'] {
+        color-scheme: dark;
+
+        /* Surface */
+        --bg: #0f1412;
+        --surface: #161d1a;
+        --surface-alt: #131a17;
+        --surface-muted: #1d2622;
+        --surface-sunken: #0b100e;
+        --code-bg: #212b27;
+        --header-bg: rgba(15, 20, 18, 0.88);
+        --inverse: #e7ece9;
+        --on-inverse: #111413;
+
+        /* Text */
+        --text: #d8dfda;
+        --text-muted: #9aa6a0;
+        --text-strong: #f5f7f6;
+
+        /* Border */
+        --border: #2b3631;
+        --border-strong: #3d4a44;
+        --border-subtle: #202a25;
+
+        /* Accent and status */
+        --teal: #5cd6c6;
+        --teal-soft: #12332f;
+        --teal-wash: rgba(92, 214, 198, 0.1);
+        --amber: #e0a24a;
+        --amber-soft: #3a2b12;
+        --red: #f08a7e;
+        --red-soft: #3d1f1b;
+        --red-border: #7a3a33;
+
+        /* Effect */
+        --shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.35);
+        --stage-bg: #090c0b;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        overflow-x: clip;
+        background: var(--stage-bg);
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: var(--font-size-dense);
+        line-height: var(--line-height-normal);
+        -webkit-font-smoothing: antialiased;
+        scroll-padding-top: var(--space-3xl);
+      }
+
+      ::selection {
+        background: var(--teal-soft);
+        color: var(--text-strong);
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--teal);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .svg-defs {
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+      }
+
+      .icon {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        display: inline-block;
+        vertical-align: middle;
+      }
+
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mono {
+        font-family: var(--mono);
+      }
+
+      /* Top showcase jump bar */
+      .showcase-bar {
+        position: sticky;
+        top: 0;
+        z-index: 200;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: var(--space-sm) var(--space-lg);
+      }
+
+      .showcase-bar-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-md);
+        flex-wrap: wrap;
+      }
+
+      .showcase-title {
+        font-size: var(--font-size-small);
+        font-weight: 600;
+        color: var(--text-strong);
+        margin: 0;
+      }
+
+      .showcase-links {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xs);
+        flex-wrap: wrap;
+      }
+
+      .showcase-link {
+        display: inline-flex;
+        align-items: center;
+        height: var(--control-h);
+        padding: 0 var(--space-md);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        color: var(--text);
+        font-size: var(--font-size-small);
+        font-weight: 500;
+        text-decoration: none;
+        transition:
+          background-color var(--dur-micro) var(--ease-out),
+          border-color var(--dur-micro) var(--ease-out);
+      }
+
+      .showcase-link:hover {
+        background: var(--surface-muted);
+        border-color: var(--border-strong);
+        color: var(--text-strong);
+      }
+
+      /* Stage stack for the 4 screens */
+      .stage {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: var(--space-2xl) var(--space-lg) var(--space-3xl);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3xl);
+      }
+
+      /* Each 1280x800 app screen frame */
+      .screen {
+        container-type: inline-size;
+        container-name: screen;
+        width: 100%;
+        min-height: 800px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        display: grid;
+        grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+        overflow: visible;
+      }
+
+      /* Sidebar (232px, --bg) */
+      .sidebar {
+        background: var(--bg);
+        border-right: 1px solid var(--border);
+        border-top-left-radius: var(--radius-md);
+        border-bottom-left-radius: var(--radius-md);
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .sidebar-top {
+        padding: var(--space-md);
+        border-bottom: 1px solid var(--border);
+      }
+
+      /* App switcher popover via native <details> */
+      .app-switcher {
+        position: relative;
+      }
+
+      .app-switcher summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-sm);
+        height: var(--control-h);
+        padding: 0 var(--space-sm);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        color: var(--text-strong);
+        font-size: var(--font-size-small);
+        font-weight: 600;
+        cursor: pointer;
+        user-select: none;
+        transition:
+          border-color var(--dur-micro) var(--ease-out),
+          background-color var(--dur-micro) var(--ease-out);
+      }
+
+      .app-switcher summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .app-switcher summary:hover {
+        border-color: var(--border-strong);
+        background: var(--surface-alt);
+      }
+
+      .app-switcher-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-sm);
+        min-width: 0;
+      }
+
+      .app-mark {
+        width: 20px;
+        height: 20px;
+        border-radius: var(--radius-sm);
+        background: var(--inverse);
+        color: var(--on-inverse);
+        font-size: var(--font-size-caption);
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .app-switcher-menu {
+        position: absolute;
+        top: calc(100% + var(--space-xs));
+        left: 0;
+        right: 0;
+        z-index: 120;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow);
+        padding: var(--space-xs);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xs);
+      }
+
+      .app-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: var(--control-h);
+        padding: 0 var(--space-sm);
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: var(--font-size-small);
+        text-align: left;
+        cursor: pointer;
+        width: 100%;
+        transition: background-color var(--dur-micro) var(--ease-out);
+      }
+
+      .app-option:hover {
+        background: var(--surface-muted);
+        color: var(--text-strong);
+      }
+
+      .app-option[aria-current='true'] {
+        background: var(--teal-wash);
+        color: var(--teal);
+        font-weight: 600;
+      }
+
+      /* Sidebar Navigation */
+      .sidebar-nav {
+        flex: 1;
+        padding: var(--space-md) var(--space-sm);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-lg);
+      }
+
+      .nav-group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xs);
+      }
+
+      .nav-group-label {
+        padding: 0 var(--space-sm);
+        margin: 0 0 var(--space-xs);
+        font-size: var(--font-size-caption);
+        font-weight: 500;
+        color: var(--text-muted);
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-sm);
+        height: var(--control-h);
+        padding: 0 var(--space-sm);
+        border-radius: var(--radius-md);
+        color: var(--text);
+        font-size: var(--font-size-small);
+        font-weight: 500;
+        text-decoration: none;
+        border-left: 2px solid transparent;
+        transition:
+          background-color var(--dur-micro) var(--ease-out),
+          color var(--dur-micro) var(--ease-out);
+      }
+
+      .nav-item:hover {
+        background: var(--surface-muted);
+        color: var(--text-strong);
+      }
+
+      .nav-item[aria-current='page'] {
+        background: var(--teal-wash);
+        color: var(--teal);
+        font-weight: 600;
+        border-left-color: var(--teal);
+      }
+
+      .nav-item-main {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-sm);
+        min-width: 0;
+      }
+
+      .nav-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 var(--space-xs);
+        border-radius: var(--radius-full);
+        background: var(--amber-soft);
+        color: var(--amber);
+        font-size: var(--font-size-caption);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .sidebar-footer {
+        padding: var(--space-md);
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-sm);
+      }
+
+      .me-info {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        min-width: 0;
+      }
+
+      .me-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .me-name {
+        font-size: var(--font-size-small);
+        font-weight: 600;
+        color: var(--text-strong);
+        line-height: var(--line-height-tight);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .me-email {
+        font-size: var(--font-size-caption);
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Main white surface pane */
+      .main-pane {
+        background: var(--surface);
+        border-top-right-radius: var(--radius-md);
+        border-bottom-right-radius: var(--radius-md);
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      /* Mobile drawer header (hidden on desktop container, shown on narrow container) */
+      .mobile-bar {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-sm);
+        padding: var(--space-sm) var(--space-lg);
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .mobile-nav {
+        position: relative;
+      }
+
+      .mobile-nav summary {
+        list-style: none;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-xs);
+        height: var(--control-h);
+        padding: 0 var(--space-md);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        color: var(--text-strong);
+        font-size: var(--font-size-small);
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .mobile-nav summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .mobile-drawer {
+        position: absolute;
+        top: calc(100% + var(--space-xs));
+        left: 0;
+        width: 248px;
+        max-width: calc(100cqi - var(--space-2xl));
+        z-index: 150;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow);
+        padding: var(--space-sm);
+      }
+
+      /* Page header bar */
+      .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-lg);
+        flex-wrap: wrap;
+        padding: var(--space-lg) var(--space-2xl);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .page-header-left {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xs);
+        min-width: 0;
+      }
+
+      .page-title-row {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        flex-wrap: wrap;
+      }
+
+      .page-title {
+        margin: 0;
+        font-size: var(--font-size-heading);
+        font-weight: 600;
+        line-height: var(--line-height-tight);
+        color: var(--text-strong);
+        overflow-wrap: break-word;
+        min-width: 0;
+      }
+
+      .page-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        flex-wrap: wrap;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-xs);
+        color: var(--text-muted);
+        font-size: var(--font-size-small);
+        font-weight: 500;
+        text-decoration: none;
+        width: fit-content;
+        border-radius: var(--radius-sm);
+        transition: color var(--dur-micro) var(--ease-out);
+      }
+
+      .back-link:hover {
+        color: var(--text-strong);
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-xs);
+        height: var(--control-h);
+        padding: 0 var(--space-md);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        color: var(--text-strong);
+        font-family: var(--sans);
+        font-size: var(--font-size-small);
+        font-weight: 500;
+        line-height: 1;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          background-color var(--dur-micro) var(--ease-out),
+          border-color var(--dur-micro) var(--ease-out),
+          color var(--dur-micro) var(--ease-out);
+      }
+
+      .btn:hover:not(:disabled) {
+        background: var(--surface-muted);
+        border-color: var(--text-muted);
+      }
+
+      .btn:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: var(--inverse);
+        border-color: var(--inverse);
+        color: var(--on-inverse);
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--teal);
+        border-color: var(--teal);
+        color: var(--on-inverse);
+      }
+
+      .btn-sm {
+        height: var(--control-h-sm);
+        padding: 0 var(--space-sm);
+        font-size: var(--font-size-caption);
+      }
+
+      .btn-icon {
+        width: var(--control-h);
+        height: var(--control-h);
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition:
+          background-color var(--dur-micro) var(--ease-out),
+          border-color var(--dur-micro) var(--ease-out),
+          color var(--dur-micro) var(--ease-out);
+      }
+
+      .btn-icon:hover {
+        background: var(--surface-muted);
+        border-color: var(--border-strong);
+        color: var(--text-strong);
+      }
+
+      .btn-icon-sm {
+        width: var(--control-h-sm);
+        height: var(--control-h-sm);
+      }
+
+      /* Segmented control */
+      .segmented {
+        display: inline-flex;
+        align-items: center;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 0;
+        height: var(--control-h);
+        overflow: hidden;
+      }
+
+      .seg-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        padding: 0 var(--space-md);
+        border: 0;
+        border-right: 1px solid var(--border);
+        border-radius: 0;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: var(--sans);
+        font-size: var(--font-size-small);
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          background-color var(--dur-micro) var(--ease-out),
+          color var(--dur-micro) var(--ease-out);
+      }
+
+      .seg-btn:last-child {
+        border-right: 0;
+      }
+
+      .seg-btn:hover {
+        color: var(--text-strong);
+        background: var(--surface-muted);
+      }
+
+      .seg-btn[aria-pressed='true'] {
+        background: var(--surface);
+        color: var(--teal);
+        font-weight: 600;
+      }
+
+      /* Switch toggle */
+      .toggle-control {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-sm);
+        height: var(--control-h);
+        padding: 0 var(--space-md);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        color: var(--text);
+        font-size: var(--font-size-small);
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .toggle-control input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+
+      .switch-track {
+        width: 28px;
+        height: 16px;
+        border-radius: var(--radius-full);
+        background: var(--border-strong);
+        position: relative;
+        flex-shrink: 0;
+        transition: background-color var(--dur-micro) var(--ease-out);
+      }
+
+      .switch-thumb {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 12px;
+        height: 12px;
+        border-radius: var(--radius-full);
+        background: var(--surface);
+        transition: transform var(--dur-micro) var(--ease-out);
+      }
+
+      .toggle-control input:checked + .switch-track {
+        background: var(--teal);
+      }
+
+      .toggle-control input:checked + .switch-track .switch-thumb {
+        transform: translateX(12px);
+      }
+
+      .toggle-control:has(input:focus-visible) {
+        outline: 2px solid var(--teal);
+        outline-offset: 2px;
+      }
+
+      .live-pill {
+        display: inline-flex;
+        align-items: center;
+        height: var(--control-h);
+        padding: 0 var(--space-md);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface-alt);
+        color: var(--text-strong);
+        font-size: var(--font-size-small);
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Badges (no decorative dots) */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        height: 22px;
+        padding: 0 var(--space-sm);
+        border-radius: var(--radius-full);
+        font-size: var(--font-size-caption);
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .badge-teal {
+        background: var(--teal-soft);
+        color: var(--teal);
+      }
+
+      .badge-amber {
+        background: var(--amber-soft);
+        color: var(--amber);
+      }
+
+      .badge-red {
+        background: var(--red-soft);
+        color: var(--red);
+      }
+
+      .badge-neutral {
+        background: var(--surface-muted);
+        color: var(--text);
+      }
+
+      /* Dashboard Ledger Stat Strip (no cards, vertical 1px lines only) */
+      .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        border-bottom: 1px solid var(--border);
+      }
+
+      .stat-cell {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-xs);
+        padding: var(--space-lg) var(--space-xl);
+        border: 0;
+        border-right: 1px solid var(--border);
+        border-bottom: 2px solid transparent;
+        background: var(--surface);
+        text-align: left;
+        font-family: var(--sans);
+        cursor: pointer;
+        min-width: 0;
+        transition: background-color var(--dur-micro) var(--ease-out);
+      }
+
+      .stat-cell:last-child {
+        border-right: 0;
+      }
+
+      .stat-cell:hover {
+        background: var(--surface-alt);
+      }
+
+      .stat-cell[aria-pressed='true'] {
+        background: var(--teal-wash);
+        border-bottom-color: var(--teal);
+      }
+
+      .stat-label {
+        font-size: var(--font-size-caption);
+        font-weight: 500;
+        color: var(--text-muted);
+        white-space: nowrap;
+      }
+
+      .stat-cell[aria-pressed='true'] .stat-label {
+        color: var(--teal);
+        font-weight: 600;
+      }
+
+      .stat-value {
+        font-size: var(--font-size-heading);
+        font-weight: 600;
+        line-height: var(--line-height-tight);
+        color: var(--text-strong);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .stat-sub {
+        font-size: var(--font-size-caption);
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .stat-delta {
+        font-size: var(--font-size-caption);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .delta-up {
+        color: var(--teal);
+      }
+
+      .delta-down {
+        color: var(--red);
+      }
+
+      .delta-flat {
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      /* Dashboard Chart section directly below stat strip */
+      .chart-section {
+        padding: var(--space-xl) var(--space-2xl) var(--space-2xl);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-lg);
+        flex: 1;
+      }
+
+      .chart-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-md);
+        flex-wrap: wrap;
+      }
+
+      .section-heading {
+        margin: 0;
+        font-size: var(--font-size-subheading);
+        font-weight: 600;
+        color: var(--text-strong);
+      }
+
+      .chart-legend {
+        display: flex;
+        align-items: center;
+        gap: var(--space-lg);
+        font-size: var(--font-size-caption);
+        color: var(--text-muted);
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-xs);
+      }
+
+      .legend-swatch {
+        width: 16px;
+        height: 2px;
+        display: inline-block;
+      }
+
+      .legend-swatch-current {
+        background: var(--teal);
+      }
+
+      .legend-swatch-prev {
+        border-top: 2px dashed var(--text-muted);
+        height: 0;
+      }
+
+      .chart-wrap {
+        width: 100%;
+        overflow: hidden;
+      }
+
+      .chart-svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .chart-grid {
+        stroke: var(--border-subtle);
+        stroke-width: 1;
+      }
+
+      .chart-axis-text {
+        fill: var(--text-muted);
+        font-size: var(--font-size-caption);
+        font-family: var(--sans);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .chart-line-prev {
+        fill: none;
+        stroke: var(--text-muted);
+        stroke-width: 1.5;
+        stroke-dasharray: 4 4;
+        transition: opacity var(--dur-micro) var(--ease-out);
+      }
+
+      .chart-line-prev.is-hidden {
+        opacity: 0;
+      }
+
+      .chart-line-current {
+        fill: none;
+        stroke: var(--teal);
+        stroke-width: 2;
+      }
+
+      .chart-point {
+        fill: var(--surface);
+        stroke: var(--teal);
+        stroke-width: 2;
+      }
+
+      .chart-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-md);
+        flex-wrap: wrap;
+        padding-top: var(--space-md);
+        border-top: 1px solid var(--border-subtle);
+        font-size: var(--font-size-caption);
+        color: var(--text-muted);
+      }
+
+      /* Filter bar (Screen 2) */
+      .filter-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-sm);
+        flex-wrap: wrap;
+        padding: var(--space-md) var(--space-2xl);
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+      }
+
+      .filter-controls {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        flex-wrap: wrap;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .search-box {
+        position: relative;
+        flex: 1 1 240px;
+        max-width: 320px;
+        min-width: 0;
+      }
+
+      .search-box .icon {
+        position: absolute;
+        left: var(--space-sm);
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        pointer-events: none;
+      }
+
+      .input,
+      .select,
+      .textarea {
+        font-family: var(--sans);
+        font-size: var(--font-size-small);
+        color: var(--text-strong);
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        transition: border-color var(--dur-micro) var(--ease-out);
+      }
+
+      .input,
+      .select {
+        height: var(--control-h);
+      }
+
+      .input {
+        width: 100%;
+        padding: 0 var(--space-md) 0 var(--space-3xl);
+      }
+
+      .select {
+        padding: 0 var(--space-2xl) 0 var(--space-md);
+        cursor: pointer;
+      }
+
+      .input:hover,
+      .select:hover,
+      .textarea:hover {
+        border-color: var(--text-muted);
+      }
+
+      .input:focus-visible,
+      .select:focus-visible,
+      .textarea:focus-visible {
+        outline: 2px solid var(--teal);
+        outline-offset: -1px;
+      }
+
+      .textarea {
+        width: 100%;
+        padding: var(--space-md);
+        line-height: var(--line-height-normal);
+        resize: vertical;
+        min-height: 120px;
+      }
+
+      .result-count {
+        font-size: var(--font-size-small);
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      /* Full-width ledger table (no outer border, no card, horizontal rules only) */
+      .table-wrap {
+        flex: 1;
+        width: 100%;
+      }
+
+      .ledger-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: var(--font-size-small);
+      }
+
+      .ledger-table th {
+        text-align: left;
+        padding: var(--space-sm) var(--space-md);
+        height: 36px;
+        font-size: var(--font-size-caption);
+        font-weight: 500;
+        color: var(--text-muted);
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+        background: var(--surface-alt);
+      }
+
+      .ledger-table th:first-child,
+      .ledger-table td:first-child {
+        padding-left: var(--space-2xl);
+      }
+
+      .ledger-table th:last-child,
+      .ledger-table td:last-child {
+        padding-right: var(--space-2xl);
+      }
+
+      .ledger-table td {
+        padding: var(--space-sm) var(--space-md);
+        height: var(--row-h);
+        border-bottom: 1px solid var(--border-subtle);
+        color: var(--text);
+        vertical-align: middle;
+      }
+
+      .ledger-table tbody tr {
+        transition: background-color var(--dur-micro) var(--ease-out);
+      }
+
+      .ledger-table tbody tr:hover {
+        background: var(--surface-alt);
+      }
+
+      .ledger-table .col-num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .ledger-table .col-actions {
+        text-align: right;
+        width: 56px;
+      }
+
+      .user-cell {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        min-width: 0;
+      }
+
+      .avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: var(--radius-full);
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+        color: var(--text-strong);
+        font-size: var(--font-size-caption);
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .user-meta {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .user-name {
+        font-weight: 600;
+        color: var(--text-strong);
+        line-height: var(--line-height-snug);
+      }
+
+      .user-email {
+        font-size: var(--font-size-caption);
+        color: var(--text-muted);
+        line-height: var(--line-height-snug);
+      }
+
+      .status-cell {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-sm);
+        flex-wrap: wrap;
+      }
+
+      .status-note {
+        font-size: var(--font-size-caption);
+        color: var(--text-muted);
+      }
+
+      /* Row menu popover via <details> */
+      .row-menu {
+        position: relative;
+        display: inline-block;
+      }
+
+      .row-menu summary {
+        list-style: none;
+        width: var(--control-h-sm);
+        height: var(--control-h-sm);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition:
+          background-color var(--dur-micro) var(--ease-out),
+          border-color var(--dur-micro) var(--ease-out);
+      }
+
+      .row-menu summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .row-menu summary:hover {
+        background: var(--surface-muted);
+        border-color: var(--border-strong);
+        color: var(--text-strong);
+      }
+
+      .row-menu[open] summary {
+        background: var(--surface-muted);
+        border-color: var(--teal);
+        color: var(--teal);
+      }
+
+      .popover-menu {
+        position: absolute;
+        top: calc(100% + var(--space-xs));
+        right: 0;
+        min-width: 184px;
+        z-index: 140;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow);
+        padding: var(--space-xs);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xs);
+        text-align: left;
+      }
+
+      .menu-item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        width: 100%;
+        height: var(--control-h);
+        padding: 0 var(--space-sm);
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--text-strong);
+        font-family: var(--sans);
+        font-size: var(--font-size-small);
+        text-align: left;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color var(--dur-micro) var(--ease-out);
+      }
+
+      .menu-item:hover {
+        background: var(--surface-muted);
+      }
+
+      .menu-item-danger {
+        color: var(--red);
+      }
+
+      .menu-item-danger:hover {
+        background: var(--red-soft);
+      }
+
+      /* Pagination */
+      .pagination-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-md);
+        padding: var(--space-md) var(--space-2xl);
+        border-top: 1px solid var(--border);
+        font-size: var(--font-size-small);
+        color: var(--text-muted);
+      }
+
+      .pagination-controls {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xs);
+      }
+
+      /* Detail 2-column layout (Screen 3 & Screen 4) */
+      .detail-grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) var(--detail-aside-w);
+        min-width: 0;
+      }
+
+      .detail-main {
+        padding: var(--space-2xl);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xl);
+        min-width: 0;
+      }
+
+      .detail-aside {
+        border-left: 1px solid var(--border);
+        background: var(--surface-alt);
+        padding: var(--space-xl) var(--space-xl);
+        min-width: 0;
+      }
+
+      .detail-section {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+      }
+
+      .detail-label {
+        margin: 0;
+        font-size: var(--font-size-small);
+        font-weight: 600;
+        color: var(--text-strong);
+      }
+
+      .error-block {
+        margin: 0;
+        padding: var(--space-lg);
+        background: var(--surface-sunken);
+        border: 1px solid var(--red-border);
+        border-radius: var(--radius-md);
+        font-family: var(--mono);
+        font-size: var(--font-size-small);
+        line-height: var(--line-height-snug);
+        color: var(--red);
+        overflow-x: auto;
+      }
+
+      .inquiry-body {
+        margin: 0;
+        padding-bottom: var(--space-xl);
+        border-bottom: 1px solid var(--border-subtle);
+        font-size: var(--font-size-dense);
+        line-height: var(--line-height-normal);
+        color: var(--text-strong);
+        max-width: 65ch;
+      }
+
+      .form-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        flex-wrap: wrap;
+        padding-top: var(--space-xs);
+      }
+
+      /* Property list (<dl>) */
+      .prop-list {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .prop-row {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xs);
+        padding: var(--space-md) 0;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .prop-row:first-child {
+        padding-top: 0;
+      }
+
+      .prop-row:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      .prop-row dt {
+        font-size: var(--font-size-caption);
+        font-weight: 500;
+        color: var(--text-muted);
+      }
+
+      .prop-row dd {
+        margin: 0;
+        font-size: var(--font-size-small);
+        color: var(--text-strong);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-sm);
+        flex-wrap: wrap;
+      }
+
+      .inline-code {
+        display: inline-block;
+        padding: var(--space-xs) var(--space-sm);
+        border-radius: var(--radius-sm);
+        background: var(--code-bg);
+        font-family: var(--mono);
+        font-size: var(--font-size-caption);
+        line-height: var(--line-height-tight);
+        color: var(--text-strong);
+      }
+
+      .copy-feedback {
+        font-size: var(--font-size-caption);
+        color: var(--teal);
+        font-weight: 500;
+      }
+
+      /* Container queries for responsive phone width (390px) */
+      @container screen (max-width: 960px) {
+        .stat-strip {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .stat-cell {
+          border-bottom: 1px solid var(--border);
+        }
+
+        .stat-cell:nth-child(3n) {
+          border-right: 0;
+        }
+      }
+
+      @container screen (max-width: 780px) {
+        .screen {
+          grid-template-columns: minmax(0, 1fr);
+          min-height: 0;
+        }
+
+        .sidebar {
+          display: none;
+        }
+
+        .main-pane {
+          border-radius: var(--radius-md);
+        }
+
+        .mobile-bar {
+          display: flex;
+        }
+
+        .page-header {
+          padding: var(--space-lg);
+        }
+
+        .filter-bar {
+          padding: var(--space-md) var(--space-lg);
+        }
+
+        .chart-section {
+          padding: var(--space-lg);
+        }
+
+        .pagination-bar {
+          padding: var(--space-md) var(--space-lg);
+        }
+
+        .detail-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .detail-aside {
+          order: -1;
+          border-left: 0;
+          border-bottom: 1px solid var(--border);
+          padding: var(--space-lg);
+        }
+
+        .detail-main {
+          padding: var(--space-lg);
+        }
+      }
+
+      @container screen (max-width: 560px) {
+        .stat-strip {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .stat-cell {
+          padding: var(--space-md) var(--space-lg);
+          border-right: 1px solid var(--border);
+          border-bottom: 1px solid var(--border);
+        }
+
+        .stat-cell:nth-child(3n) {
+          border-right: 1px solid var(--border);
+        }
+
+        .stat-cell:nth-child(2n) {
+          border-right: 0;
+        }
+
+        /* Restack table rows on narrow phone width while keeping name + row menu visible */
+        .ledger-table thead {
+          display: none;
+        }
+
+        .ledger-table,
+        .ledger-table tbody {
+          display: block;
+          width: 100%;
+        }
+
+        .ledger-table tbody tr {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: var(--space-xs) var(--space-sm);
+          padding: var(--space-md) var(--space-lg);
+          border-bottom: 1px solid var(--border);
+        }
+
+        .ledger-table td {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: var(--space-sm);
+          height: auto;
+          padding: 0;
+          border-bottom: 0;
+          grid-column: 1 / -1;
+        }
+
+        .ledger-table td:first-child {
+          padding-left: 0;
+          grid-column: 1 / 2;
+          grid-row: 1;
+        }
+
+        .ledger-table td.col-actions {
+          padding-right: 0;
+          width: auto;
+          grid-column: 2 / 3;
+          grid-row: 1;
+          justify-content: flex-end;
+        }
+
+        .ledger-table td[data-label]::before {
+          content: attr(data-label);
+          font-size: var(--font-size-caption);
+          color: var(--text-muted);
+          font-weight: 500;
+        }
+
+        .ledger-table .col-num {
+          text-align: right;
+        }
+      }
+
+      /* Coarse pointer touch targets (44px) */
+      @media (pointer: coarse) {
+        .btn,
+        .btn-sm,
+        .btn-icon,
+        .btn-icon-sm,
+        .input,
+        .select,
+        .seg-btn,
+        .toggle-control,
+        .nav-item,
+        .menu-item,
+        .showcase-link,
+        .row-menu summary,
+        .app-switcher summary,
+        .mobile-nav summary {
+          min-height: var(--control-h-touch);
+        }
+
+        .btn-icon,
+        .btn-icon-sm,
+        .row-menu summary {
+          min-width: var(--control-h-touch);
+        }
+
+        .segmented {
+          height: auto;
+          min-height: var(--control-h-touch);
+        }
+      }
+
+      @media (max-width: 640px) {
+        .stage {
+          padding: var(--space-md) var(--space-sm) var(--space-2xl);
+          gap: var(--space-xl);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.001ms !important;
+          animation-duration: 0.001ms !important;
+        }
+      }
+    </style>
+
+    <style>
+      /* [클로드 수정] 입력칸 경계 3:1, 비활성 3중 표시, 시안 이동 줄은 고정하지 않음 */
+      :root {
+        --field-border: #7c8981;
+      } /* NEW */
+      [data-theme='dark'] {
+        --field-border: #66786f;
+      }
+      .input,
+      .select,
+      .textarea {
+        border-color: var(--field-border);
+      }
+      .btn:disabled,
+      .btn:disabled:hover {
+        opacity: 0.55;
+        cursor: not-allowed;
+        color: var(--text-muted);
+        background: var(--surface-muted);
+      }
+      .showcase-bar {
+        position: static;
+      }
+      @media (max-width: 780px) {
+        .screen {
+          grid-template-columns: minmax(0, 1fr);
+          min-height: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Inline SVG icon symbols (16px, stroke 1.5, currentColor) -->
+    <svg class="svg-defs" aria-hidden="true">
+      <symbol
+        id="ic-dashboard"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="2" y="2" width="5" height="5" rx="1"></rect>
+        <rect x="9" y="2" width="5" height="5" rx="1"></rect>
+        <rect x="2" y="9" width="5" height="5" rx="1"></rect>
+        <rect x="9" y="9" width="5" height="5" rx="1"></rect>
+      </symbol>
+      <symbol
+        id="ic-users"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="6" cy="5.5" r="2.5"></circle>
+        <path d="M1.75 13.5c.4-2.2 2.1-3.5 4.25-3.5s3.85 1.3 4.25 3.5"></path>
+        <path d="M11 3.5a2 2 0 0 1 0 4"></path>
+        <path d="M12.2 10.2c1.2.4 2.05 1.45 2.3 3.3"></path>
+      </symbol>
+      <symbol
+        id="ic-shield"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M8 2L3 4v4c0 3 2.1 5.1 5 6 2.9-.9 5-3 5-6V4L8 2z"></path>
+      </symbol>
+      <symbol
+        id="ic-key"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="5.5" cy="8" r="2.75"></circle>
+        <path d="M8.25 8H14m-2 0v2m-2-2v1.5"></path>
+      </symbol>
+      <symbol
+        id="ic-inbox"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M2.5 9.5h3l1 1.5h3l1-1.5h3"></path>
+        <path d="M3.5 3h9l1 6.5V13a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V9.5L3.5 3z"></path>
+      </symbol>
+      <symbol
+        id="ic-flag"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M3.5 2.5v11"></path>
+        <path d="M3.5 3h8.5l-1.5 3 1.5 3H3.5"></path>
+      </symbol>
+      <symbol
+        id="ic-ban"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="8" cy="8" r="5.5"></circle>
+        <path d="M4.2 4.2l7.6 7.6"></path>
+      </symbol>
+      <symbol
+        id="ic-star"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M8 2.2l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6L8 2.2z"></path>
+      </symbol>
+      <symbol
+        id="ic-card"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="2" y="3.5" width="12" height="9" rx="1.5"></rect>
+        <path d="M2 6.5h12"></path>
+      </symbol>
+      <symbol
+        id="ic-box"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M8 2l5.5 3v6L8 14l-5.5-3V5L8 2z"></path>
+        <path d="M2.5 5L8 8l5.5-3M8 8v6"></path>
+      </symbol>
+      <symbol
+        id="ic-gift"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="2.5" y="6" width="11" height="7.5" rx="1"></rect>
+        <path
+          d="M8 6v7.5M2.5 8.5h11M8 6c0-1.5-1-2.5-2-2.5S4.5 4.2 4.5 5 5.5 6 8 6zm0 0c0-1.5 1-2.5 2-2.5s1.5.7 1.5 1.5S10.5 6 8 6z"
+        ></path>
+      </symbol>
+      <symbol
+        id="ic-bell"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M4.5 6.5a3.5 3.5 0 0 1 7 0c0 2.8 1 3.8 1.5 4.5H3c.5-.7 1.5-1.7 1.5-4.5z"></path>
+        <path d="M6.7 13a1.5 1.5 0 0 0 2.6 0"></path>
+      </symbol>
+      <symbol
+        id="ic-queue"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M3 4h10M3 8h10M3 12h6"></path>
+      </symbol>
+      <symbol
+        id="ic-sliders"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"></path>
+        <circle cx="6" cy="4.5" r="1.25" fill="currentColor"></circle>
+        <circle cx="10.5" cy="8" r="1.25" fill="currentColor"></circle>
+        <circle cx="5" cy="11.5" r="1.25" fill="currentColor"></circle>
+      </symbol>
+      <symbol
+        id="ic-clock"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="8" cy="8" r="5.5"></circle>
+        <path d="M8 5v3.2l2.2 1.3"></path>
+      </symbol>
+      <symbol
+        id="ic-calendar"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="2.5" y="3.5" width="11" height="10" rx="1.5"></rect>
+        <path d="M5.5 2v2.5M10.5 2v2.5M2.5 7h11"></path>
+      </symbol>
+      <symbol
+        id="ic-layers"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M8 2.5l5.5 3-5.5 3-5.5-3 5.5-3z"></path>
+        <path d="M2.5 8.5l5.5 3 5.5-3"></path>
+        <path d="M2.5 11.5l5.5 3 5.5-3"></path>
+      </symbol>
+      <symbol
+        id="ic-chevron-down"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M4.5 6.5L8 10l3.5-3.5"></path>
+      </symbol>
+      <symbol
+        id="ic-chevron-left"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M9.5 4.5L6 8l3.5 3.5"></path>
+      </symbol>
+      <symbol
+        id="ic-plus"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M8 3.5v9M3.5 8h9"></path>
+      </symbol>
+      <symbol
+        id="ic-search"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="7" cy="7" r="4.25"></circle>
+        <path d="M10.2 10.2L13.5 13.5"></path>
+      </symbol>
+      <symbol id="ic-more" viewBox="0 0 16 16" fill="currentColor">
+        <circle cx="3.5" cy="8" r="1.25"></circle>
+        <circle cx="8" cy="8" r="1.25"></circle>
+        <circle cx="12.5" cy="8" r="1.25"></circle>
+      </symbol>
+      <symbol
+        id="ic-refresh"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M13 8a5 5 0 1 1-1.3-3.4"></path>
+        <path d="M13 2.8v2.7h-2.7"></path>
+      </symbol>
+      <symbol
+        id="ic-copy"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="5.5" y="5.5" width="8" height="8" rx="1.2"></rect>
+        <path
+          d="M10.5 5.5V3.7A1.2 1.2 0 0 0 9.3 2.5H3.7A1.2 1.2 0 0 0 2.5 3.7v5.6a1.2 1.2 0 0 0 1.2 1.2h1.8"
+        ></path>
+      </symbol>
+      <symbol
+        id="ic-menu"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"></path>
+      </symbol>
+      <symbol
+        id="ic-theme"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="8" cy="8" r="3.25"></circle>
+        <path
+          d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.6 3.6l1.05 1.05M11.35 11.35l1.05 1.05M12.4 3.6l-1.05 1.05M4.65 11.35L3.6 12.4"
+        ></path>
+      </symbol>
+      <symbol
+        id="ic-check"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M3.5 8.5l3 3 6-6.5"></path>
+      </symbol>
+    </svg>
+
+    <!-- Top navigation strip for jumping to each of the 4 screens + theme toggle -->
+    <header class="showcase-bar">
+      <div class="showcase-bar-inner">
+        <p class="showcase-title">방향 A 장부</p>
+        <nav class="showcase-links" aria-label="시안 화면 이동">
+          <a class="showcase-link" href="#screen-dashboard">대시보드</a>
+          <a class="showcase-link" href="#screen-accounts">계정 목록</a>
+          <a class="showcase-link" href="#screen-job">작업 상세</a>
+          <a class="showcase-link" href="#screen-inquiry">문의 상세</a>
+          <button
+            type="button"
+            class="btn-icon"
+            data-theme-toggle
+            aria-label="라이트 다크 테마 전환"
+            title="라이트 다크 테마 전환"
+          >
+            <svg class="icon" aria-hidden="true"><use href="#ic-theme"></use></svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- ================================================================
+         SCREEN 1: 운영 대시보드
+         ================================================================ -->
+      <section id="screen-dashboard" class="screen" aria-labelledby="title-dashboard">
+        <aside class="sidebar" aria-label="주 메뉴">
+          <div class="sidebar-top">
+            <details class="app-switcher">
+              <summary>
+                <span class="app-switcher-brand">
+                  <span class="app-mark" aria-hidden="true">A</span>
+                  <span>Acme</span>
+                </span>
+                <svg class="icon" aria-hidden="true"><use href="#ic-chevron-down"></use></svg>
+              </summary>
+              <div class="app-switcher-menu" role="menu">
+                <button type="button" class="app-option" role="menuitem" aria-current="true">
+                  <span>Acme</span>
+                  <svg class="icon" aria-hidden="true"><use href="#ic-check"></use></svg>
+                </button>
+                <button type="button" class="app-option" role="menuitem"><span>Blog</span></button>
+                <button type="button" class="app-option" role="menuitem"><span>Notes</span></button>
+                <button type="button" class="app-option" role="menuitem"><span>Shop</span></button>
+              </div>
+            </details>
+          </div>
+
+          <nav class="sidebar-nav" aria-label="어드민 메뉴">
+            <div class="nav-group">
+              <a class="nav-item" href="#screen-dashboard" aria-current="page">
+                <span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-dashboard"></use></svg
+                  ><span>대시보드</span></span
+                >
+              </a>
+            </div>
+
+            <div class="nav-group">
+              <p class="nav-group-label">사용자</p>
+              <a class="nav-item" href="#screen-accounts"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-users"></use></svg
+                  ><span>계정</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-accounts"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-shield"></use></svg
+                  ><span>역할</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-accounts"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-key"></use></svg
+                  ><span>API 키</span></span
+                ></a
+              >
+            </div>
+
+            <div class="nav-group">
+              <p class="nav-group-label">운영</p>
+              <a class="nav-item" href="#screen-inquiry">
+                <span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-inbox"></use></svg
+                  ><span>문의</span></span
+                >
+                <span class="nav-badge" aria-label="처리 전 3건">3</span>
+              </a>
+              <a class="nav-item" href="#screen-inquiry"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-flag"></use></svg
+                  ><span>신고</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-inquiry"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-ban"></use></svg
+                  ><span>금칙어</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-inquiry"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-star"></use></svg
+                  ><span>리뷰</span></span
+                ></a
+              >
+            </div>
+
+            <div class="nav-group">
+              <p class="nav-group-label">돈</p>
+              <a class="nav-item" href="#screen-dashboard"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-card"></use></svg
+                  ><span>결제</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-dashboard"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-box"></use></svg
+                  ><span>상품</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-dashboard"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-gift"></use></svg
+                  ><span>보상</span></span
+                ></a
+              >
+            </div>
+
+            <div class="nav-group">
+              <p class="nav-group-label">시스템</p>
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-bell"></use></svg
+                  ><span>알림 발송</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-queue"></use></svg
+                  ><span>작업 큐</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-sliders"></use></svg
+                  ><span>앱 설정</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-clock"></use></svg
+                  ><span>대기열</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-calendar"></use></svg
+                  ><span>예약</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-layers"></use></svg
+                  ><span>워크스페이스</span></span
+                ></a
+              >
+            </div>
+          </nav>
+
+          <div class="sidebar-footer">
+            <div class="me-info">
+              <span class="avatar" aria-hidden="true">수</span>
+              <div class="me-text">
+                <span class="me-name">운영자</span>
+                <span class="me-email">ops@example.com</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="btn-icon"
+              data-theme-toggle
+              aria-label="테마 전환"
+              title="테마 전환"
+            >
+              <svg class="icon" aria-hidden="true"><use href="#ic-theme"></use></svg>
+            </button>
+          </div>
+        </aside>
+
+        <div class="main-pane">
+          <div class="mobile-bar">
+            <details class="mobile-nav">
+              <summary>
+                <svg class="icon" aria-hidden="true"><use href="#ic-menu"></use></svg
+                ><span>메뉴</span>
+              </summary>
+              <div class="mobile-drawer">
+                <a class="nav-item" href="#screen-dashboard" aria-current="page"
+                  ><span class="nav-item-main"
+                    ><svg class="icon" aria-hidden="true"><use href="#ic-dashboard"></use></svg
+                    ><span>대시보드</span></span
+                  ></a
+                >
+                <a class="nav-item" href="#screen-accounts"
+                  ><span class="nav-item-main"
+                    ><svg class="icon" aria-hidden="true"><use href="#ic-users"></use></svg
+                    ><span>계정</span></span
+                  ></a
+                >
+                <a class="nav-item" href="#screen-inquiry"
+                  ><span class="nav-item-main"
+                    ><svg class="icon" aria-hidden="true"><use href="#ic-inbox"></use></svg
+                    ><span>문의</span></span
+                  ><span class="nav-badge">3</span></a
+                >
+                <a class="nav-item" href="#screen-job"
+                  ><span class="nav-item-main"
+                    ><svg class="icon" aria-hidden="true"><use href="#ic-queue"></use></svg
+                    ><span>작업 큐</span></span
+                  ></a
+                >
+              </div>
+            </details>
+            <span class="app-switcher-brand"
+              ><span class="app-mark" aria-hidden="true">A</span><span>Acme</span></span
+            >
+          </div>
+
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1 id="title-dashboard" class="page-title">운영 대시보드</h1>
+            </div>
+            <div class="page-actions">
+              <div class="segmented" role="group" aria-label="기간 선택">
+                <button type="button" class="seg-btn" aria-pressed="false" data-period>오늘</button>
+                <button type="button" class="seg-btn" aria-pressed="true" data-period>7일</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-period>30일</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-period>직접</button>
+              </div>
+              <label class="toggle-control">
+                <input type="checkbox" checked data-compare-toggle />
+                <span class="switch-track" aria-hidden="true"
+                  ><span class="switch-thumb"></span
+                ></span>
+                <span>직전 기간과 비교</span>
+              </label>
+              <span class="live-pill">지금 7명</span>
+            </div>
+          </div>
+
+          <!-- 6 Stat cells separated by 1px vertical rules, no cards -->
+          <div class="stat-strip" role="group" aria-label="주요 지표">
+            <button type="button" class="stat-cell" aria-pressed="true" data-stat-cell>
+              <span class="stat-label">방문</span>
+              <span class="stat-value">12,480</span>
+              <span class="stat-delta delta-up">+6.2%</span>
+            </button>
+            <button type="button" class="stat-cell" aria-pressed="false" data-stat-cell>
+              <span class="stat-label">페이지뷰</span>
+              <span class="stat-value">31,200</span>
+              <span class="stat-delta delta-up">+1%</span>
+            </button>
+            <button type="button" class="stat-cell" aria-pressed="false" data-stat-cell>
+              <span class="stat-label">신규 가입</span>
+              <span class="stat-value">128</span>
+              <span class="stat-delta delta-up">+12.3%</span>
+            </button>
+            <button type="button" class="stat-cell" aria-pressed="false" data-stat-cell>
+              <span class="stat-label">활성 이용자</span>
+              <span class="stat-value">912</span>
+              <span class="stat-delta delta-flat">비교 없음</span>
+            </button>
+            <button type="button" class="stat-cell" aria-pressed="false" data-stat-cell>
+              <span class="stat-label">순매출</span>
+              <span class="stat-value">₩4,610,000</span>
+              <span class="stat-sub">US$990.00 별도</span>
+              <span class="stat-delta delta-up">+8.7%</span>
+            </button>
+            <button type="button" class="stat-cell" aria-pressed="false" data-stat-cell>
+              <span class="stat-label">결제</span>
+              <span class="stat-value">87</span>
+              <span class="stat-delta delta-down">-4.4%</span>
+            </button>
+          </div>
+
+          <!-- Chart directly beneath the stat strip -->
+          <div class="chart-section">
+            <div class="chart-head">
+              <h2 class="section-heading">방문 추이</h2>
+              <div class="chart-legend" aria-label="범례">
+                <span class="legend-item"
+                  ><span class="legend-swatch legend-swatch-current" aria-hidden="true"></span
+                  ><span>이번 기간</span></span
+                >
+                <span class="legend-item"
+                  ><span class="legend-swatch legend-swatch-prev" aria-hidden="true"></span
+                  ><span>직전 기간</span></span
+                >
+              </div>
+            </div>
+
+            <div class="chart-wrap">
+              <svg
+                class="chart-svg"
+                viewBox="0 0 920 256"
+                role="img"
+                aria-label="10월 20일부터 10월 26일까지 이번 기간과 직전 기간 방문 추이 선 그래프"
+              >
+                <!-- Horizontal gridlines and y-axis ticks -->
+                <line class="chart-grid" x1="56" y1="20" x2="900" y2="20"></line>
+                <text class="chart-axis-text" x="46" y="24" text-anchor="end">2,600</text>
+
+                <line class="chart-grid" x1="56" y1="70" x2="900" y2="70"></line>
+                <text class="chart-axis-text" x="46" y="74" text-anchor="end">2,200</text>
+
+                <line class="chart-grid" x1="56" y1="120" x2="900" y2="120"></line>
+                <text class="chart-axis-text" x="46" y="124" text-anchor="end">1,800</text>
+
+                <line class="chart-grid" x1="56" y1="170" x2="900" y2="170"></line>
+                <text class="chart-axis-text" x="46" y="174" text-anchor="end">1,400</text>
+
+                <line class="chart-grid" x1="56" y1="220" x2="900" y2="220"></line>
+                <text class="chart-axis-text" x="46" y="224" text-anchor="end">1,000</text>
+
+                <!-- Previous period dashed line: [1590, 1910, 1880, 1660, 1690, 2040, 2320] -->
+                <polyline
+                  class="chart-line-prev"
+                  data-prev-series
+                  points="56,146.3 197,106.3 337,110 478,137.5 619,133.8 759,90 900,55"
+                ></polyline>
+
+                <!-- Current period solid line: [1690, 2060, 2010, 1740, 1760, 2180, 2500] -->
+                <polyline
+                  class="chart-line-current"
+                  points="56,133.8 197,87.5 337,93.8 478,127.5 619,125 759,72.5 900,32.5"
+                ></polyline>
+
+                <!-- Current period points -->
+                <circle class="chart-point" cx="56" cy="133.8" r="3.5">
+                  <title>10.20 이번 기간 1,690</title>
+                </circle>
+                <circle class="chart-point" cx="197" cy="87.5" r="3.5">
+                  <title>10.21 이번 기간 2,060</title>
+                </circle>
+                <circle class="chart-point" cx="337" cy="93.8" r="3.5">
+                  <title>10.22 이번 기간 2,010</title>
+                </circle>
+                <circle class="chart-point" cx="478" cy="127.5" r="3.5">
+                  <title>10.23 이번 기간 1,740</title>
+                </circle>
+                <circle class="chart-point" cx="619" cy="125" r="3.5">
+                  <title>10.24 이번 기간 1,760</title>
+                </circle>
+                <circle class="chart-point" cx="759" cy="72.5" r="3.5">
+                  <title>10.25 이번 기간 2,180</title>
+                </circle>
+                <circle class="chart-point" cx="900" cy="32.5" r="3.5">
+                  <title>10.26 이번 기간 2,500</title>
+                </circle>
+
+                <!-- X-axis dates -->
+                <text class="chart-axis-text" x="56" y="244" text-anchor="start">10.20</text>
+                <text class="chart-axis-text" x="197" y="244" text-anchor="middle">10.21</text>
+                <text class="chart-axis-text" x="337" y="244" text-anchor="middle">10.22</text>
+                <text class="chart-axis-text" x="478" y="244" text-anchor="middle">10.23</text>
+                <text class="chart-axis-text" x="619" y="244" text-anchor="middle">10.24</text>
+                <text class="chart-axis-text" x="759" y="244" text-anchor="middle">10.25</text>
+                <text class="chart-axis-text" x="900" y="244" text-anchor="end">10.26</text>
+              </svg>
+            </div>
+
+            <div class="chart-foot">
+              <span>출처 Cloudflare</span>
+              <time class="num">10. 26. 오후 1:30 기준</time>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+         SCREEN 2: 계정 목록
+         ================================================================ -->
+      <section id="screen-accounts" class="screen" aria-labelledby="title-accounts">
+        <aside class="sidebar" aria-label="주 메뉴">
+          <div class="sidebar-top">
+            <details class="app-switcher">
+              <summary>
+                <span class="app-switcher-brand">
+                  <span class="app-mark" aria-hidden="true">A</span>
+                  <span>Acme</span>
+                </span>
+                <svg class="icon" aria-hidden="true"><use href="#ic-chevron-down"></use></svg>
+              </summary>
+              <div class="app-switcher-menu" role="menu">
+                <button type="button" class="app-option" role="menuitem" aria-current="true">
+                  <span>Acme</span
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-check"></use></svg>
+                </button>
+                <button type="button" class="app-option" role="menuitem"><span>Blog</span></button>
+                <button type="button" class="app-option" role="menuitem"><span>Notes</span></button>
+                <button type="button" class="app-option" role="menuitem"><span>Shop</span></button>
+              </div>
+            </details>
+          </div>
+
+          <nav class="sidebar-nav" aria-label="어드민 메뉴">
+            <div class="nav-group">
+              <a class="nav-item" href="#screen-dashboard"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-dashboard"></use></svg
+                  ><span>대시보드</span></span
+                ></a
+              >
+            </div>
+            <div class="nav-group">
+              <p class="nav-group-label">사용자</p>
+              <a class="nav-item" href="#screen-accounts" aria-current="page"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-users"></use></svg
+                  ><span>계정</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-accounts"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-shield"></use></svg
+                  ><span>역할</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-accounts"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-key"></use></svg
+                  ><span>API 키</span></span
+                ></a
+              >
+            </div>
+            <div class="nav-group">
+              <p class="nav-group-label">운영</p>
+              <a class="nav-item" href="#screen-inquiry"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-inbox"></use></svg
+                  ><span>문의</span></span
+                ><span class="nav-badge" aria-label="처리 전 3건">3</span></a
+              >
+              <a class="nav-item" href="#screen-inquiry"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-flag"></use></svg
+                  ><span>신고</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-inquiry"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-ban"></use></svg
+                  ><span>금칙어</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-inquiry"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-star"></use></svg
+                  ><span>리뷰</span></span
+                ></a
+              >
+            </div>
+            <div class="nav-group">
+              <p class="nav-group-label">돈</p>
+              <a class="nav-item" href="#screen-dashboard"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-card"></use></svg
+                  ><span>결제</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-dashboard"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-box"></use></svg
+                  ><span>상품</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-dashboard"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-gift"></use></svg
+                  ><span>보상</span></span
+                ></a
+              >
+            </div>
+            <div class="nav-group">
+              <p class="nav-group-label">시스템</p>
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-bell"></use></svg
+                  ><span>알림 발송</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-queue"></use></svg
+                  ><span>작업 큐</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-sliders"></use></svg
+                  ><span>앱 설정</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-clock"></use></svg
+                  ><span>대기열</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-calendar"></use></svg
+                  ><span>예약</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-layers"></use></svg
+                  ><span>워크스페이스</span></span
+                ></a
+              >
+            </div>
+          </nav>
+
+          <div class="sidebar-footer">
+            <div class="me-info">
+              <span class="avatar" aria-hidden="true">수</span>
+              <div class="me-text">
+                <span class="me-name">운영자</span>
+                <span class="me-email">ops@example.com</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="btn-icon"
+              data-theme-toggle
+              aria-label="테마 전환"
+              title="테마 전환"
+            >
+              <svg class="icon" aria-hidden="true"><use href="#ic-theme"></use></svg>
+            </button>
+          </div>
+        </aside>
+
+        <div class="main-pane">
+          <div class="mobile-bar">
+            <details class="mobile-nav">
+              <summary>
+                <svg class="icon" aria-hidden="true"><use href="#ic-menu"></use></svg
+                ><span>메뉴</span>
+              </summary>
+              <div class="mobile-drawer">
+                <a class="nav-item" href="#screen-dashboard"
+                  ><span class="nav-item-main"
+                    ><svg class="icon" aria-hidden="true"><use href="#ic-dashboard"></use></svg
+                    ><span>대시보드</span></span
+                  ></a
+                >
+                <a class="nav-item" href="#screen-accounts" aria-current="page"
+                  ><span class="nav-item-main"
+                    ><svg class="icon" aria-hidden="true"><use href="#ic-users"></use></svg
+                    ><span>계정</span></span
+                  ></a
+                >
+                <a class="nav-item" href="#screen-inquiry"
+                  ><span class="nav-item-main"
+                    ><svg class="icon" aria-hidden="true"><use href="#ic-inbox"></use></svg
+                    ><span>문의</span></span
+                  ><span class="nav-badge">3</span></a
+                >
+                <a class="nav-item" href="#screen-job"
+                  ><span class="nav-item-main"
+                    ><svg class="icon" aria-hidden="true"><use href="#ic-queue"></use></svg
+                    ><span>작업 큐</span></span
+                  ></a
+                >
+              </div>
+            </details>
+            <span class="app-switcher-brand"
+              ><span class="app-mark" aria-hidden="true">A</span><span>Acme</span></span
+            >
+          </div>
+
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1 id="title-accounts" class="page-title">계정</h1>
+            </div>
+            <div class="page-actions">
+              <button type="button" class="btn btn-primary">
+                <svg class="icon" aria-hidden="true"><use href="#ic-plus"></use></svg>
+                <span>계정 만들기</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="filter-controls">
+              <div class="search-box">
+                <svg class="icon" aria-hidden="true"><use href="#ic-search"></use></svg>
+                <label for="account-search" class="sr-only">이메일, 아이디, 이름 검색</label>
+                <input
+                  id="account-search"
+                  class="input"
+                  type="search"
+                  name="q"
+                  autocomplete="off"
+                  placeholder="이메일, 아이디, 이름 검색"
+                  data-account-search
+                />
+              </div>
+              <label for="account-status" class="sr-only">상태 필터</label>
+              <select id="account-status" class="select" name="status" data-account-status>
+                <option value="">상태 전체</option>
+                <option value="active">사용 중</option>
+                <option value="suspended">정지</option>
+                <option value="deleting">삭제 예정</option>
+              </select>
+              <label for="account-role" class="sr-only">역할 필터</label>
+              <select id="account-role" class="select" name="role" data-account-role>
+                <option value="">역할 전체</option>
+                <option value="USER">USER</option>
+                <option value="MODERATOR">MODERATOR</option>
+              </select>
+            </div>
+            <span class="result-count" data-account-count>5명</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="ledger-table">
+              <caption class="sr-only">
+                계정 목록
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">사용자</th>
+                  <th scope="col">아이디</th>
+                  <th scope="col">상태</th>
+                  <th scope="col">역할</th>
+                  <th scope="col" class="col-num">가입일</th>
+                  <th scope="col" class="col-num">마지막 로그인</th>
+                  <th scope="col" class="col-actions"><span class="sr-only">행 작업</span></th>
+                </tr>
+              </thead>
+              <tbody data-account-tbody>
+                <tr data-status="active" data-role="USER" data-search="ann ann@example.com ann.lee">
+                  <td>
+                    <div class="user-cell">
+                      <span class="avatar" aria-hidden="true">A</span>
+                      <div class="user-meta">
+                        <span class="user-name">Ann</span>
+                        <span class="user-email">ann@example.com</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td data-label="아이디" class="mono">ann.lee</td>
+                  <td data-label="상태"><span class="badge badge-teal">사용 중</span></td>
+                  <td data-label="역할">USER</td>
+                  <td data-label="가입일" class="col-num">2026. 1. 1.</td>
+                  <td data-label="마지막 로그인" class="col-num">2026. 10. 5.</td>
+                  <td class="col-actions">
+                    <details class="row-menu" open>
+                      <summary aria-label="Ann 행 메뉴" title="Ann 행 메뉴">
+                        <svg class="icon" aria-hidden="true"><use href="#ic-more"></use></svg>
+                      </summary>
+                      <div class="popover-menu" role="menu">
+                        <button type="button" class="menu-item menu-item-danger" role="menuitem">
+                          정지
+                        </button>
+                        <button type="button" class="menu-item" role="menuitem">
+                          MODERATOR 역할 주기
+                        </button>
+                        <button type="button" class="menu-item" role="menuitem">2단계 해제</button>
+                      </div>
+                    </details>
+                  </td>
+                </tr>
+
+                <tr data-status="active" data-role="USER" data-search="bob bob_kim">
+                  <td>
+                    <div class="user-cell">
+                      <span class="avatar" aria-hidden="true">B</span>
+                      <div class="user-meta">
+                        <span class="user-name">Bob</span>
+                        <span class="user-email">이메일 없음</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td data-label="아이디" class="mono">bob_kim</td>
+                  <td data-label="상태"><span class="badge badge-teal">사용 중</span></td>
+                  <td data-label="역할">USER</td>
+                  <td data-label="가입일" class="col-num">2026. 1. 1.</td>
+                  <td data-label="마지막 로그인" class="col-num">2026. 10. 5.</td>
+                  <td class="col-actions">
+                    <details class="row-menu">
+                      <summary aria-label="Bob 행 메뉴" title="Bob 행 메뉴">
+                        <svg class="icon" aria-hidden="true"><use href="#ic-more"></use></svg>
+                      </summary>
+                      <div class="popover-menu" role="menu">
+                        <button type="button" class="menu-item menu-item-danger" role="menuitem">
+                          정지
+                        </button>
+                        <button type="button" class="menu-item" role="menuitem">
+                          MODERATOR 역할 주기
+                        </button>
+                        <button type="button" class="menu-item" role="menuitem">2단계 해제</button>
+                      </div>
+                    </details>
+                  </td>
+                </tr>
+
+                <tr data-status="active" data-role="USER" data-search="cat cat@example.com">
+                  <td>
+                    <div class="user-cell">
+                      <span class="avatar" aria-hidden="true">C</span>
+                      <div class="user-meta">
+                        <span class="user-name">Cat</span>
+                        <span class="user-email">cat@example.com</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td data-label="아이디" class="mono">-</td>
+                  <td data-label="상태"><span class="badge badge-teal">사용 중</span></td>
+                  <td data-label="역할">USER</td>
+                  <td data-label="가입일" class="col-num">2026. 1. 1.</td>
+                  <td data-label="마지막 로그인" class="col-num">2026. 10. 5.</td>
+                  <td class="col-actions">
+                    <details class="row-menu">
+                      <summary aria-label="Cat 행 메뉴" title="Cat 행 메뉴">
+                        <svg class="icon" aria-hidden="true"><use href="#ic-more"></use></svg>
+                      </summary>
+                      <div class="popover-menu" role="menu">
+                        <button type="button" class="menu-item menu-item-danger" role="menuitem">
+                          정지
+                        </button>
+                        <button type="button" class="menu-item" role="menuitem">
+                          MODERATOR 역할 주기
+                        </button>
+                        <button type="button" class="menu-item" role="menuitem">2단계 해제</button>
+                      </div>
+                    </details>
+                  </td>
+                </tr>
+
+                <tr data-status="suspended" data-role="USER" data-search="dan dan@example.com dan">
+                  <td>
+                    <div class="user-cell">
+                      <span class="avatar" aria-hidden="true">D</span>
+                      <div class="user-meta">
+                        <span class="user-name">Dan</span>
+                        <span class="user-email">dan@example.com</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td data-label="아이디" class="mono">dan</td>
+                  <td data-label="상태">
+                    <span class="status-cell">
+                      <span class="badge badge-red">정지</span>
+                      <span class="status-note">스팸</span>
+                    </span>
+                  </td>
+                  <td data-label="역할">USER</td>
+                  <td data-label="가입일" class="col-num">2026. 1. 1.</td>
+                  <td data-label="마지막 로그인" class="col-num">2026. 10. 5.</td>
+                  <td class="col-actions">
+                    <details class="row-menu">
+                      <summary aria-label="Dan 행 메뉴" title="Dan 행 메뉴">
+                        <svg class="icon" aria-hidden="true"><use href="#ic-more"></use></svg>
+                      </summary>
+                      <div class="popover-menu" role="menu">
+                        <button type="button" class="menu-item" role="menuitem">정지 풀기</button>
+                        <button type="button" class="menu-item" role="menuitem">
+                          MODERATOR 역할 주기
+                        </button>
+                        <button type="button" class="menu-item" role="menuitem">2단계 해제</button>
+                      </div>
+                    </details>
+                  </td>
+                </tr>
+
+                <tr
+                  data-status="deleting"
+                  data-role="MODERATOR"
+                  data-search="eve eve@example.com eve"
+                >
+                  <td>
+                    <div class="user-cell">
+                      <span class="avatar" aria-hidden="true">E</span>
+                      <div class="user-meta">
+                        <span class="user-name">Eve</span>
+                        <span class="user-email">eve@example.com</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td data-label="아이디" class="mono">eve</td>
+                  <td data-label="상태"><span class="badge badge-amber">삭제 예정</span></td>
+                  <td data-label="역할">MODERATOR</td>
+                  <td data-label="가입일" class="col-num">2026. 1. 1.</td>
+                  <td data-label="마지막 로그인" class="col-num">2026. 10. 5.</td>
+                  <td class="col-actions">
+                    <details class="row-menu">
+                      <summary aria-label="Eve 행 메뉴" title="Eve 행 메뉴">
+                        <svg class="icon" aria-hidden="true"><use href="#ic-more"></use></svg>
+                      </summary>
+                      <div class="popover-menu" role="menu">
+                        <button type="button" class="menu-item menu-item-danger" role="menuitem">
+                          정지
+                        </button>
+                        <button type="button" class="menu-item" role="menuitem">
+                          USER 역할로 바꾸기
+                        </button>
+                        <button type="button" class="menu-item" role="menuitem">2단계 해제</button>
+                      </div>
+                    </details>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <nav class="pagination-bar" aria-label="쪽 이동">
+            <span class="num">1-5 / 5</span>
+            <div class="pagination-controls">
+              <button type="button" class="btn btn-sm" disabled>이전</button>
+              <button type="button" class="btn btn-sm btn-primary num" aria-current="page">
+                1
+              </button>
+              <button type="button" class="btn btn-sm" disabled>다음</button>
+            </div>
+          </nav>
+        </div>
+      </section>
+
+      <!-- ================================================================
+         SCREEN 3: 작업 상세
+         ================================================================ -->
+      <section id="screen-job" class="screen" aria-labelledby="title-job">
+        <aside class="sidebar" aria-label="주 메뉴">
+          <div class="sidebar-top">
+            <details class="app-switcher">
+              <summary>
+                <span class="app-switcher-brand">
+                  <span class="app-mark" aria-hidden="true">A</span>
+                  <span>Acme</span>
+                </span>
+                <svg class="icon" aria-hidden="true"><use href="#ic-chevron-down"></use></svg>
+              </summary>
+              <div class="app-switcher-menu" role="menu">
+                <button type="button" class="app-option" role="menuitem" aria-current="true">
+                  <span>Acme</span
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-check"></use></svg>
+                </button>
+                <button type="button" class="app-option" role="menuitem"><span>Blog</span></button>
+                <button type="button" class="app-option" role="menuitem"><span>Notes</span></button>
+                <button type="button" class="app-option" role="menuitem"><span>Shop</span></button>
+              </div>
+            </details>
+          </div>
+
+          <nav class="sidebar-nav" aria-label="어드민 메뉴">
+            <div class="nav-group">
+              <a class="nav-item" href="#screen-dashboard"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-dashboard"></use></svg
+                  ><span>대시보드</span></span
+                ></a
+              >
+            </div>
+            <div class="nav-group">
+              <p class="nav-group-label">사용자</p>
+              <a class="nav-item" href="#screen-accounts"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-users"></use></svg
+                  ><span>계정</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-accounts"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-shield"></use></svg
+                  ><span>역할</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-accounts"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-key"></use></svg
+                  ><span>API 키</span></span
+                ></a
+              >
+            </div>
+            <div class="nav-group">
+              <p class="nav-group-label">운영</p>
+              <a class="nav-item" href="#screen-inquiry"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-inbox"></use></svg
+                  ><span>문의</span></span
+                ><span class="nav-badge" aria-label="처리 전 3건">3</span></a
+              >
+              <a class="nav-item" href="#screen-inquiry"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-flag"></use></svg
+                  ><span>신고</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-inquiry"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-ban"></use></svg
+                  ><span>금칙어</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-inquiry"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-star"></use></svg
+                  ><span>리뷰</span></span
+                ></a
+              >
+            </div>
+            <div class="nav-group">
+              <p class="nav-group-label">돈</p>
+              <a class="nav-item" href="#screen-dashboard"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-card"></use></svg
+                  ><span>결제</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-dashboard"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-box"></use></svg
+                  ><span>상품</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-dashboard"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-gift"></use></svg
+                  ><span>보상</span></span
+                ></a
+              >
+            </div>
+            <div class="nav-group">
+              <p class="nav-group-label">시스템</p>
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-bell"></use></svg
+                  ><span>알림 발송</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job" aria-current="page"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-queue"></use></svg
+                  ><span>작업 큐</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-sliders"></use></svg
+                  ><span>앱 설정</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-clock"></use></svg
+                  ><span>대기열</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-calendar"></use></svg
+                  ><span>예약</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-layers"></use></svg
+                  ><span>워크스페이스</span></span
+                ></a
+              >
+            </div>
+          </nav>
+
+          <div class="sidebar-footer">
+            <div class="me-info">
+              <span class="avatar" aria-hidden="true">수</span>
+              <div class="me-text">
+                <span class="me-name">운영자</span>
+                <span class="me-email">ops@example.com</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="btn-icon"
+              data-theme-toggle
+              aria-label="테마 전환"
+              title="테마 전환"
+            >
+              <svg class="icon" aria-hidden="true"><use href="#ic-theme"></use></svg>
+            </button>
+          </div>
+        </aside>
+
+        <div class="main-pane">
+          <div class="mobile-bar">
+            <details class="mobile-nav">
+              <summary>
+                <svg class="icon" aria-hidden="true"><use href="#ic-menu"></use></svg
+                ><span>메뉴</span>
+              </summary>
+              <div class="mobile-drawer">
+                <a class="nav-item" href="#screen-dashboard"
+                  ><span class="nav-item-main"
+                    ><svg class="icon" aria-hidden="true"><use href="#ic-dashboard"></use></svg
+                    ><span>대시보드</span></span
+                  ></a
+                >
+                <a class="nav-item" href="#screen-accounts"
+                  ><span class="nav-item-main"
+                    ><svg class="icon" aria-hidden="true"><use href="#ic-users"></use></svg
+                    ><span>계정</span></span
+                  ></a
+                >
+                <a class="nav-item" href="#screen-inquiry"
+                  ><span class="nav-item-main"
+                    ><svg class="icon" aria-hidden="true"><use href="#ic-inbox"></use></svg
+                    ><span>문의</span></span
+                  ><span class="nav-badge">3</span></a
+                >
+                <a class="nav-item" href="#screen-job" aria-current="page"
+                  ><span class="nav-item-main"
+                    ><svg class="icon" aria-hidden="true"><use href="#ic-queue"></use></svg
+                    ><span>작업 큐</span></span
+                  ></a
+                >
+              </div>
+            </details>
+            <span class="app-switcher-brand"
+              ><span class="app-mark" aria-hidden="true">A</span><span>Acme</span></span
+            >
+          </div>
+
+          <div class="page-header">
+            <div class="page-header-left">
+              <a class="back-link" href="#screen-job">
+                <svg class="icon" aria-hidden="true"><use href="#ic-chevron-left"></use></svg>
+                <span>작업 큐</span>
+              </a>
+              <div class="page-title-row">
+                <h1 id="title-job" class="page-title mono">mail.send #12</h1>
+                <span class="badge badge-red">멈춤</span>
+              </div>
+            </div>
+            <div class="page-actions">
+              <button type="button" class="btn btn-primary">
+                <svg class="icon" aria-hidden="true"><use href="#ic-refresh"></use></svg>
+                <span>다시 돌리기</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="detail-grid">
+            <div class="detail-main">
+              <div class="detail-section">
+                <h2 class="detail-label">마지막 오류</h2>
+                <pre class="error-block"><code>SMTP 451 4.3.0 temporary failure</code></pre>
+              </div>
+            </div>
+
+            <aside class="detail-aside" aria-label="작업 속성">
+              <dl class="prop-list">
+                <div class="prop-row">
+                  <dt>시도</dt>
+                  <dd class="num">5 / 5</dd>
+                </div>
+                <div class="prop-row">
+                  <dt>다음 실행</dt>
+                  <dd class="num">2026. 12. 3. 오후 6:00</dd>
+                </div>
+                <div class="prop-row">
+                  <dt>만든 때</dt>
+                  <dd class="num">2026. 12. 3. 오후 6:00</dd>
+                </div>
+                <div class="prop-row">
+                  <dt>마지막 변경</dt>
+                  <dd class="num">2026. 12. 3. 오후 6:00</dd>
+                </div>
+                <div class="prop-row">
+                  <dt>로그 문맥</dt>
+                  <dd>
+                    <code class="inline-code" data-copy-source>trace=4f2a</code>
+                    <button
+                      type="button"
+                      class="btn-icon btn-icon-sm"
+                      data-copy-btn
+                      aria-label="로그 문맥 복사"
+                      title="로그 문맥 복사"
+                    >
+                      <svg class="icon" aria-hidden="true"><use href="#ic-copy"></use></svg>
+                    </button>
+                  </dd>
+                </div>
+              </dl>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+         SCREEN 4: 문의 상세
+         ================================================================ -->
+      <section id="screen-inquiry" class="screen" aria-labelledby="title-inquiry">
+        <aside class="sidebar" aria-label="주 메뉴">
+          <div class="sidebar-top">
+            <details class="app-switcher">
+              <summary>
+                <span class="app-switcher-brand">
+                  <span class="app-mark" aria-hidden="true">A</span>
+                  <span>Acme</span>
+                </span>
+                <svg class="icon" aria-hidden="true"><use href="#ic-chevron-down"></use></svg>
+              </summary>
+              <div class="app-switcher-menu" role="menu">
+                <button type="button" class="app-option" role="menuitem" aria-current="true">
+                  <span>Acme</span
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-check"></use></svg>
+                </button>
+                <button type="button" class="app-option" role="menuitem"><span>Blog</span></button>
+                <button type="button" class="app-option" role="menuitem"><span>Notes</span></button>
+                <button type="button" class="app-option" role="menuitem"><span>Shop</span></button>
+              </div>
+            </details>
+          </div>
+
+          <nav class="sidebar-nav" aria-label="어드민 메뉴">
+            <div class="nav-group">
+              <a class="nav-item" href="#screen-dashboard"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-dashboard"></use></svg
+                  ><span>대시보드</span></span
+                ></a
+              >
+            </div>
+            <div class="nav-group">
+              <p class="nav-group-label">사용자</p>
+              <a class="nav-item" href="#screen-accounts"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-users"></use></svg
+                  ><span>계정</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-accounts"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-shield"></use></svg
+                  ><span>역할</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-accounts"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-key"></use></svg
+                  ><span>API 키</span></span
+                ></a
+              >
+            </div>
+            <div class="nav-group">
+              <p class="nav-group-label">운영</p>
+              <a class="nav-item" href="#screen-inquiry" aria-current="page"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-inbox"></use></svg
+                  ><span>문의</span></span
+                ><span class="nav-badge" aria-label="처리 전 3건">3</span></a
+              >
+              <a class="nav-item" href="#screen-inquiry"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-flag"></use></svg
+                  ><span>신고</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-inquiry"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-ban"></use></svg
+                  ><span>금칙어</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-inquiry"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-star"></use></svg
+                  ><span>리뷰</span></span
+                ></a
+              >
+            </div>
+            <div class="nav-group">
+              <p class="nav-group-label">돈</p>
+              <a class="nav-item" href="#screen-dashboard"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-card"></use></svg
+                  ><span>결제</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-dashboard"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-box"></use></svg
+                  ><span>상품</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-dashboard"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-gift"></use></svg
+                  ><span>보상</span></span
+                ></a
+              >
+            </div>
+            <div class="nav-group">
+              <p class="nav-group-label">시스템</p>
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-bell"></use></svg
+                  ><span>알림 발송</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-queue"></use></svg
+                  ><span>작업 큐</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-sliders"></use></svg
+                  ><span>앱 설정</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-clock"></use></svg
+                  ><span>대기열</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-calendar"></use></svg
+                  ><span>예약</span></span
+                ></a
+              >
+              <a class="nav-item" href="#screen-job"
+                ><span class="nav-item-main"
+                  ><svg class="icon" aria-hidden="true"><use href="#ic-layers"></use></svg
+                  ><span>워크스페이스</span></span
+                ></a
+              >
+            </div>
+          </nav>
+
+          <div class="sidebar-footer">
+            <div class="me-info">
+              <span class="avatar" aria-hidden="true">수</span>
+              <div class="me-text">
+                <span class="me-name">운영자</span>
+                <span class="me-email">ops@example.com</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="btn-icon"
+              data-theme-toggle
+              aria-label="테마 전환"
+              title="테마 전환"
+            >
+              <svg class="icon" aria-hidden="true"><use href="#ic-theme"></use></svg>
+            </button>
+          </div>
+        </aside>
+
+        <div class="main-pane">
+          <div class="mobile-bar">
+            <details class="mobile-nav">
+              <summary>
+                <svg class="icon" aria-hidden="true"><use href="#ic-menu"></use></svg
+                ><span>메뉴</span>
+              </summary>
+              <div class="mobile-drawer">
+                <a class="nav-item" href="#screen-dashboard"
+                  ><span class="nav-item-main"
+                    ><svg class="icon" aria-hidden="true"><use href="#ic-dashboard"></use></svg
+                    ><span>대시보드</span></span
+                  ></a
+                >
+                <a class="nav-item" href="#screen-accounts"
+                  ><span class="nav-item-main"
+                    ><svg class="icon" aria-hidden="true"><use href="#ic-users"></use></svg
+                    ><span>계정</span></span
+                  ></a
+                >
+                <a class="nav-item" href="#screen-inquiry" aria-current="page"
+                  ><span class="nav-item-main"
+                    ><svg class="icon" aria-hidden="true"><use href="#ic-inbox"></use></svg
+                    ><span>문의</span></span
+                  ><span class="nav-badge">3</span></a
+                >
+                <a class="nav-item" href="#screen-job"
+                  ><span class="nav-item-main"
+                    ><svg class="icon" aria-hidden="true"><use href="#ic-queue"></use></svg
+                    ><span>작업 큐</span></span
+                  ></a
+                >
+              </div>
+            </details>
+            <span class="app-switcher-brand"
+              ><span class="app-mark" aria-hidden="true">A</span><span>Acme</span></span
+            >
+          </div>
+
+          <div class="page-header">
+            <div class="page-header-left">
+              <a class="back-link" href="#screen-inquiry">
+                <svg class="icon" aria-hidden="true"><use href="#ic-chevron-left"></use></svg>
+                <span>문의</span>
+              </a>
+              <div class="page-title-row">
+                <h1 id="title-inquiry" class="page-title">버그 제보</h1>
+                <span class="badge badge-amber">처리 전</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-grid">
+            <div class="detail-main">
+              <p class="inquiry-body">
+                저장 단추를 눌러도 아무 일도 일어나지 않아요. 폰에서만 그래요.
+              </p>
+
+              <form class="detail-section" data-endpoint="">
+                <label for="inquiry-reply" class="detail-label">답장</label>
+                <textarea
+                  id="inquiry-reply"
+                  class="textarea"
+                  name="reply"
+                  rows="5"
+                  placeholder="답장을 입력하세요"
+                ></textarea>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">답장 보내기</button>
+                  <button type="button" class="btn">처리됨으로 바꾸기</button>
+                </div>
+              </form>
+            </div>
+
+            <aside class="detail-aside" aria-label="문의 속성">
+              <dl class="prop-list">
+                <div class="prop-row">
+                  <dt>받은 때</dt>
+                  <dd class="num">2026. 12. 3. 오후 6:00</dd>
+                </div>
+                <div class="prop-row">
+                  <dt>언어</dt>
+                  <dd>ko</dd>
+                </div>
+                <div class="prop-row">
+                  <dt>보낸 곳</dt>
+                  <dd><code class="inline-code">screen:profile</code></dd>
+                </div>
+                <div class="prop-row">
+                  <dt>계정</dt>
+                  <dd>로그인함</dd>
+                </div>
+                <div class="prop-row">
+                  <dt>답장 이메일</dt>
+                  <dd>
+                    <span
+                      data-email-value
+                      data-masked="h***@example.com"
+                      data-plain="hana@example.com"
+                      >h***@example.com</span
+                    >
+                    <button type="button" class="btn btn-sm" data-email-reveal aria-pressed="false">
+                      보기
+                    </button>
+                  </dd>
+                </div>
+              </dl>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      ;(() => {
+        const root = document.documentElement
+
+        // Theme toggle
+        document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
+            root.setAttribute('data-theme', next)
+          })
+        })
+
+        // Dashboard: period segmented control
+        const periodBtns = document.querySelectorAll('[data-period]')
+        periodBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            periodBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)))
+          })
+        })
+
+        // Dashboard: compare toggle
+        const compareToggle = document.querySelector('[data-compare-toggle]')
+        const prevSeries = document.querySelector('[data-prev-series]')
+        if (compareToggle && prevSeries) {
+          compareToggle.addEventListener('change', () => {
+            prevSeries.classList.toggle('is-hidden', !compareToggle.checked)
+          })
+        }
+
+        // Dashboard: active stat cell selection
+        const statCells = document.querySelectorAll('[data-stat-cell]')
+        statCells.forEach((cell) => {
+          cell.addEventListener('click', () => {
+            statCells.forEach((c) => c.setAttribute('aria-pressed', String(c === cell)))
+          })
+        })
+
+        // Accounts: live filter
+        const searchInput = document.querySelector('[data-account-search]')
+        const statusSelect = document.querySelector('[data-account-status]')
+        const roleSelect = document.querySelector('[data-account-role]')
+        const countEl = document.querySelector('[data-account-count]')
+        const rows = Array.from(document.querySelectorAll('[data-account-tbody] tr'))
+
+        const applyAccountFilter = () => {
+          const q = (searchInput?.value || '').trim().toLowerCase()
+          const st = statusSelect?.value || ''
+          const rl = roleSelect?.value || ''
+          let visible = 0
+          rows.forEach((tr) => {
+            const matchQ = !q || (tr.dataset.search || '').includes(q)
+            const matchSt = !st || tr.dataset.status === st
+            const matchRl = !rl || tr.dataset.role === rl
+            const show = matchQ && matchSt && matchRl
+            tr.hidden = !show
+            if (show) visible += 1
+          })
+          if (countEl) countEl.textContent = `${visible}명`
+        }
+
+        searchInput?.addEventListener('input', applyAccountFilter)
+        statusSelect?.addEventListener('change', applyAccountFilter)
+        roleSelect?.addEventListener('change', applyAccountFilter)
+
+        // Job detail: copy trace id
+        const copyBtn = document.querySelector('[data-copy-btn]')
+        const copySource = document.querySelector('[data-copy-source]')
+        if (copyBtn && copySource) {
+          copyBtn.addEventListener('click', async () => {
+            const text = copySource.textContent || ''
+            try {
+              await navigator.clipboard.writeText(text)
+            } catch (_) {
+              // Clipboard API unavailable in file:// context
+            }
+            copyBtn.setAttribute('title', '복사됨')
+            setTimeout(() => copyBtn.setAttribute('title', '로그 문맥 복사'), 1500)
+          })
+        }
+
+        // Inquiry detail: reveal masked email
+        const revealBtn = document.querySelector('[data-email-reveal]')
+        const emailEl = document.querySelector('[data-email-value]')
+        if (revealBtn && emailEl) {
+          revealBtn.addEventListener('click', () => {
+            const shown = revealBtn.getAttribute('aria-pressed') === 'true'
+            const next = !shown
+            revealBtn.setAttribute('aria-pressed', String(next))
+            revealBtn.textContent = next ? '숨기기' : '보기'
+            emailEl.textContent = next ? emailEl.dataset.plain : emailEl.dataset.masked
+          })
+        }
+
+        // Prevent demo form navigation
+        document.querySelectorAll('form[data-endpoint=""]').forEach((form) => {
+          form.addEventListener('submit', (e) => e.preventDefault())
+        })
+
+        // Close open popovers on outside click
+        document.addEventListener('click', (e) => {
+          document
+            .querySelectorAll('details.row-menu[open], details.app-switcher[open]')
+            .forEach((d) => {
+              if (!d.contains(e.target)) d.removeAttribute('open')
+            })
+        })
+      })()
+    </script>
+  </body>
+</html>

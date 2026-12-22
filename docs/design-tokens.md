@@ -44,6 +44,7 @@ pnpm tokens:check   # 쓰지 않고 비교 — 생성물이 어긋났으면 종�
   - **부품 토큰은 `tokens.json` 에서 바꾼다.** 화면 CSS 에서 `--card-bg` 를 덮으면 그 안의 `[data-theme]` 요소에서 기본값으로 되돌아간다.
   - 화면 CSS 가 `data-theme` 없이 의미 토큰만 덮으면(`.promo { --surface: … }`) 그 안의 부품에는 닿지 않는다 — 부품은 `:root`(또는 가장 가까운 `[data-theme]`)에서 풀린 부품 토큰을 읽는다. 구역마다 다른 모양이 필요하면 그 구역에 `data-theme` 테마를 하나 더 둔다.
   - 화면 CSS 가 부품과 같은 모양을 그릴 때 부품 토큰을 **읽는** 것은 된다(`border-radius: var(--card-radius)`).
+- **범위 덮기**: 한 부품 틀 안에서만 값을 바꾸려면 `component.<부품>.$extensions.skeleton.scope` 에 `attribute`(`data-…`) · `set`(토큰 경로 → 참조) · `coarse`(거친 포인터 값)를 적는다. 생성기가 `tokens.css` 에 `[data-…]` 블록을 만든다. `AdminShell` 이 이걸로 틀 안의 촘촘한 높이와 강조 바탕을 쓴다. 부품 CSS 에서는 `--변수` 를 선언하지 않는다.
 - 새 손잡이가 필요하면 `tokens.json` 에 한 줄 더하고 그 부품 CSS 가 `var(--<부품>-<이름>)` 을 쓰게 한다. 기본값은 지금 쓰던 의미 토큰 — 화면이 바뀌지 않는다. 아무 부품도 안 쓰는 부품 토큰은 루트 `tests/componentTokens.test.ts` 가 막는다.
 
 ## 간격 · 모서리 · 글자 크기
@@ -97,7 +98,7 @@ pnpm tokens:check   # 쓰지 않고 비교 — 생성물이 어긋났으면 종�
 
 `tokens.json` 의 **원시 값**(`color.*`)을 바꾸고 `pnpm tokens` 를 돌린다. 이름을 그대로 두면 화면 CSS 는 건드릴 필요가 없다. 바꾼 뒤 `pnpm test` 의 대비 검사가 AA 미달을 알려 준다. 의미 토큰이 가리키는 원시를 바꾸고 싶으면 `semantic.*` 의 참조(와 `dark`)를 고친다.
 
-**브랜드 색 하나만 바꾸기** — 강조색(활성 메뉴 · 선택 · 링크 · 포커스)은 `--teal` 하나다. 앱 CSS 에서 `:root:root { --teal: <브랜드 색>; }` 로 덮는다(`:root` 를 겹쳐 쓰는 것은 `[data-theme]` 블록보다 우선하게 하려는 것). `AdminShell` 의 강조 토큰(`--admin-shell-*`)은 여기서 파생되고, 틀 안의 `--teal-soft` · `--teal-wash` 도 따라온다. `tokens.json` 에서 바꾸려면 `semantic.status.teal` 의 값(과 `dark`) 하나를 고친다. 그 색은 글자로도 쓰이므로 라이트 · 다크 바탕에서 4.5:1 이상이어야 한다.
+**브랜드 색 하나만 바꾸기** — 강조색(활성 메뉴 · 선택 · 링크 · 포커스)은 `--teal` 하나다. 앱 CSS 에서 `:root:root { --teal: <브랜드 색>; }` 로 덮는다(`:root` 를 겹쳐 쓰는 것은 `[data-theme]` 블록보다 우선하게 하려는 것). `AdminShell` 의 강조 토큰(`--admin-shell-*`)은 여기서 파생되고, 틀 안의 `--teal-soft` · `--teal-wash` 도 따라온다. 틀 밖 공개 화면의 `--teal-soft` · `--teal-wash`(포커스 윤곽 · 선택 바탕)는 고정 청록이라 같은 블록에서 따로 덮어야 한다. 덮은 뒤에는 라이트 · 다크에서 대비를 직접 확인한다(대비 검사는 `tokens.json` 값만 잰다). `tokens.json` 에서 바꾸려면 `semantic.status.teal` 의 값(과 `dark`) 하나를 고친다. 그 색은 글자로도 쓰이므로 라이트 · 다크 바탕에서 4.5:1 이상이어야 한다.
 
 ## 생성된 표
 

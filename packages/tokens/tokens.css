@@ -49,6 +49,7 @@
   --p-shadow-raised-dark: 0 14px 32px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.35);
   --p-font-family-sans: 'Avenir Next', 'IBM Plex Sans KR', 'Noto Sans KR', ui-sans-serif, system-ui, sans-serif;
   --p-font-family-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, ui-monospace, monospace;
+  --p-font-family-numeric: system-ui, -apple-system, 'Segoe UI', 'IBM Plex Sans KR', 'Noto Sans KR', sans-serif;
   --p-space-1: 4px;
   --p-space-2: 8px;
   --p-space-3: 12px;
@@ -125,6 +126,7 @@
   /* Font */
   --sans: var(--p-font-family-sans);
   --mono: var(--p-font-family-mono);
+  --numeric: var(--p-font-family-numeric);
 
   /* Spacing */
   --space-xs: var(--p-space-1);

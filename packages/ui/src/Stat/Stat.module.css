@@ -27,20 +27,31 @@
   font-weight: 650;
 }
 
+/* 큰 숫자는 검정 그대로 — 색을 칠하면 오히려 읽기 힘들다. 상태 색은 라벨 앞 점으로만 */
 .value {
   color: var(--text-strong);
+  font-family: var(--numeric);
   font-size: var(--font-size-title);
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: var(--line-height-tight);
   font-variant-numeric: tabular-nums;
 }
 
-.stat[data-tone='accent'] .value {
-  color: var(--teal);
+.stat[data-tone='accent'] .label::before,
+.stat[data-tone='warning'] .label::before {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: var(--space-xs);
+  border-radius: var(--radius-full);
+  background: var(--teal);
+  vertical-align: 0.05em;
 }
 
-.stat[data-tone='warning'] .value {
-  color: var(--amber);
+.stat[data-tone='warning'] .label::before {
+  background: var(--amber);
 }
 
 .hint {

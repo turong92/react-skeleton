@@ -169,6 +169,7 @@ pnpm tokens:check   # 쓰지 않고 비교 — 생성물이 어긋났으면 종�
 |---|---|---|---|---|
 | `--sans` | `'Avenir Next', 'IBM Plex Sans KR', 'Noto Sans KR', ui-sans-serif, system-ui, sans-serif` | = | `--p-font-family-sans` | 본문 서체 |
 | `--mono` | `'JetBrains Mono', 'SFMono-Regular', Consolas, ui-monospace, monospace` | = | `--p-font-family-mono` | 고정폭 서체 |
+| `--numeric` | `system-ui, -apple-system, 'Segoe UI', 'IBM Plex Sans KR', 'Noto Sans KR', sans-serif` | = | `--p-font-family-numeric` | 대시보드 큰 숫자(Stat) 서체 |
 
 ### Spacing
 
@@ -468,6 +469,7 @@ Values the semantic tokens reference. Never use these directly in screen CSS or 
 | `--p-shadow-raised-dark` | `0 14px 32px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.35)` | 다크 떠 있는 면 |
 | `--p-font-family-sans` | `'Avenir Next', 'IBM Plex Sans KR', 'Noto Sans KR', ui-sans-serif, system-ui, sans-serif` | 본문 서체 |
 | `--p-font-family-mono` | `'JetBrains Mono', 'SFMono-Regular', Consolas, ui-monospace, monospace` | 고정폭 서체 |
+| `--p-font-family-numeric` | `system-ui, -apple-system, 'Segoe UI', 'IBM Plex Sans KR', 'Noto Sans KR', sans-serif` | 큰 숫자 서체 - 숫자 폭이 고르고 1 이 또렷한 시스템 서체 |
 | `--p-space-1` | `4px` | 촘촘한 간격 |
 | `--p-space-2` | `8px` | 기본 작은 간격 |
 | `--p-space-3` | `12px` | 기본 간격 |

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — `@skeleton/ui` `closeOnBack` 의 칸 거두기 (2026-12-22)
+
+- 코드로 닫을 때 주소 · 라우터 key 가 쌓을 때와 다르면 `history.back()` 을 부르지 않는다(방금 옮긴 화면을 되돌리지 않는다).
+- 아래 창만 닫고 다른 화면으로 옮긴 뒤 남은 대기 리스너가 새 화면의 창까지 닫던 것을 고쳤다.
+
 ### Changed — `@skeleton/video` 대기열의 `move(id, to)` 뜻이 바뀜 (깨지는 변경) (2026-12-22)
 
 - **`to` 는 이제 재생 순서(`order`)가 아니라 보이는 목록(`list`) 안의 자리다.** 섞기 중에는 목록만 옮기고 트는 순서는 그대로다(전에는 트는 순서를 옮겼다). `order` 로 목록을 그리던 화면이 `move` 를 쓰면 `usePlayQueue().list` 로 그리도록 바꾼다.

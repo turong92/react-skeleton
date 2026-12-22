@@ -53,6 +53,35 @@ describe('useBackToClose', () => {
     expect(outer).not.toHaveBeenCalled()
   })
 
+  it('거둘 때 주소가 달라져 있으면 뒤로 가지 않는다 — 방금 옮긴 화면을 되돌리지 않는다', async () => {
+    await render(true, false)
+    window.history.replaceState(window.history.state, '', '?moved=1')
+    await render(false, false)
+    expect(window.location.search).toBe('?moved=1')
+    window.history.replaceState(window.history.state, '', window.location.pathname)
+  })
+
+  it('거둘 때 history.state 의 key 가 달라져 있어도 뒤로 가지 않는다', async () => {
+    await render(true, false)
+    window.history.replaceState({ ...window.history.state, key: 'next' }, '')
+    await render(false, false)
+    expect((window.history.state as { key?: string }).key).toBe('next')
+  })
+
+  // 아래 창의 거두기를 기다리던 리스너가 남으면 새 화면의 같은 깊이 칸을 대신 거둔다
+  it('아래 창만 닫고 다른 화면으로 옮겨도, 거기서 연 창은 뒤로 가기 한 번에 하나만 닫힌다', async () => {
+    await render(true, false)
+    await render(true, true)
+    await render(false, true)
+    window.history.pushState({ page: 'next' }, '')
+    await render(false, false)
+    await render(true, false)
+    await render(true, true)
+    await back()
+    expect(inner).toHaveBeenCalledTimes(1)
+    expect(outer).not.toHaveBeenCalled()
+  })
+
   it('코드로 닫으면 쌓은 칸을 거둔다 — 여럿을 한꺼번에 닫아도', async () => {
     const length = () => JSON.stringify(window.history.state)
     const base = length()

@@ -79,4 +79,4 @@ const { blocker, allowLeave } = useUnsavedGuard(dirty)
 
 `<Dialog closeOnBack>` · `<Drawer closeOnBack>`(기본 끔): 열려 있는 동안 history 에 한 칸을 쌓아 뒤로 가기가 맨 위 창 하나를 닫는다. 코드로 닫으면 쌓은 칸을 거둔다. 공유 상태 없이 `history.state` 표시만 쓴다.
 
-한계: `onClose` 가 창을 닫지 않으면 그다음 뒤로 가기는 페이지를 떠난다. 창 안에서 다른 주소로 옮기면 거두지 못한 칸이 남아 뒤로 가기가 한 번 헛돈다. 라우터도 이 `popstate` 를 본다.
+한계: `onClose` 가 창을 닫지 않으면 그다음 뒤로 가기는 페이지를 떠난다. 창 안에서 다른 주소로 옮기면 거두지 못한 칸이 남아 뒤로 가기가 한 번 헛돈다. 라우터도 이 `popstate` 를 본다. 닫은 직후 이동: 거둘 때 주소 · 라우터 key 가 쌓을 때와 다르면 `back()` 을 부르지 않는다. 늦게 끝나는 이동(lazy · loader)을 창을 닫으면서 시작하면 `back()` 이 그 이동과 엇갈릴 수 있다 — 창이 닫힌 뒤에 이동한다.

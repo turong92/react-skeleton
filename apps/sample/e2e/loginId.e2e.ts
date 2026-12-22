@@ -463,7 +463,7 @@ describe('private by default: the ID of X is in no value of any response Y recei
     await openPost(y, POST_Y)
     await pwExpect(y.locator('[data-status] > p').filter({ hasText: COMMENT_X })).toBeVisible()
     await pwExpect(article(y)).toBeVisible()
-    await y.getByRole('link', { name: `← ${ko('board.back')}` }).click()
+    await y.getByRole('link', { name: ko('board.back') }).click()
     await openPost(y, POST_X)
     await y.goto(`${baseUrl}/settings`) // 내 닉네임 목록(프로필)
     await pwExpect(y.getByRole('region', { name: ko('settings.nicknames') })).toBeVisible()

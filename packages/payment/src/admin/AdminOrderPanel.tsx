@@ -396,9 +396,13 @@ export function AdminOrderPanel({
                     <strong>{amount}</strong>
                     {requestedNote && <span className={styles.muted}>{requestedNote}</span>}
                     <span className={styles.muted}>
-                      {formatTime(refund.completedAt ?? refund.requestedAt)} ·{' '}
-                      {lookup(text.actors, refund.origin) ?? ''}
-                      {reason && ` · ${reason}`}
+                      {[
+                        formatTime(refund.completedAt ?? refund.requestedAt),
+                        lookup(text.actors, refund.origin),
+                        reason,
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
                     </span>
                     {refund.failureCode &&
                       (lookup(text.refundFailure, refund.failureCode) ? (

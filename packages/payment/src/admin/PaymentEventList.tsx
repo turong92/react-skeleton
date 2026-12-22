@@ -46,7 +46,9 @@ export function PaymentEventList({ events, labels, formatTime }: PaymentEventLis
           return (
             <li key={event.id} className={styles.event}>
               <span className={styles.muted}>
-                {formatTime(event.createdAt)} · {lookup(text.actors, event.actor) ?? ''}
+                {[formatTime(event.createdAt), lookup(text.actors, event.actor)]
+                  .filter(Boolean)
+                  .join(', ')}
               </span>
               <strong>
                 {(replacesTitle ? coded : lookup(text.eventTypes, event.type)) ?? text.unknownEvent}

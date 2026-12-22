@@ -70,6 +70,7 @@ const SHAPES = {
   ),
   'chevron-down': <path d="M4.5 6.5L8 10l3.5-3.5" />,
   'chevron-left': <path d="M9.5 4.5L6 8l3.5 3.5" />,
+  'chevron-right': <path d="M6.5 4.5L10 8l-3.5 3.5" />,
   'external-link': (
     <path d="M7 3.5H3.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V9M9.5 2.5h4v4M13.5 2.5L8 8" />
   ),

@@ -132,7 +132,7 @@ export function DashboardPage() {
               />
               {!noNotes && (
                 <div className={styles.more}>
-                  <TextLink to="/notes">{t('dashboard.viewAll')} →</TextLink>
+                  <TextLink to="/notes">{t('dashboard.viewAll')}</TextLink>
                 </div>
               )}
             </>

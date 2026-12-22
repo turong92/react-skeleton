@@ -1,3 +1,4 @@
+import { Icon } from '@skeleton/ui'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import styles from './LinkCard.module.css'
@@ -22,8 +23,8 @@ export function LinkCard({
         <strong className={styles.title}>{children}</strong>
         {description && <span className={styles.description}>{description}</span>}
       </span>
-      <span className={styles.arrow} aria-hidden="true">
-        →
+      <span className={styles.arrow}>
+        <Icon name="chevron-right" />
       </span>
     </Link>
   )

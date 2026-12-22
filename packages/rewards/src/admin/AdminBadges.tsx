@@ -123,7 +123,7 @@ export function AdminBadges({
                   <BadgeTile state="earned" size="sm" name={b.name} imageUrl={b.imageUrl} />
                   <span className={styles.muted}>
                     {b.code}
-                    {b.hidden && ` · ${t.hiddenTag}`}
+                    {b.hidden && ` (${t.hiddenTag})`}
                   </span>
                 </div>
               ),

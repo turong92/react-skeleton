@@ -62,6 +62,9 @@
 }
 
 .meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
   font-size: var(--font-size-caption);
   color: var(--text-muted);
 }

@@ -17,7 +17,7 @@ describe('LinkCard', () => {
     const html = render()
     expect(html.match(/<a /g)).toHaveLength(1)
     expect(html).toContain('href="/account"')
-    expect(html).toMatch(/aria-hidden="true"[^>]*>→</)
+    expect(html).toMatch(/<svg[^>]*aria-hidden="true"/)
   })
 
   it('says what is behind it in the same link', () => {

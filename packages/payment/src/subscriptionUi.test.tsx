@@ -189,7 +189,7 @@ describe('MySubscriptionCard', () => {
 
   it('a subscription paid through KakaoPay or NaverPay shows the app name, with the card issuer when the provider gave one - never the raw brand code', () => {
     const kakao = card({ easyPayBrand: 'KAKAOPAY', card: { issuer: 'HYUNDAI', last4: null } })
-    expect(kakao).toContain('카카오페이 · 현대카드')
+    expect(kakao).toContain('카카오페이, 현대카드')
     expect(kakao).not.toContain('KAKAOPAY')
     const naver = card({ easyPayBrand: 'NAVERPAY', card: null })
     expect(naver).toContain('네이버페이')

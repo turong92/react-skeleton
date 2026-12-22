@@ -489,6 +489,7 @@ export const koAuthLabels: AuthLabels = {
   adminSuspend: '정지',
   adminUnsuspend: '정지 해제',
   adminRestore: '복구',
+  adminRowMenu: (account) => `${account} 더보기`,
   adminGrantRole: (role) => `${role} 역할 주기`,
   adminRevokeRole: (role) => `${role} 역할 빼기`,
   adminSuspendTitle: (email) => `${email} 을(를) 정지할까요?`,

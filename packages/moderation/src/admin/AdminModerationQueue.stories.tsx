@@ -34,7 +34,7 @@ export const Several: Story = {
   render: (args) => <AdminModerationQueue {...args} api={createFakeModerationAdmin().api} />,
   play: async ({ canvas }) => {
     const table = within(await canvas.findByRole('table', { name: '신고된 글' }))
-    await expect(table.getByText('글 · p-101')).toBeVisible()
+    await expect(table.getByText('글, p-101')).toBeVisible()
     await expect(table.getByText('spam 2건, abuse 1건')).toBeVisible()
   },
 }

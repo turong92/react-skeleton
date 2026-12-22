@@ -54,8 +54,8 @@ describe('AdminCatalogTable', () => {
     expect(html).toContain('구독')
     expect(html).toContain('판매 중')
     expect(html).toContain('인기')
-    expect(html).toContain('6,900원 · 월간')
-    expect(html).toContain('59,000원 · 연간')
+    expect(html).toContain('6,900원 (월간)')
+    expect(html).toContain('59,000원 (연간)')
   })
 
   it('prices that are not on sale now (stopped, scheduled) are not in the summary', () => {

@@ -75,7 +75,7 @@ describe('AdminCatalogPage (/admin/catalog)', () => {
     const html = render('/admin/catalog', seedProducts(product()))
     expect(html.match(/<h1/g)).toHaveLength(1)
     expect(html).toContain('스탠다드')
-    expect(html).toContain('6,900원 · 월간')
+    expect(html).toContain('6,900원 (월간)')
     expect(html).toMatch(/data-variant="primary"[^>]*>상품 만들기/)
     expect(html).toMatch(
       /<a (?=[^>]*href="\/admin\/catalog\/standard")(?=[^>]*aria-label="자세히: 스탠다드")[^>]*>/,

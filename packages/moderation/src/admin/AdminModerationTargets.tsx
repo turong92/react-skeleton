@@ -111,7 +111,7 @@ export function AdminModerationTargets({
                 key: 'target',
                 header: t.columns.target,
                 rowHeader: true,
-                render: (row) => `${kindLabels[row.kind] ?? row.kind} · ${row.id}`,
+                render: (row) => `${kindLabels[row.kind] ?? row.kind}, ${row.id}`,
               },
               {
                 key: 'status',
@@ -131,9 +131,9 @@ export function AdminModerationTargets({
                 key: 'updated',
                 header: t.columns.updated,
                 render: (row) =>
-                  [formatTime(row.updatedAt), row.updatedBy && t.updatedBy(row.updatedBy)]
-                    .filter(Boolean)
-                    .join(' · '),
+                  row.updatedBy
+                    ? `${formatTime(row.updatedAt)} (${t.updatedBy(row.updatedBy)})`
+                    : formatTime(row.updatedAt),
               },
               ...(manage
                 ? [

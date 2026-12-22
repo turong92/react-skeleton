@@ -7,9 +7,14 @@
   border: 1px solid var(--card-border);
   border-radius: var(--card-radius);
   background: var(--card-bg);
-  box-shadow: var(--card-shadow);
-  backdrop-filter: var(--card-backdrop);
-  -webkit-backdrop-filter: var(--card-backdrop);
+}
+
+/* 카드 본문 안에서는 칸만 남긴다 — 카드 안에 카드를 두지 않는다. 칸 사이는 부르는 쪽 격자의 간격 */
+:global([data-card-body]) .stat {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
 }
 
 .stat dd {

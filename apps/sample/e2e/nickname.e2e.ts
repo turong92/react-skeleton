@@ -98,7 +98,7 @@ describe('nickname: sign-up → board author → delete → cancel', () => {
       commentOf(page, comment).getByRole('button', { name: ko('board.comments.edit') }),
     ).toHaveAttribute('aria-label', new RegExp(`: ${profileName}$`))
     pwExpect(await page.locator('body').innerText()).not.toMatch(/acc_[0-9a-f]/i)
-    await page.getByRole('link', { name: `← ${ko('board.back')}` }).click()
+    await page.getByRole('link', { name: ko('board.back') }).click()
     await pwExpect(
       page.getByRole('row').filter({ hasText: title }).getByText(profileName),
     ).toBeVisible()

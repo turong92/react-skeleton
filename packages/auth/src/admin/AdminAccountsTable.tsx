@@ -292,7 +292,7 @@ export function AdminAccountsTable({
             render: (a) => {
               const menu = items(a)
               return menu.length > 0 ? (
-                <RowMenu label={`${a.email ?? a.id} ⋯`} items={menu} />
+                <RowMenu label={labels.adminRowMenu(a.email ?? a.id)} items={menu} />
               ) : null
             },
           },

@@ -187,7 +187,8 @@ export function ProductPage() {
   return (
     <div className={styles.page}>
       <PageHeader
-        back={<Link to="/">← {t('products.back')}</Link>}
+        back={<Link to="/">{t('products.back')}</Link>}
+        backIcon
         title={text.name}
         description={text.description ?? undefined}
       />

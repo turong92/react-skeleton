@@ -135,7 +135,7 @@ export function AdminBroadcastDetail({
     t.content.audience,
     [labels.audienceKinds[b.audience.kind] ?? b.audience.kind, b.audience.param]
       .filter(Boolean)
-      .join(' · '),
+      .join(', '),
   )
   fact(
     'channels',
@@ -144,13 +144,13 @@ export function AdminBroadcastDetail({
   )
   if (b.link) fact('link', t.content.link, b.link)
   if (b.body) fact('body', t.content.body, b.body)
-  fact('createdBy', t.history.createdBy, `${b.createdBy} · ${time(b.createdAt)}`)
+  fact('createdBy', t.history.createdBy, `${b.createdBy} (${time(b.createdAt)})`)
   if (b.scheduledAt) fact('scheduledAt', t.history.scheduledAt, time(b.scheduledAt))
-  if (b.sentBy) fact('sentBy', t.history.sentBy, `${b.sentBy} · ${time(b.sendRequestedAt)}`)
+  if (b.sentBy) fact('sentBy', t.history.sentBy, `${b.sentBy} (${time(b.sendRequestedAt)})`)
   if (b.startedAt) fact('startedAt', t.history.startedAt, time(b.startedAt))
   if (b.finishedAt) fact('finishedAt', t.history.finishedAt, time(b.finishedAt))
   if (b.cancelledBy)
-    fact('cancelledBy', t.history.cancelledBy, `${b.cancelledBy} · ${time(b.cancelledAt)}`)
+    fact('cancelledBy', t.history.cancelledBy, `${b.cancelledBy} (${time(b.cancelledAt)})`)
 
   // 끝난 공지(보냄 · 취소)에는 머리의 단추 자리 자체를 그리지 않는다
   const actions = allowed && b.status !== 'SENT' && b.status !== 'CANCELLED' && (

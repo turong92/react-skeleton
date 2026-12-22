@@ -77,7 +77,7 @@ describe('cardDisplay', () => {
         },
         labels,
       ),
-    ).toBe('카카오페이 · 신한카드 ····374*')
+    ).toBe('카카오페이, 신한카드 ····374*')
     expect(cardDisplay({ method: 'EASY_PAY', card: null, easyPayBrand: 'TOSSPAY' }, labels)).toBe(
       '토스페이',
     )
@@ -162,10 +162,10 @@ describe('adminMethodDisplay — the app and the route, so Toss, Kakao and Naver
     adminMethodDisplay({ method, card: null, easyPayBrand, provider }, koPaymentLabels)
 
   it('says which provider the money goes through', () => {
-    expect(show('kakaopay', 'KAKAOPAY')).toBe('카카오페이 · 직접')
-    expect(show('naverpay', 'NAVERPAY')).toBe('네이버페이 · 직접')
-    expect(show('toss', 'KAKAOPAY')).toBe('카카오페이 · 토스 경유')
-    expect(show('toss', null)).toBe('간편결제 · 토스 경유')
+    expect(show('kakaopay', 'KAKAOPAY')).toBe('카카오페이, 직접')
+    expect(show('naverpay', 'NAVERPAY')).toBe('네이버페이, 직접')
+    expect(show('toss', 'KAKAOPAY')).toBe('카카오페이, 토스 경유')
+    expect(show('toss', null)).toBe('간편결제, 토스 경유')
   })
 
   it('a card payment keeps just the card; an unknown provider id is shown as it is', () => {
@@ -180,6 +180,6 @@ describe('adminMethodDisplay — the app and the route, so Toss, Kakao and Naver
         koPaymentLabels,
       ),
     ).toBe('현대카드 ····1234')
-    expect(show('someother', 'KAKAOPAY')).toBe('카카오페이 · someother')
+    expect(show('someother', 'KAKAOPAY')).toBe('카카오페이, someother')
   })
 })

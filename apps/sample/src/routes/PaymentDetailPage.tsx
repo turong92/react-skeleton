@@ -50,11 +50,12 @@ function PaymentDetail({
       <PageHeader
         back={
           order.itemType === 'subscription' ? (
-            <TextLink to="/subscription">← {t('subscription.title')}</TextLink>
+            <TextLink to="/subscription">{t('subscription.title')}</TextLink>
           ) : (
-            <TextLink to="/cheers">← {t('cheer.detail.back')}</TextLink>
+            <TextLink to="/cheers">{t('cheer.detail.back')}</TextLink>
           )
         }
+        backIcon
         title={t('cheer.detail.title')}
       />
       {refreshFailed && (

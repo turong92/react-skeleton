@@ -231,13 +231,13 @@ describe('author profiles — several names, none of them tied to the account', 
     await x.getByRole('heading', { level: 2, name: POST_A }).waitFor()
     await pwExpect(article(x).getByText(nameA)).toBeVisible()
 
-    await x.getByRole('link', { name: `← ${ko('board.back')}` }).click()
+    await x.getByRole('link', { name: ko('board.back') }).click()
     await writePost(x, POST_B, '비로 쓴 글이에요.', nameB)
     await pwExpect(article(x).getByText(nameB)).toBeVisible()
   })
 
   it('X comments on the A post as B — switching away from the profile already used in the thread asks once, in one line', async () => {
-    await x.getByRole('link', { name: `← ${ko('board.back')}` }).click()
+    await x.getByRole('link', { name: ko('board.back') }).click()
     await openPost(x, POST_A)
     await x.getByRole('textbox', { name: ko('board.comments.newComment') }).fill(COMMENT_B)
     const form = commentForm(x)
@@ -307,7 +307,7 @@ describe('author profiles — several names, none of them tied to the account', 
     // 화면에는 X 의 계정 id 가 없다
     pwExpect(await y.content()).not.toContain(accountIdX)
     // 두 글의 상세 응답도 받아 둔다(목록의 항목 + 상세 + 댓글)
-    await y.getByRole('link', { name: `← ${ko('board.back')}` }).click()
+    await y.getByRole('link', { name: ko('board.back') }).click()
     await openPost(y, POST_B)
 
     await Promise.all(reading)
@@ -358,7 +358,7 @@ describe('author profiles — several names, none of them tied to the account', 
     await pwExpect(
       commentOf(x, COMMENT_B).getByRole('button', { name: ko('board.comments.edit') }),
     ).toBeVisible()
-    await x.getByRole('link', { name: `← ${ko('board.back')}` }).click()
+    await x.getByRole('link', { name: ko('board.back') }).click()
     await openPost(x, POST_B)
     await pwExpect(article(x).getByRole('button', { name: ko('board.detail.edit') })).toBeVisible()
     await pwExpect(

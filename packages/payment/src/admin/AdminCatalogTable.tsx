@@ -76,7 +76,7 @@ export function AdminCatalogTable({
             {current.map((price) => (
               <span key={price.code} className={sharedStyles.amount}>
                 {formatMoney(price, { locale, currencySuffix: labels.currencySuffix })}
-                {price.period !== null && ` · ${periodName(price.period, text.prices)}`}
+                {price.period !== null && ` (${periodName(price.period, text.prices)})`}
               </span>
             ))}
           </span>

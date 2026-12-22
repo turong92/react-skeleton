@@ -259,7 +259,7 @@ function RevokeDialog({
       }
     >
       <form id={formId} className={styles.form} onSubmit={submit}>
-        <p>{`${event.badgeName ?? t.deletedBadge} · ${event.accountLabel || event.accountId}`}</p>
+        <p>{`${event.badgeName ?? t.deletedBadge} (${event.accountLabel || event.accountId})`}</p>
         {error && <Alert tone="danger">{error}</Alert>}
         <Field label={t.revokeReason} hint={t.revokeReasonHint} required>
           {(control) => (

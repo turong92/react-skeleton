@@ -501,6 +501,8 @@ export type AuthLabels = TwoFactorLabels & {
   adminSuspend: string
   adminUnsuspend: string
   adminRestore: string
+  /** 줄 끝 메뉴 단추의 낭독 이름 */
+  adminRowMenu: (account: string) => string
   adminGrantRole: (role: string) => string
   adminRevokeRole: (role: string) => string
   adminSuspendTitle: (email: string) => string
@@ -997,6 +999,7 @@ export const defaultAuthLabels: AuthLabels = asDefault({
   adminSuspend: 'Suspend',
   adminUnsuspend: 'Unsuspend',
   adminRestore: 'Restore',
+  adminRowMenu: (account) => `More for ${account}`,
   adminGrantRole: (role) => `Grant ${role}`,
   adminRevokeRole: (role) => `Revoke ${role}`,
   adminSuspendTitle: (email) => `Suspend ${email}?`,

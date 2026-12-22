@@ -126,7 +126,7 @@ export function AdminBroadcasts({
                 render: (b) =>
                   [labels.audienceKinds[b.audience.kind] ?? b.audience.kind, b.audience.param]
                     .filter(Boolean)
-                    .join(' · '),
+                    .join(', '),
               },
               {
                 key: 'status',

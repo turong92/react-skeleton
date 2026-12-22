@@ -33,9 +33,9 @@ type Story = StoryObj<typeof meta>
 export const FilterByStatus: Story = {
   render: (args) => <AdminModerationTargets {...args} api={createFakeModerationAdmin().api} />,
   play: async ({ canvas, userEvent }) => {
-    await expect(await canvas.findByText('글 · p-102')).toBeVisible()
+    await expect(await canvas.findByText('글, p-102')).toBeVisible()
     await userEvent.selectOptions(canvas.getByLabelText('상태'), '가려짐')
-    await expect(await canvas.findByText('글 · p-101')).toBeVisible()
+    await expect(await canvas.findByText('글, p-101')).toBeVisible()
     await expect(canvas.queryByText('글 · p-102')).toBeNull()
   },
 }

@@ -489,7 +489,7 @@ function EditorForm({
               <dd id={countedNow ? undefined : 'broadcast-confirm-count'}>
                 {[labels.audienceKinds[audience.kind] ?? audience.kind, audience.param]
                   .filter(Boolean)
-                  .join(' · ')}
+                  .join(', ')}
                 {' — '}
                 {countedNow
                   ? t.audienceCount(total)

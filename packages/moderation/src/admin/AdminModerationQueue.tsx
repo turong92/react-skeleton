@@ -85,8 +85,7 @@ export function AdminModerationQueue({
                 key: 'target',
                 header: t.columns.target,
                 rowHeader: true,
-                render: (row) =>
-                  `${kindLabels[row.targetKind] ?? row.targetKind} · ${row.targetId}`,
+                render: (row) => `${kindLabels[row.targetKind] ?? row.targetKind}, ${row.targetId}`,
               },
               {
                 key: 'reports',

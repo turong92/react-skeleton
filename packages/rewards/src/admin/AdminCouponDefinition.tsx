@@ -174,7 +174,7 @@ export function AdminCouponDefinition({
                 value={
                   stats.data.discountTotals.length === 0
                     ? t.stats.noDiscount
-                    : stats.data.discountTotals.map((d) => money(d.amount, d.currency)).join(' · ')
+                    : stats.data.discountTotals.map((d) => money(d.amount, d.currency)).join(', ')
                 }
               />
             </div>
@@ -241,7 +241,7 @@ export function AdminCouponDefinition({
                             {userLabels.coupon.status[coupon.status]}
                           </Badge>
                           {revoke.isPending && revoke.variables === coupon.id && (
-                            <span role="status"> · {labels.coupons.revoking}</span>
+                            <span role="status"> ({labels.coupons.revoking})</span>
                           )}
                         </>
                       ),

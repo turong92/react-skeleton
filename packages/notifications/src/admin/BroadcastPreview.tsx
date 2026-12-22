@@ -77,7 +77,8 @@ export function BroadcastPreview({
                 )}
               </div>
               <div className={styles.meta}>
-                {appName} · {labels.now}
+                <span>{appName}</span>
+                <span>{labels.now}</span>
               </div>
               <div className={styles.title}>
                 {shownTitle ? (

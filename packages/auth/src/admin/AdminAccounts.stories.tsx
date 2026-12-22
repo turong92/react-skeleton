@@ -77,7 +77,7 @@ export const Table: Story = {
 
 export const SuspendWithReason: Story = {
   play: async ({ canvas, args, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'ann@example.com ⋯' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'More for ann@example.com' }))
     await userEvent.click(await canvas.findByRole('menuitem', { name: 'Suspend' }))
     await userEvent.type(await canvas.findByLabelText(/Reason/), 'abuse')
     const confirm = (await canvas.findAllByRole('button', { name: 'Suspend' })).at(-1)!
@@ -89,7 +89,7 @@ export const SuspendWithReason: Story = {
 export const ResetTwoFactorNeedsAReason: Story = {
   args: { onResetMfa: fn(async () => undefined) },
   play: async ({ canvas, args, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'ann@example.com ⋯' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'More for ann@example.com' }))
     await userEvent.click(
       await canvas.findByRole('menuitem', { name: 'Reset two-step verification' }),
     )
@@ -112,7 +112,7 @@ export const ResetTwoFactorExplainsARefusalInTheDialog: Story = {
     }),
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'ann@example.com ⋯' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'More for ann@example.com' }))
     await userEvent.click(
       await canvas.findByRole('menuitem', { name: 'Reset two-step verification' }),
     )
@@ -127,7 +127,7 @@ export const ResetTwoFactorExplainsARefusalInTheDialog: Story = {
 export const NoResetMenuWithoutThePermission: Story = {
   args: { onResetMfa: fn(async () => undefined), can: (key: string) => key !== 'mfa.reset' },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'ann@example.com ⋯' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'More for ann@example.com' }))
     await expect(await canvas.findByRole('menuitem', { name: 'Suspend' })).toBeVisible()
     await expect(canvas.queryByRole('menuitem', { name: 'Reset two-step verification' })).toBeNull()
   },
@@ -135,7 +135,7 @@ export const NoResetMenuWithoutThePermission: Story = {
 
 export const RestoreDeleted: Story = {
   play: async ({ canvas, args, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'cat@example.com ⋯' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'More for cat@example.com' }))
     await userEvent.click(await canvas.findByRole('menuitem', { name: 'Restore' }))
     await expect(args.onRestore).toHaveBeenCalledWith('acc_3')
   },

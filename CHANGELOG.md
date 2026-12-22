@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `base.css`: 링크 · 단추 · `summary` 의 기본 키보드 포커스 링.
 - `SectionCard` 안의 `Table` 은 테두리 · 바탕 · 머리 띠를 겹치지 않는다. 표 머리 글자 굵기 700 → 600.
 - 어드민 기본 문구의 가운뎃점 이음을 쉼표로(app-control 스위치 수정자, dashboard 적재 시각, payment 가격 확인 창, rewards 수여 결과).
+- `Stat`: 그림자를 없애고, `SectionCard` 본문 안에서는 테두리 · 바탕 없는 칸이 된다(카드 안 카드 제거).
+- 어드민 부품과 결제 수단 표시(`cardDisplay` · `adminMethodDisplay`)의 가운뎃점 이음을 쉼표 · 괄호 · 별도 칸으로. **호환 깨짐**: 이 문구를 글자로 찾는 테스트는 고쳐야 한다(「카카오페이, 토스 경유」, 「59,000원 (연간)」).
+- 앱의 글자 화살표를 `backIcon` · `Icon`(`chevron-right` 추가)으로. 돌아가기 링크의 이름에서 「← 」 가 빠진다(**호환 깨짐**: e2e 선택자).
+- `AdminAccountsTable` 줄 메뉴 이름 「○○ ⋯」 → `labels.adminRowMenu`(「○○ 더보기」 · `More for ○○`). **호환 깨짐**: 선택자, 그리고 `AuthLabels` 를 통째로 만드는 코드는 키를 더해야 한다.
 
 ### Added — `@skeleton/ui` 어드민 부품 (2026-12-22)
 

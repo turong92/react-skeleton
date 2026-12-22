@@ -285,7 +285,7 @@ function RevokeDialog({
       }
     >
       <form id={formId} className={styles.form} onSubmit={submit}>
-        <p>{`${row.name} · ${row.ownerName || row.ownerId}`}</p>
+        <p>{`${row.name} (${row.ownerName || row.ownerId})`}</p>
         {error && <Alert tone="danger">{error}</Alert>}
         <Field label={t.revokeReason} hint={t.revokeReasonHint} required>
           {(control) => (

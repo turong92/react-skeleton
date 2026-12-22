@@ -317,7 +317,7 @@ export function AdminCouponDefinitions({
                       <>
                         {userLabels.coupon.status[c.status]}
                         {mutations.revoke.isPending && mutations.revoke.variables === c.id && (
-                          <span role="status"> · {t.revoking}</span>
+                          <span role="status"> ({t.revoking})</span>
                         )}
                       </>
                     ),

@@ -73,7 +73,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole('table', { name: '상품 목록' })).toBeVisible()
-    await expect(canvas.getByText('59,000원 · 연간')).toBeVisible()
+    await expect(canvas.getByText('59,000원 (연간)')).toBeVisible()
     await expect(canvas.getByText('인기')).toBeVisible()
     await expect(canvas.getByText('팔 수 있는 가격 없음')).toBeVisible()
     const details = canvas.getByRole('button', { name: '자세히: 베이직' })

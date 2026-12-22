@@ -114,7 +114,7 @@ describe('Board — posts, nested comments and typed reactions against the real 
     await pressReaction(page, reaction(first, 'EMPATHY', 0))
     await pwExpect(reaction(first, 'EMPATHY', 1)).toHaveAttribute('aria-pressed', 'true')
 
-    await page.getByRole('link', { name: `← ${ko('board.back')}` }).click()
+    await page.getByRole('link', { name: ko('board.back') }).click()
     // 열은 머리글 이름으로 찾는다(작성자 열이 생기며 위치가 밀렸다) — 위치로 세지 않는다
     const row = page.getByRole('row').filter({ hasText: TITLE })
     await row.waitFor() // 목록이 그려진 뒤에 머리글을 읽는다

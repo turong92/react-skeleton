@@ -1,6 +1,6 @@
 /// <reference types="node" />
-import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { REPO } from './support/loadWorkspaces'
 
@@ -15,6 +15,51 @@ const JOINED: Array<[string, string]> = [
   ['rewards/src/admin/labels.admin.en.ts', 'awardedResult'],
   ['rewards/src/admin/labels.admin.ko.ts', 'awardedResult'],
 ]
+
+const sources = (dir: string): string[] =>
+  existsSync(dir)
+    ? readdirSync(dir, { recursive: true, encoding: 'utf8' })
+        .filter((f) => /\.tsx?$/.test(f) && !/\.(test|stories)\./.test(f))
+        .map((f) => join(dir, f))
+    : []
+
+/** 주석을 뺀 코드 줄 가운데 `pattern` 에 걸리는 것 */
+const offending = (file: string, pattern: RegExp): string[] =>
+  readFileSync(file, 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .split('\n')
+    .map((line) => line.replace(/(^|\s)\/\/.*$/, ''))
+    .filter((line) => pattern.test(line))
+    .map((line) => `${relative(REPO, file)}: ${line.trim()}`)
+
+const packageDirs = readdirSync(join(REPO, 'packages'))
+
+describe('admin component code', () => {
+  const files = [
+    ...packageDirs.flatMap((name) =>
+      sources(join(REPO, 'packages', name, 'src/admin')).filter((f) => f.endsWith('.tsx')),
+    ),
+    join(REPO, 'packages/payment/src/format.ts'),
+  ].filter((f) => existsSync(f))
+
+  it('does not join values with a middle dot (the card number mask ···· is not a join)', () => {
+    expect(files.flatMap((f) => offending(f, /(?<!·)·(?!·)/))).toEqual([])
+  })
+
+  it('does not name a row menu with the ⋯ glyph', () => {
+    expect(files.flatMap((f) => offending(f, /⋯/))).toEqual([])
+  })
+})
+
+describe('app screens', () => {
+  const files = readdirSync(join(REPO, 'apps')).flatMap((app) =>
+    ['routes', 'components'].flatMap((dir) => sources(join(REPO, 'apps', app, 'src', dir))),
+  )
+
+  it('does not draw back or forward arrows as text (use an icon)', () => {
+    expect(files.flatMap((f) => offending(f, /(>|^\s*)←|←\s*\{|\}\s*→|^\s*→\s*$/))).toEqual([])
+  })
+})
 
 describe.each(JOINED.filter(([file]) => existsSync(join(REPO, 'packages', file))))(
   '%s %s',

@@ -139,7 +139,8 @@ export const PreviewFollowsTheDraft: Story = {
     const phone = within(phoneBox)
     await expect(phone.getByText(/\(광고\)/)).toBeVisible()
     await expect(phone.getByText('수신거부: 설정 > 알림')).toBeVisible()
-    await expect(phone.getByText('예시앱 · 지금')).toBeVisible()
+    await expect(phone.getByText('예시앱')).toBeVisible()
+    await expect(phone.getByText('지금')).toBeVisible()
   },
 }
 

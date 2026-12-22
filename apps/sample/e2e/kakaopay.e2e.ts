@@ -208,7 +208,7 @@ describe('a KakaoPay subscription from the choice to the end', () => {
     // 내 구독 - 상태 · 카카오페이(앱 이름)
     await page.goto(`${baseUrl}/subscription`)
     await pwExpect(page.getByText(subscribed.status.ACTIVE).first()).toBeVisible()
-    await pwExpect(page.getByText(/카카오페이 · /).first()).toBeVisible()
+    await pwExpect(page.getByText(/카카오페이, /).first()).toBeVisible()
 
     // 결제사에는 정기 코드로 준비 한 번 · 승인 한 번 - 첫 주문 번호가 준비 때의 번호다. 빌링키는 어디에도 평문으로 없다
     const first = await kakao!.state()

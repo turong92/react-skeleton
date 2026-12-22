@@ -265,7 +265,8 @@ export function BoardPostPage() {
     <div className={styles.page}>
       <PageHeader
         title={board.board?.name ?? t('board.title')}
-        back={<Link to="/board">← {t('board.back')}</Link>}
+        back={<Link to="/board">{t('board.back')}</Link>}
+        backIcon
       />
       {board.isPending && <Spinner label={t('common.loading')} />}
       {board.code && <Loaded code={board.code} id={id} board={board.board} />}

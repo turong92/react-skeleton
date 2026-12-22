@@ -43,7 +43,8 @@ function NoteDetail({ note }: { note: Note }) {
   return (
     <div className={styles.page}>
       <PageHeader
-        back={<Link to={base}>← {t('detail.back')}</Link>}
+        back={<Link to={base}>{t('detail.back')}</Link>}
+        backIcon
         title={note.title}
         description={`${t('detail.updated')} ${formatInstant(note.updatedAt)}`}
         actions={

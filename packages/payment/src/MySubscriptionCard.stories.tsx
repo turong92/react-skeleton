@@ -60,7 +60,7 @@ export const PaidWithKakaoPay: Story = {
     orders: [],
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText('카카오페이 · 현대카드')).toBeVisible()
+    await expect(canvas.getByText('카카오페이, 현대카드')).toBeVisible()
     await expect(canvas.queryByText('KAKAOPAY')).toBeNull()
   },
 }

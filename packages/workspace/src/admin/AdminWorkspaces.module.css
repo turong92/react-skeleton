@@ -3,18 +3,6 @@
   gap: var(--space-lg);
 }
 
-.search {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  align-items: end;
-  max-inline-size: 32rem;
-}
-
-.searchField {
-  flex: 1 1 14rem;
-}
-
 .stale {
   opacity: 0.6;
 }

@@ -6,14 +6,13 @@ import {
   Button,
   Dialog,
   EmptyState,
-  Field,
-  Input,
+  FilterBar,
   PageHeader,
   Skeleton,
   Table,
   type TableColumn,
 } from '@skeleton/ui'
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useState } from 'react'
 import type { WorkspaceAdminApi } from './adminApi'
 import { useAdminWorkspace, useAdminWorkspaces } from './hooks'
 import { defaultWorkspaceAdminLabels, type WorkspaceAdminLabels } from './labels'
@@ -70,11 +69,6 @@ function List({
   const rows = useMemo(() => list.data?.pages.flatMap((page) => page.values) ?? [], [list.data])
   const opened = rows.find((row) => row.id === openId) ?? null
 
-  function search(event: FormEvent) {
-    event.preventDefault()
-    setQ(draft.trim())
-  }
-
   const columns: TableColumn<AdminWorkspaceRow>[] = [
     {
       key: 'name',
@@ -127,24 +121,21 @@ function List({
   return (
     <div className={styles.page}>
       <PageHeader title={labels.title} />
-      <form className={styles.search} onSubmit={search} role="search">
-        <div className={styles.searchField}>
-          <Field label={labels.searchLabel}>
-            {(control) => (
-              <Input
-                {...control}
-                type="search"
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                autoComplete="off"
-              />
-            )}
-          </Field>
-        </div>
+      <FilterBar
+        label={labels.searchLabel}
+        search={{
+          label: labels.searchLabel,
+          placeholder: labels.searchLabel,
+          autoComplete: 'off',
+          value: draft,
+          onChange: setDraft,
+          onSubmit: () => setQ(draft.trim()),
+        }}
+      >
         <Button type="submit" variant="secondary">
           {labels.searchAction}
         </Button>
-      </form>
+      </FilterBar>
       {list.isPending ? (
         <Skeleton label={labels.loading} />
       ) : list.isError ? (

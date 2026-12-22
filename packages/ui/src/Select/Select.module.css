@@ -1,11 +1,17 @@
 .select {
   width: 100%;
-  min-height: 38px;
+  min-height: var(--field-height);
   border: 1px solid var(--field-border);
   border-radius: var(--field-radius);
   background: var(--field-bg);
   color: var(--text-strong);
   padding: 0 var(--space-md);
+}
+
+@media (pointer: coarse) {
+  .select {
+    min-height: var(--button-height-touch);
+  }
 }
 
 .select:focus {

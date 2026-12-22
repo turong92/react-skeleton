@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Spinner } from '../Spinner/Spinner'
 import styles from './Button.module.css'
 
@@ -10,6 +10,8 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   loading?: boolean
   /** 스피너의 낭독 이름(기본 `Loading`) */
   loadingLabel?: string
+  /** 글자 앞 그림(`<Icon />`). `loading` 동안은 스피너가 그 자리를 쓴다 */
+  icon?: ReactNode
 }
 
 export function Button({
@@ -17,6 +19,7 @@ export function Button({
   size = 'md',
   loading = false,
   loadingLabel,
+  icon,
   type = 'button',
   disabled,
   className,
@@ -33,7 +36,7 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
     >
-      {loading && <Spinner label={loadingLabel} />}
+      {loading ? <Spinner label={loadingLabel} /> : icon}
       {children}
     </button>
   )

@@ -4,8 +4,11 @@
 }
 
 .button {
-  min-width: 44px;
-  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--button-height-sm);
+  min-height: var(--button-height-sm);
   padding: 0 var(--space-sm);
   border: 1px solid var(--button-secondary-border);
   border-radius: var(--button-radius);
@@ -16,6 +19,13 @@
   line-height: 1;
   backdrop-filter: var(--button-backdrop);
   -webkit-backdrop-filter: var(--button-backdrop);
+}
+
+@media (pointer: coarse) {
+  .button {
+    min-width: var(--button-height-touch);
+    min-height: var(--button-height-touch);
+  }
 }
 
 .button:hover {

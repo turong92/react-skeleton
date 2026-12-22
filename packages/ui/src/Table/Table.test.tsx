@@ -13,6 +13,15 @@ const columns: TableColumn<Row>[] = [
 ]
 
 describe('Table', () => {
+  it('can hide the caption from the eyes while the table keeps its name', () => {
+    const html = renderToStaticMarkup(
+      <Table caption="Fruit" captionHidden columns={columns} rows={rows} rowKey={(r) => r.id} />,
+    )
+    expect(html).toContain('data-caption-hidden="true"')
+    expect(html).toMatch(/<caption[^>]*>Fruit<\/caption>/)
+    expect(html).toContain('aria-label="Fruit"')
+  })
+
   it('renders a real <table> with a caption, scoped column headers and one row per item', () => {
     const html = renderToStaticMarkup(
       <Table caption="Fruit" columns={columns} rows={rows} rowKey={(row) => row.id} />,

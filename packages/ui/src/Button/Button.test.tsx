@@ -3,6 +3,17 @@ import { describe, expect, it } from 'vitest'
 import { Button } from './Button'
 
 describe('Button', () => {
+  it('puts the icon before the label, and the spinner takes its place while loading', () => {
+    expect(renderToStaticMarkup(<Button icon={<i>i</i>}>Copy</Button>)).toContain('<i>i</i>Copy')
+    expect(
+      renderToStaticMarkup(
+        <Button icon={<i>i</i>} loading>
+          Copy
+        </Button>,
+      ),
+    ).not.toContain('<i>i</i>')
+  })
+
   it('is a type="button" by default so it never submits a form by accident', () => {
     const html = renderToStaticMarkup(<Button>Save</Button>)
     expect(html).toContain('type="button"')

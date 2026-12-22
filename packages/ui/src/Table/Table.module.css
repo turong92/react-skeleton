@@ -25,10 +25,25 @@
   text-align: left;
 }
 
+.table[data-caption-hidden] .caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 캡션이 안 보이면 머리 줄이 상자 맨 위라 윗선이 겹치지 않게 */
+.table[data-caption-hidden] thead th {
+  border-top: 0;
+}
+
 .table th,
 .table td {
-  padding: var(--space-md) var(--space-lg);
-  border-top: 1px solid var(--border);
+  padding: var(--table-cell-pad-y) var(--space-lg);
+  border-top: 1px solid var(--table-line);
   text-align: left;
   vertical-align: top;
 }
@@ -37,7 +52,7 @@
   color: var(--text-muted);
   font-size: var(--font-size-caption);
   font-weight: 700;
-  background: var(--surface-alt);
+  background: var(--table-head-bg);
 }
 
 .table tbody th {

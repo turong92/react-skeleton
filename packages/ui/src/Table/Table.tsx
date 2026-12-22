@@ -14,6 +14,8 @@ export type TableColumn<Row> = {
 export type TableProps<Row> = {
   /** 표 이름 — `<caption>` 이자 스크롤 영역의 이름 */
   caption: string
+  /** 캡션을 눈에만 감춘다(이름은 남는다) — 화면 제목이 이미 표를 말할 때 */
+  captionHidden?: boolean
   columns: TableColumn<Row>[]
   rows: readonly Row[]
   rowKey: (row: Row) => string
@@ -22,10 +24,17 @@ export type TableProps<Row> = {
 }
 
 /** 단순 표 — 정렬 · 선택 · 가상 스크롤은 없다. 좁은 화면에서는 가로로 스크롤되고, 키보드로도 스크롤할 수 있다 */
-export function Table<Row>({ caption, columns, rows, rowKey, empty }: TableProps<Row>) {
+export function Table<Row>({
+  caption,
+  captionHidden,
+  columns,
+  rows,
+  rowKey,
+  empty,
+}: TableProps<Row>) {
   return (
     <div role="region" tabIndex={0} aria-label={caption} className={styles.scroll}>
-      <table className={styles.table}>
+      <table className={styles.table} data-caption-hidden={captionHidden || undefined}>
         <caption className={styles.caption}>{caption}</caption>
         <thead>
           <tr>

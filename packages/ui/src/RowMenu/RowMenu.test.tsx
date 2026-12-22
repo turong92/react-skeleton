@@ -21,9 +21,7 @@ describe('RowMenu', () => {
   })
 
   it('the default trigger is a decorative ellipsis; a custom trigger replaces it', () => {
-    expect(renderToStaticMarkup(<RowMenu label="m" items={items} />)).toContain(
-      '<span aria-hidden="true">⋯</span>',
-    )
+    expect(renderToStaticMarkup(<RowMenu label="m" items={items} />)).toContain('data-icon="more"')
     expect(renderToStaticMarkup(<RowMenu label="m" items={items} trigger="Share" />)).toContain(
       'Share',
     )

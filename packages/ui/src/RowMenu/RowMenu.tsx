@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { placeMenu } from './placeMenu'
 import { RowMenuEntry } from './RowMenuEntry'
+import { Icon } from '../Icon/Icon'
 import styles from './RowMenu.module.css'
 
 export type RowMenuItem = {
@@ -160,7 +161,7 @@ export function RowMenu({
           }
         }}
       >
-        {trigger ?? <span aria-hidden="true">⋯</span>}
+        {trigger ?? <Icon name="more" />}
       </button>
       {open && (
         <div

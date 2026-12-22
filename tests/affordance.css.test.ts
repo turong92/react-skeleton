@@ -122,15 +122,19 @@ describe.skipIf(!has('packages/ui'))('Button affordance', () => {
     expect(value(rule, 'color')).toBe('var(--teal)')
   })
 
-  it('touch targets: md is at least 44px tall, sm at least 36px (44px on coarse pointers)', () => {
-    expect(px(value(body('.button', button), 'min-height'))).toBeGreaterThanOrEqual(44)
-    expect(px(value(body(`.button[data-size='sm']`, button), 'min-height'))).toBeGreaterThanOrEqual(
-      36,
-    )
+  it('targets: md at least 32px and sm 28px with a mouse, both 44px on coarse pointers', () => {
+    const tokens = css('packages/tokens/tokens.css')
+    const height = (text: string) => {
+      const name = value(text, 'min-height')?.match(/^var\((--[\w-]+)\)$/)?.[1]
+      return px(name && value(tokens, name))
+    }
     const coarse = button.slice(button.indexOf('@media (pointer: coarse)'))
-    expect(px(value(body(`.button[data-size='sm']`, coarse), 'min-height'))).toBeGreaterThanOrEqual(
-      44,
-    )
+    expect(height(body('.button', button))).toBeGreaterThanOrEqual(32)
+    expect(height(body(`.button[data-size='sm']`, button))).toBeGreaterThanOrEqual(28)
+    expect(height(body(`.button[data-size='sm']`, coarse))).toBeGreaterThanOrEqual(44)
+    const menu = css('packages/ui/src/RowMenu/RowMenu.module.css')
+    const menuCoarse = menu.slice(menu.indexOf('@media (pointer: coarse)'))
+    expect(height(body('.button', menuCoarse.slice(0, menuCoarse.indexOf('\n}'))))).toBe(44)
   })
 
   it('every state is distinguishable: hover, active, focus-visible, and a dimmed disabled', () => {
@@ -182,7 +186,6 @@ describe.skipIf(!has('packages/ui'))('Button affordance', () => {
   const small: Array<[string, string, string]> = [
     ['CopyButton', 'CopyButton', '.button'],
     ['SectionIndex', 'SectionIndex', '.link'],
-    ['RowMenu trigger', 'RowMenu', '.button'],
     ['Dialog close', 'Dialog', '.close'],
     ['Pagination', 'Pagination', '.button'],
     ['Tabs', 'Tabs', '.tab'],

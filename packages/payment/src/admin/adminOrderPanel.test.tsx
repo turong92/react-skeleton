@@ -915,3 +915,17 @@ describe('AdminOrderPanel — free and exempt orders have no provider to talk to
     expect(html).not.toContain('결제사와 맞추기')
   })
 })
+
+describe('AdminOrderPanel — 상세 화면 틀', () => {
+  it('제목은 h1, 속성은 오른쪽 칸(aside)의 이름-값 목록이다', () => {
+    const html = panel(detail({ order: adminOrder({ orderName: '응원하기 3,000원' }) }))
+    expect(html).toMatch(/<h1>응원하기 3,000원<\/h1>/)
+    expect(html).toMatch(/<aside[^>]*aria-label="자세히"[^>]*><dl/)
+  })
+
+  it('back 을 주면 제목 위에 꺾쇠와 함께 그린다', () => {
+    const html = panel(detail(), { back: <a href="#orders">결제 목록으로</a> })
+    expect(html).toContain('data-icon="chevron-left"')
+    expect(html).toContain('결제 목록으로')
+  })
+})

@@ -1,5 +1,14 @@
 import { formatInstant } from '@skeleton/time'
-import { Badge, Button, Field, Input, Select, Switch, Table, type TableColumn } from '@skeleton/ui'
+import {
+  Badge,
+  Button,
+  Field,
+  FilterBar,
+  Select,
+  Switch,
+  Table,
+  type TableColumn,
+} from '@skeleton/ui'
 import { useState } from 'react'
 import { adminMethodDisplay, formatMoney, lookup } from '../format'
 import { resolvePaymentLabels, type PaymentLabelsInput } from '../labels'
@@ -177,72 +186,63 @@ export function AdminOrderTable({
   ]
 
   const form = filter && onFilterChange && (
-    <form
-      role="search"
-      aria-label={text.filterLabel}
-      className={styles.filter}
-      onSubmit={(event) => {
-        event.preventDefault()
-        onFilterChange({ ...filter, q: draft.trim() })
-      }}
-    >
-      <Field label={text.statusFilter}>
-        {(control) => (
-          <Select
-            {...control}
-            value={filter.status}
-            onChange={(event) =>
-              onFilterChange({
-                ...filter,
-                status: event.target.value as OrderStatus | '',
-                q: applied,
-              })
-            }
-          >
-            <option value="">{text.statusAll}</option>
-            {STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {labels.orderStatus[status]}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
-      <Field label={text.settlementFilter}>
-        {(control) => (
-          <Select
-            {...control}
-            value={filter.settlement ?? ''}
-            onChange={(event) =>
-              onFilterChange({
-                ...filter,
-                settlement: event.target.value as 'EXEMPT' | '',
-                q: applied,
-              })
-            }
-          >
-            <option value="">{text.settlementAll}</option>
-            <option value="EXEMPT">{text.settlementExempt}</option>
-          </Select>
-        )}
-      </Field>
-      <div className={styles.search}>
-        <Field label={text.search} hint={text.searchHint}>
+    <div className={sharedStyles.cell}>
+      <FilterBar
+        label={text.filterLabel}
+        search={{
+          label: text.search,
+          value: draft,
+          onChange: setDraft,
+          placeholder: text.search,
+          onSubmit: () => onFilterChange({ ...filter, q: draft.trim() }),
+        }}
+      >
+        <Field label={text.statusFilter} labelHidden>
           {(control) => (
-            <Input
+            <Select
               {...control}
-              value={draft}
-              autoComplete="off"
-              spellCheck={false}
-              onChange={(event) => setDraft(event.target.value)}
-            />
+              value={filter.status}
+              onChange={(event) =>
+                onFilterChange({
+                  ...filter,
+                  status: event.target.value as OrderStatus | '',
+                  q: applied,
+                })
+              }
+            >
+              <option value="">{text.statusAll}</option>
+              {STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {labels.orderStatus[status]}
+                </option>
+              ))}
+            </Select>
           )}
         </Field>
-      </div>
-      <Button type="submit" variant="secondary" className={styles.submit}>
-        {text.searchSubmit}
-      </Button>
-    </form>
+        <Field label={text.settlementFilter} labelHidden>
+          {(control) => (
+            <Select
+              {...control}
+              value={filter.settlement ?? ''}
+              onChange={(event) =>
+                onFilterChange({
+                  ...filter,
+                  settlement: event.target.value as 'EXEMPT' | '',
+                  q: applied,
+                })
+              }
+            >
+              <option value="">{text.settlementAll}</option>
+              <option value="EXEMPT">{text.settlementExempt}</option>
+            </Select>
+          )}
+        </Field>
+        <Button type="submit" variant="secondary">
+          {text.searchSubmit}
+        </Button>
+      </FilterBar>
+      <p className={sharedStyles.muted}>{text.searchHint}</p>
+    </div>
   )
 
   const erasedToggle = filter && onFilterChange && showErasedToggle && (

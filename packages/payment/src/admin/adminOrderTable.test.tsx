@@ -196,3 +196,14 @@ describe('AdminOrderTable', () => {
     expect(out).toMatch(/<option value="EXEMPT" selected/)
   })
 })
+
+describe('AdminOrderTable — 조건 줄', () => {
+  it('공용 검색 줄: 검색 칸은 search 입력이고 「찾기」 · 안내 글은 남는다', () => {
+    const out = html({ filter: { status: '', q: '' }, onFilterChange: noop })
+    expect(out).toMatch(/<form role="search" aria-label="결제 찾기"/)
+    expect(out).toContain('type="search"')
+    expect(out).toContain('data-icon="search"')
+    expect(out).toContain(koPaymentLabels.admin.orders.searchHint)
+    expect(out).toContain('찾기')
+  })
+})

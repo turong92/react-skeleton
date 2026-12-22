@@ -1,7 +1,16 @@
 import { ErrorCodes, isErrorCode } from '@skeleton/api-client'
 import { formatInstant } from '@skeleton/time'
-import { Alert, Badge, Button, Card, ErrorReference } from '@skeleton/ui'
-import { useId } from 'react'
+import {
+  Alert,
+  Badge,
+  Button,
+  DescriptionList,
+  DetailLayout,
+  ErrorReference,
+  PageHeader,
+  type DescriptionItem,
+} from '@skeleton/ui'
+import { useId, type ReactNode } from 'react'
 import { isPaymentLedgerError, PaymentLedgerErrorCodes } from '../errors'
 import { referenceOf } from '../failure'
 import { adminMethodDisplay, formatMoney, lookup, requestedAmountNote } from '../format'
@@ -35,6 +44,8 @@ export type AdminOrderPanelProps = {
    * 확인 창(`CloseSubscriptionChargeDialog`)을 여는 것은 부모
    */
   onCloseCharge?: () => void
+  /** 제목 위 「목록으로」 자리(앱의 링크). 꺾쇠는 `PageHeader` 가 붙인다 */
+  back?: ReactNode
   /**
    * 화면이 낡았을 수 있다(다시 읽기가 실패했다). 돈이 나가는 단추(「환불하기」 · 「요청대로 환불하기」)가 `aria-disabled` 로 막히고 이유가 설명으로 붙는다 -
    * 방금 환불이 나갔는데 화면이 환불 전 그대로면 같은 환불이 한 번 더 나갈 수 있다. 「요청 거절하기」 · 「결제사와 맞추기」(돈이 안 나간다)는 그대로다
@@ -111,6 +122,7 @@ export function AdminOrderPanel({
   onReject: onRejectIn,
   onSync: onSyncIn,
   onCloseCharge: onCloseChargeIn,
+  back,
   stale,
   refunded,
   syncing,
@@ -212,18 +224,104 @@ export function AdminOrderPanel({
             ? 'refund'
             : null
 
-  return (
-    <Card
-      title={order.orderName}
-      actions={
-        <span className={styles.flags}>
-          <SettlementBadge settlement={settlement} labels={input} />
-          <OrderStatusBadge status={order.status} openRefundStatus={open} labels={input} />
-          {review && <Badge tone="warning">{labels.unknownStatus}</Badge>}
+  const facts: DescriptionItem[] = []
+  const fact = (key: string, label: string, value: ReactNode) => facts.push({ key, label, value })
+  fact('id', text.panel.id, <span className={styles.code}>{order.id}</span>)
+  if (order.accountId)
+    fact(
+      'account',
+      text.panel.account,
+      <>
+        <span className={styles.code}>{order.accountId}</span>
+        {isErasedAccount(order) && (
+          <>
+            {' '}
+            <Badge tone="neutral">{text.erasedAccount}</Badge>
+          </>
+        )}
+      </>,
+    )
+  fact(
+    'provider',
+    text.panel.provider,
+    settlement === 'PROVIDER' ? order.provider : labels.discount.settlement[settlement],
+  )
+  if (order.providerPaymentId)
+    fact(
+      'providerPayment',
+      text.panel.providerPayment,
+      <span className={styles.code}>{order.providerPaymentId}</span>,
+    )
+  if (lines.length > 0)
+    lines.forEach((line, index) => fact(`${line.kind}-${index}`, line.label, line.value))
+  else fact('amount', labels.summary.amount, money(order.amount.amount))
+  if (card) fact('method', labels.summary.method, card)
+  if (order.paidAt) fact('paidAt', labels.summary.paidAt, formatTime(order.paidAt))
+  if (order.refundedAmount > 0)
+    fact('refunded', labels.summary.refunded, money(order.refundedAmount))
+  if (order.refundableAmount > 0 && REFUNDABLE.has(order.status))
+    fact('refundable', labels.summary.refundable, money(order.refundableAmount))
+
+  const actions = (canRefund || onSync || canCloseCharge) && (
+    <div className={styles.action}>
+      {canRefund && (
+        <Button
+          variant={main === 'refund' ? 'primary' : 'secondary'}
+          aria-disabled={blocked !== null ? true : undefined}
+          aria-describedby={blocked ? (holdOnRefund ? holdId : reasonId) : undefined}
+          onClick={blocked !== null ? undefined : onRefund}
+        >
+          {text.panel.refund}
+        </Button>
+      )}
+      {canRefund && blocked && (
+        <span id={holdOnRefund ? holdId : reasonId} className={styles.reason}>
+          {blocked}
         </span>
-      }
-    >
-      <div className={styles.body}>
+      )}
+      {onSync && (
+        <Button
+          variant={main === 'sync' ? 'primary' : 'secondary'}
+          loading={syncing}
+          loadingLabel={text.panel.syncing}
+          onClick={onSync}
+        >
+          {text.panel.sync}
+        </Button>
+      )}
+      {canCloseCharge && (
+        <Button variant="secondary" onClick={onCloseCharge}>
+          {text.panel.closeCharge}
+        </Button>
+      )}
+      {syncedNow && !syncError && (
+        <span role="status" className={styles.reason}>
+          {text.panel.synced}
+        </span>
+      )}
+      {syncedNow && !syncError && syncHeld != null && (
+        <span role="status" className={styles.reason}>
+          {text.panel.syncHeld}
+        </span>
+      )}
+    </div>
+  )
+
+  return (
+    <div className={styles.body}>
+      <PageHeader
+        title={order.orderName}
+        back={back}
+        badge={
+          <span className={styles.flags}>
+            <SettlementBadge settlement={settlement} labels={input} />
+            <OrderStatusBadge status={order.status} openRefundStatus={open} labels={input} />
+            {review && <Badge tone="warning">{labels.unknownStatus}</Badge>}
+          </span>
+        }
+        actions={actions || undefined}
+      />
+      <DetailLayout asideLabel={text.orders.details} aside={<DescriptionList items={facts} />}>
         {order.testMode && <TestModeNotice labels={input} />}
         {review && (
           <Alert tone="warning" toneLabel={labels.noticeLabel} title={labels.unknownStatus}>
@@ -244,47 +342,6 @@ export function AdminOrderPanel({
             ) : null}
           </Alert>
         )}
-        <dl className={styles.facts}>
-          <Fact label={text.panel.id}>
-            <span className={styles.code}>{order.id}</span>
-          </Fact>
-          {order.accountId && (
-            <Fact label={text.panel.account}>
-              <span className={styles.code}>{order.accountId}</span>
-              {isErasedAccount(order) && (
-                <>
-                  {' '}
-                  <Badge tone="neutral">{text.erasedAccount}</Badge>
-                </>
-              )}
-            </Fact>
-          )}
-          <Fact label={text.panel.provider}>
-            {settlement === 'PROVIDER' ? order.provider : labels.discount.settlement[settlement]}
-          </Fact>
-          {order.providerPaymentId && (
-            <Fact label={text.panel.providerPayment}>
-              <span className={styles.code}>{order.providerPaymentId}</span>
-            </Fact>
-          )}
-          {lines.length > 0 ? (
-            lines.map((line, index) => (
-              <Fact key={`${line.kind}-${index}`} label={line.label}>
-                {line.value}
-              </Fact>
-            ))
-          ) : (
-            <Fact label={labels.summary.amount}>{money(order.amount.amount)}</Fact>
-          )}
-          {card && <Fact label={labels.summary.method}>{card}</Fact>}
-          {order.paidAt && <Fact label={labels.summary.paidAt}>{formatTime(order.paidAt)}</Fact>}
-          {order.refundedAmount > 0 && (
-            <Fact label={labels.summary.refunded}>{money(order.refundedAmount)}</Fact>
-          )}
-          {order.refundableAmount > 0 && REFUNDABLE.has(order.status) && (
-            <Fact label={labels.summary.refundable}>{money(order.refundableAmount)}</Fact>
-          )}
-        </dl>
         {doneLine && (
           <p role="status" className={styles.done}>
             {(doneLine.status === 'PENDING' ? text.panel.refunding : text.panel.refunded)(
@@ -299,50 +356,6 @@ export function AdminOrderPanel({
             copyLabel={labels.reference.copy}
             copiedLabel={labels.reference.copied}
           />
-        )}
-        {(canRefund || onSync || canCloseCharge) && (
-          <div className={styles.action}>
-            {canRefund && (
-              <Button
-                variant={main === 'refund' ? 'primary' : 'secondary'}
-                aria-disabled={blocked !== null ? true : undefined}
-                aria-describedby={blocked ? (holdOnRefund ? holdId : reasonId) : undefined}
-                onClick={blocked !== null ? undefined : onRefund}
-              >
-                {text.panel.refund}
-              </Button>
-            )}
-            {canRefund && blocked && (
-              <span id={holdOnRefund ? holdId : reasonId} className={styles.reason}>
-                {blocked}
-              </span>
-            )}
-            {onSync && (
-              <Button
-                variant={main === 'sync' ? 'primary' : 'secondary'}
-                loading={syncing}
-                loadingLabel={text.panel.syncing}
-                onClick={onSync}
-              >
-                {text.panel.sync}
-              </Button>
-            )}
-            {canCloseCharge && (
-              <Button variant="secondary" onClick={onCloseCharge}>
-                {text.panel.closeCharge}
-              </Button>
-            )}
-            {syncedNow && !syncError && (
-              <span role="status" className={styles.reason}>
-                {text.panel.synced}
-              </span>
-            )}
-            {syncedNow && !syncError && syncHeld != null && (
-              <span role="status" className={styles.reason}>
-                {text.panel.syncHeld}
-              </span>
-            )}
-          </div>
         )}
         {Boolean(syncError) && (
           <>
@@ -361,7 +374,7 @@ export function AdminOrderPanel({
         )}
         {refunds.length > 0 && (
           <section aria-label={labels.summary.refunds}>
-            <h3 className={styles.heading}>{labels.summary.refunds}</h3>
+            <h2 className={styles.heading}>{labels.summary.refunds}</h2>
             {holdOnDecisions && (
               <p id={holdId} className={styles.reason}>
                 {hold}
@@ -433,19 +446,10 @@ export function AdminOrderPanel({
           </section>
         )}
         <section aria-label={text.panel.events}>
-          <h3 className={styles.heading}>{text.panel.events}</h3>
+          <h2 className={styles.heading}>{text.panel.events}</h2>
           <PaymentEventList events={events} labels={labels} formatTime={formatTime} />
         </section>
-      </div>
-    </Card>
-  )
-}
-
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className={styles.fact}>
-      <dt>{label}</dt>
-      <dd>{children}</dd>
+      </DetailLayout>
     </div>
   )
 }

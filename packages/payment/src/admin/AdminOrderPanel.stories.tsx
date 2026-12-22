@@ -71,8 +71,16 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
+  args: {
+    back: (
+      <a href="#orders" onClick={(event) => event.preventDefault()}>
+        결제 목록
+      </a>
+    ),
+  },
   play: async ({ canvas, canvasElement, args, userEvent }) => {
-    await expect(canvas.getByRole('heading', { name: '응원하기 3,000원' })).toBeVisible()
+    await expect(canvas.getByRole('heading', { level: 1, name: '응원하기 3,000원' })).toBeVisible()
+    await expect(canvas.getByRole('complementary', { name: '자세히' })).toBeVisible()
     for (const [label, value] of [
       ['결제 번호', 'ord_1'],
       ['계정', 'acc_1'],

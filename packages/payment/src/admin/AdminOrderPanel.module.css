@@ -3,29 +3,6 @@
   gap: var(--space-lg);
 }
 
-.facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: var(--space-md) var(--space-lg);
-  margin: 0;
-}
-
-.fact {
-  display: grid;
-  gap: var(--space-xs);
-  min-width: 0;
-}
-
-.fact dt {
-  color: var(--text-muted);
-  font-size: var(--font-size-small);
-}
-
-.fact dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
 .code {
   font-family: var(--mono);
   font-size: var(--font-size-small);

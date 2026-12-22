@@ -48,6 +48,12 @@ a {
   min-height: 100svh;
 }
 
+/* 부품이 따로 정하지 않은 링크 · 단추도 키보드 포커스가 보인다(:where 라 부품 규칙이 이긴다). 전환 없이 바로 */
+:where(a, button, summary):focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
 h1,
 h2,
 h3,

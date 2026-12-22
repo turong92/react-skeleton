@@ -39,7 +39,7 @@ type Row = {
   file: string
   /** 쉬는 상태의 규칙 */
   base: string
-  /** 마우스에서의 최소 높이(기본 44) — 작은 단추 모양인 줄 끝 링크는 36, 거친 포인터에서는 늘 44 */
+  /** 마우스에서의 최소 높이(기본 44) — 작은 단추 모양인 줄 끝 링크는 32, 거친 포인터에서는 늘 44 */
   restMin?: number
 }
 
@@ -85,7 +85,7 @@ const ROWS: Row[] = [
     dir: 'packages/rewards',
     file: 'packages/rewards/src/admin/shared.module.css',
     base: '.actionLink',
-    restMin: 36,
+    restMin: 32,
   },
   {
     name: 'two-factor "open in the app" link',
@@ -142,11 +142,21 @@ describe.skipIf(!has('packages/ui'))('Button affordance', () => {
   // 높이는 토큰 변수다 — 기본값은 tokens.css 에서 푼다
   const height = (text: string) => px(token(value(text, 'min-height')))
 
-  it('touch targets: md is at least 44px tall, sm at least 36px (44px on coarse pointers)', () => {
-    expect(height(body('.button', button))).toBeGreaterThanOrEqual(44)
-    expect(height(body(`.button[data-size='sm']`, button))).toBeGreaterThanOrEqual(36)
+  it('heights: 36px md and 32px sm with a mouse, both 44px on coarse pointers', () => {
+    expect(height(body('.button', button))).toBe(36)
+    expect(height(body(`.button[data-size='sm']`, button))).toBe(32)
     const coarse = button.slice(button.indexOf('@media (pointer: coarse)'))
+    expect(height(body('.button', coarse))).toBeGreaterThanOrEqual(44)
     expect(height(body(`.button[data-size='sm']`, coarse))).toBeGreaterThanOrEqual(44)
+  })
+
+  it('secondary rests on a soft fill with a light border, lighter in weight than a heading', () => {
+    expect(value(tokensCss, '--button-secondary-bg')).toBe('var(--surface-muted)')
+    expect(value(tokensCss, '--button-secondary-border')).toBe('var(--border)')
+    expect(value(body('.button', button), 'font-weight')).toBe('600')
+    expect(button).toContain('@media (prefers-reduced-motion: reduce)')
+    // 링은 바로 뜬다 — outline 은 transition 에 넣지 않는다
+    expect(value(body('.button', button), 'transition')).not.toMatch(/outline|all/)
   })
 
   // ⋯ 아이콘 단추만 「쉬는 상태에서 테두리 · 채움」의 예외다 — 아이콘 자체가 눌리는 단서이고, 표 줄마다 상자가 반복되면 무겁다
@@ -157,10 +167,11 @@ describe.skipIf(!has('packages/ui'))('Button affordance', () => {
     const [mouse, coarse = ''] = menu.split('@media (pointer: coarse)')
     const icon = ".button[data-variant='icon']"
 
-    it('a custom trigger stays a bordered 44px box', () => {
+    it('a custom trigger stays a bordered box, as tall as a Button', () => {
       const rest = body('.button', mouse)
       expect(value(rest, 'border')).toMatch(/solid/)
-      expect(height(rest)).toBeGreaterThanOrEqual(44)
+      expect(height(rest)).toBe(36)
+      expect(height(body('.button', coarse))).toBeGreaterThanOrEqual(44)
       expect(value(rest, 'cursor')).toBe('pointer')
     })
 
@@ -305,6 +316,29 @@ describe.skipIf(!has('packages/ui'))('Button affordance', () => {
       expect(border, 'has a visible border').toMatch(/solid/)
       expect(border).not.toMatch(/transparent/)
     }
+  })
+})
+
+describe.skipIf(!has('packages/ui'))('design system defaults (Hallmark audit)', () => {
+  it('links and bare buttons get an instant accent focus ring from base.css', () => {
+    const ring = body(':where(a, button, summary):focus-visible', css('packages/ui/src/base.css'))
+    expect(value(ring, 'outline')).toBe('2px solid var(--teal)')
+  })
+
+  it('a table inside a SectionCard draws no second card (no border, fill or head band)', () => {
+    const table = css('packages/ui/src/Table/Table.module.css')
+    const frame = body(':global([data-card-body]) .scroll', table)
+    expect(value(frame, 'border')).toBe('0')
+    expect(value(frame, 'background')).toBe('transparent')
+    expect(value(body(':global([data-card-body]) .table thead th', table), 'background')).toBe(
+      'transparent',
+    )
+    expect(css('packages/ui/src/SectionCard/SectionCard.tsx')).toContain('data-card-body')
+  })
+
+  it('table head labels are quieter than the row titles', () => {
+    const head = body('.table thead th', css('packages/ui/src/Table/Table.module.css'))
+    expect(value(head, 'font-weight')).toBe('600')
   })
 })
 

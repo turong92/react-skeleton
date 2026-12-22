@@ -119,7 +119,7 @@ export function SectionCard({
         </div>
         {aside && expanded && <div className={styles.aside}>{aside}</div>}
       </div>
-      <div id={panelId} className={styles.panel} hidden={!expanded}>
+      <div id={panelId} className={styles.panel} hidden={!expanded} data-card-body>
         {children}
       </div>
     </section>

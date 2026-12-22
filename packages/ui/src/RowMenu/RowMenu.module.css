@@ -17,7 +17,7 @@
   background: var(--button-secondary-bg);
   cursor: pointer;
   color: var(--text-strong);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1;
   backdrop-filter: var(--button-backdrop);
   -webkit-backdrop-filter: var(--button-backdrop);
@@ -29,7 +29,7 @@
 }
 
 .button[aria-expanded='true'] {
-  border-color: var(--button-secondary-border);
+  border-color: var(--button-hover-border);
   background: var(--button-quiet-hover-bg);
 }
 
@@ -63,6 +63,11 @@
 
 /* 터치: 보이는 크기는 두고 누르는 영역만 넓힌다. 좌우는 그만큼 자리도 비워 옆 단추의 누름 영역과 겹치지 않게 */
 @media (pointer: coarse) {
+  .button {
+    min-width: var(--button-height-touch);
+    min-height: var(--button-height-touch);
+  }
+
   .button[data-variant='icon'] {
     margin-inline: calc((var(--button-height-touch) - var(--button-height-menu)) / 2);
   }

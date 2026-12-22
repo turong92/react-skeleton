@@ -129,7 +129,7 @@ pnpm tokens:check   # 쓰지 않고 비교 — 생성물이 어긋났으면 종�
 | token | light | dark | reference | purpose |
 |---|---|---|---|---|
 | `--text` | `#2a2d2b` | `#d8dfda` | `--p-neutral-800` · dark `--p-neutral-300` | 본문 글자 |
-| `--text-muted` | `#69706c` | `#9aa6a0` | `--p-neutral-600` · dark `--p-neutral-500` | 보조 글자 |
+| `--text-muted` | `#646b67` | `#9aa6a0` | `--p-neutral-600` · dark `--p-neutral-500` | 보조 글자 |
 | `--text-strong` | `#111413` | `#f5f7f6` | `--p-neutral-900` · dark `--p-neutral-100` | 제목 · 강조 글자 |
 | `--on-inverse` | `#ffffff` | `#111413` | `--p-neutral-0` · dark `--p-neutral-900` | 반전 면(--inverse)과 강조색(--teal) 바탕 위 글자 |
 
@@ -229,19 +229,19 @@ pnpm tokens:check   # 쓰지 않고 비교 — 생성물이 어긋났으면 종�
 | token | light | dark | reference | purpose |
 |---|---|---|---|---|
 | `--button-radius` | `6px` | = | `--radius-md` | 모서리 — 알약 버튼이면 {semantic.radius.radius-full} 이나 9999px |
-| `--button-height` | `44px` | = | `44px` | 기본 높이 |
-| `--button-height-sm` | `36px` | = | `36px` | 작은 단추 |
+| `--button-height` | `36px` | = | `36px` | 기본 높이(마우스) — 거친 포인터에서는 height-touch |
+| `--button-height-sm` | `32px` | = | `32px` | 작은 단추 |
 | `--button-height-menu` | `32px` | = | `32px` | 표 줄 ⋯ 의 보이는 높이 · 폭(거친 포인터에서 누르는 영역은 height-touch) |
 | `--button-height-touch` | `44px` | = | `44px` | 거친 포인터(터치)에서의 최소 높이 — 단추 · 입력칸 공통 |
 | `--button-primary-bg` | `#17201c` | `#e7ece9` | `--inverse` | 주 버튼 채움(Pagination 현재 쪽 포함) |
 | `--button-primary-fg` | `#ffffff` | `#111413` | `--on-inverse` | 주 버튼 글자 — primary-bg 를 바꾸면 대비가 맞는 글자색으로 함께 바꾼다 |
 | `--button-primary-border` | `#17201c` | `#e7ece9` | `--inverse` | 주 버튼 테두리 |
 | `--button-primary-hover-bg` | `#0f766e` | `#5cd6c6` | `--teal` | 주 버튼 hover 채움 |
-| `--button-secondary-bg` | `#ffffff` | `#161d1a` | `--surface` | 보조 버튼 · 버튼 모양 부품의 바탕 |
-| `--button-secondary-border` | `#b9c4bd` | `#3d4a44` | `--border-strong` | 보조 · 덜 중요한 버튼 · 버튼 모양 부품의 테두리 |
+| `--button-secondary-bg` | `#eef2f0` | `#1d2622` | `--surface-muted` | 보조 버튼 · 버튼 모양 부품의 바탕 |
+| `--button-secondary-border` | `#d8dfda` | `#2b3631` | `--border` | 보조 · 덜 중요한 버튼 · 버튼 모양 부품의 테두리 |
 | `--button-hover-wash` | `rgba(15, 118, 110, 0.08)` | `rgba(92, 214, 198, 0.1)` | `--teal-wash` | 보조 · 덜 중요한 버튼 hover 바탕 |
 | `--button-hover-border` | `#0f766e` | `#5cd6c6` | `--teal` | 보조 · 버튼 모양 부품 hover 테두리 |
-| `--button-quiet-hover-bg` | `#eef2f0` | `#1d2622` | `--surface-muted` | 작은 버튼 모양 부품(CopyButton · RowMenu 단추) hover · 열림 바탕 |
+| `--button-quiet-hover-bg` | `color-mix(in srgb, #111413 9%, #ffffff)` | `color-mix(in srgb, #f5f7f6 9%, #161d1a)` | `color-mix(in srgb, var(--text-strong) 9%, var(--surface))` | 작은 버튼 모양 부품(CopyButton · RowMenu 단추) hover · 열림 바탕 |
 | `--button-quiet-border` | `#d8dfda` | `#2b3631` | `--border` | Pagination 단추 테두리 |
 | `--button-backdrop` | `none` | = | `none` | 보조 바탕 뒤 흐림(backdrop-filter) — 유리 면이면 blur(12px) 처럼 날값을 그대로 쓴다 |
 
@@ -254,7 +254,7 @@ Button 과 버튼 모양 부품(CopyButton · Pagination · RowMenu 단추 · Di
 | `--field-radius` | `6px` | = | `--radius-md` | 모서리 |
 | `--field-bg` | `#ffffff` | `#161d1a` | `--surface` | 바탕 |
 | `--field-border` | `#7c8981` | `#66786f` | `--border-field` | 테두리 |
-| `--field-height` | `38px` | = | `38px` | 한 줄 입력칸 높이 |
+| `--field-height` | `36px` | = | `36px` | 한 줄 입력칸 높이 - 기본 단추(36px)와 같은 줄에 맞춘다 |
 | `--field-focus-border` | `#0f766e` | `#5cd6c6` | `--teal` | 포커스 테두리 |
 | `--field-focus-ring` | `#dff5f0` | `#12332f` | `--teal-soft` | 포커스 바깥 링(outline) 색 |
 | `--field-disabled-bg` | `#eef2f0` | `#1d2622` | `--surface-muted` | 비활성 바탕 |
@@ -292,7 +292,7 @@ Table.
 | `--admin-shell-rail-width` | `232px` | = | `232px` | 왼쪽 메뉴 폭 |
 | `--admin-shell-rail-bg` | `#f5f7f6` | `#0f1412` | `--bg` | 왼쪽 메뉴 바탕 |
 | `--admin-shell-rail-text` | `#2a2d2b` | `#d8dfda` | `--text` | 메뉴 글자 |
-| `--admin-shell-rail-muted` | `#69706c` | `#9aa6a0` | `--text-muted` | 묶음 제목 |
+| `--admin-shell-rail-muted` | `#646b67` | `#9aa6a0` | `--text-muted` | 묶음 제목 |
 | `--admin-shell-rail-active-bg` | `color-mix(in srgb, #0f766e 8%, transparent)` | `color-mix(in srgb, #5cd6c6 8%, transparent)` | `color-mix(in srgb, var(--teal) 8%, transparent)` | 현재 메뉴 바탕 |
 | `--admin-shell-rail-active-mark` | `#0f766e` | `#5cd6c6` | `--teal` | 현재 메뉴 표시선 · 글자 |
 | `--admin-shell-accent-soft` | `color-mix(in srgb, #0f766e 10%, #ffffff)` | `color-mix(in srgb, #5cd6c6 10%, #161d1a)` | `color-mix(in srgb, var(--teal) 10%, var(--surface))` | 틀 안의 --teal-soft(포커스 링 · 눌린 바탕) |
@@ -431,7 +431,7 @@ Values the semantic tokens reference. Never use these directly in screen CSS or 
 | `--p-neutral-400` | `#b9c4bd` | 진한 선 |
 | `--p-neutral-500` | `#9aa6a0` | 다크의 보조 글자 |
 | `--p-neutral-550` | `#7c8981` | 라이트 입력칸 경계(흰 바탕에서 3:1) |
-| `--p-neutral-600` | `#69706c` | 보조 글자 |
+| `--p-neutral-600` | `#646b67` | 보조 글자 - 보조 단추 면(surface-muted) 위에서도 AA |
 | `--p-neutral-800` | `#2a2d2b` | 본문 글자 |
 | `--p-neutral-850` | `#17201c` | 반전 바탕(검정 버튼 · 브랜드 마크) |
 | `--p-neutral-900` | `#111413` | 강한 글자 / 다크의 반전 글자 |

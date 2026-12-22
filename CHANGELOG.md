@@ -7,11 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — 단추 기본값 (2026-12-22)
+
+- 마우스 기본 높이 36px · `sm` 32px(전에는 44 · 36), 터치는 모두 44px. `AdminShell` 안의 32 · 28px 는 그대로고, 틀 안의 기본 크기 단추도 터치에서 44px 가 됐다.
+- `secondary`: 진한 테두리 상자 대신 옅은 테두리 + 옅은 면. `--button-quiet-hover-bg` 는 그 면보다 한 단계 진하다. 글자 굵기 650 → 600(`primary` 포함).
+- 움직임 줄이기 설정에서는 단추 전환을 끈다.
+- 한 줄 입력칸 높이 38 → 36px(기본 단추와 같은 줄). 라이트 보조 글자(`--text-muted`) `#69706c` → `#646b67` — 보조 단추 면 위에서도 AA.
+- 필터 줄 문구 · 줄 버튼 이름을 찾는 앱 테스트: 검색칸 없는 `FilterBar` 는 `role="form"`, 가운뎃점으로 잇던 기본 문구는 쉼표로 바뀌었다.
+
+### Changed — Hallmark 검사 반영 (2026-12-22)
+
+- `base.css`: 링크 · 단추 · `summary` 의 기본 키보드 포커스 링.
+- `SectionCard` 안의 `Table` 은 테두리 · 바탕 · 머리 띠를 겹치지 않는다. 표 머리 글자 굵기 700 → 600.
+- 어드민 기본 문구의 가운뎃점 이음을 쉼표로(app-control 스위치 수정자, dashboard 적재 시각, payment 가격 확인 창, rewards 수여 결과).
+
 ### Added — `@skeleton/ui` 어드민 부품 (2026-12-22)
 
 - `Icon` · `AdminShell` · `FilterBar` · `DescriptionList` · `DetailLayout`.
 - `Table captionHidden`, `Button icon`, `PageHeader badge`(+ 돌아가기 꺾쇠), `Field labelHidden`.
-- 촘촘한 높이는 `AdminShell` 안에서만: 마우스에서 단추 · 입력칸 32px(작은 단추 · ⋯ 는 28px), 터치에서 44px. 틀 밖의 기본 높이는 그대로다(단추 44 · 작은 단추 36 · 입력칸 38 · ⋯ 44px).
+- 촘촘한 높이는 `AdminShell` 안에서만: 마우스에서 단추 · 입력칸 32px(작은 단추 · ⋯ 는 28px), 터치에서 44px. 틀 밖의 기본 높이는 아래 「단추 기본값」을 따른다(입력칸은 38px 그대로).
 - 바뀐 모양: `⋯` 는 SVG.
 - `RowMenu` 기본 `⋯` 는 테두리 · 바탕 없는 32px 아이콘 단추(틀 안 28px, 터치는 누르는 영역만 44px)다. 위 줄의 `⋯` 높이를 대신한다. `trigger` 를 넣은 단추는 상자 모양 그대로이고 높이는 `--button-height` 를 따른다.
 - Patterns 「Admin shell」(`apps/storybook/src/patterns/AdminShellPage.stories.tsx`).

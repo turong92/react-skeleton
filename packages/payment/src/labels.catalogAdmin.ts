@@ -277,7 +277,7 @@ export const koCatalogAdminLabels: CatalogAdminLabels = {
   },
   saleEndDialog: {
     title: '행사 기간 바꾸기',
-    which: (code, money) => `${code} · ${money}`,
+    which: (code, money) => `${code}, ${money}`,
     end: '끝나는 시각',
     endRequired: '시작 시각이 없는 행사는 끝을 비울 수 없어요. 비우면 상시 가격이 돼요.',
     hint: '내 기기의 시간대로 읽어요. 비우면 끝 없이 이어져요. 지난 시각을 적으면 바로 끝나요.',
@@ -288,7 +288,7 @@ export const koCatalogAdminLabels: CatalogAdminLabels = {
   },
   stopDialog: {
     title: '이 가격의 판매를 중지할까요?',
-    which: (code, money) => `${code} · ${money}`,
+    which: (code, money) => `${code}, ${money}`,
     body: '기존 구독자는 이 가격 그대로 이어져요. 새로 사는 사람에게만 더 이상 보이지 않고, 되돌릴 수 없어요. 다시 팔려면 새 가격을 더하세요.',
     confirm: '판매 중지',
     dismiss: '닫기',

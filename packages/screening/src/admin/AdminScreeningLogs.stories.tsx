@@ -26,7 +26,7 @@ type Story = StoryObj<typeof meta>
 export const Stats: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('2026-12-03')).toBeVisible()
-    await expect(canvas.getByRole('search', { name: '날마다 걸린 수' })).toBeVisible()
+    await expect(canvas.getByRole('form', { name: '날마다 걸린 수' })).toBeVisible()
     await expect(canvas.getByLabelText('기간', { selector: 'select' })).toBeVisible()
   },
 }

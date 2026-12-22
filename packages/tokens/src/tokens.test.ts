@@ -109,7 +109,7 @@ describe('light theme keeps the look the app had before tokens (names and values
     '--surface': '#ffffff',
     '--surface-muted': '#eef2f0',
     '--text': '#2a2d2b',
-    '--text-muted': '#69706c',
+    '--text-muted': '#646b67',
     '--text-strong': '#111413',
     '--border': '#d8dfda',
     '--border-strong': '#b9c4bd',

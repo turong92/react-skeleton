@@ -25,7 +25,7 @@ describe('StopPriceDialog', () => {
   it('says which price, and that existing subscribers keep it, before anything is pressed', () => {
     const html = render()
     expect(html).toContain('이 가격의 판매를 중지할까요?')
-    expect(html).toContain('standard-year · 59,000원')
+    expect(html).toContain('standard-year, 59,000원')
     expect(html).toContain('기존 구독자는 이 가격 그대로')
     expect(html).toContain('되돌릴 수 없어요')
   })

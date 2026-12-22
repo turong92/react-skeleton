@@ -61,7 +61,8 @@ export const EveryVariantLooksPressableAtRest: Story = {
         name,
       ).toBe(true)
       await expect(style.cursor).toBe('pointer')
-      await expect(parseFloat(style.minHeight)).toBeGreaterThanOrEqual(44)
+      // 마우스 기본 36px(터치는 44px — 거친 포인터 규칙이 올린다)
+      await expect(parseFloat(style.minHeight)).toBeGreaterThanOrEqual(36)
     }
   },
 }

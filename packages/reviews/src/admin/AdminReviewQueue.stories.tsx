@@ -32,7 +32,7 @@ export const ReportedQueueShowsReasonChips: Story = {
   render: (args) => <AdminReviewQueue {...args} api={createFakeAdmin().api} />,
   play: async ({ canvas }) => {
     const table = await canvas.findByRole('table', { name: '관리할 리뷰' })
-    await expect(canvas.getByRole('search', { name: '관리할 리뷰' })).toBeVisible()
+    await expect(canvas.getByRole('form', { name: '관리할 리뷰' })).toBeVisible()
     // 신고 큐: 신고가 있는 공개 리뷰 둘 (숨긴 것 · 신고 없는 것은 없다)
     await expect(within(table).getAllByRole('row')).toHaveLength(3)
     await expect(within(table).getByText('스팸 · 광고 2')).toBeVisible()

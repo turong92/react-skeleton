@@ -21,7 +21,7 @@ const PAIRS: Pair[] = [
   ...['--bg', '--surface', '--surface-alt', '--surface-muted', '--surface-sunken', '--code-bg'].map(
     (bg): Pair => ({ fg: '--text-strong', bg, min: BODY, use: 'headings, code, pre' }),
   ),
-  ...['--bg', '--surface', '--surface-alt', '--header-bg'].map(
+  ...['--bg', '--surface', '--surface-alt', '--surface-muted', '--header-bg'].map(
     (bg): Pair => ({ fg: '--text-muted', bg, min: BODY, use: 'secondary text' }),
   ),
   { fg: '--text', bg: '--header-bg', min: BODY, use: 'header links' },

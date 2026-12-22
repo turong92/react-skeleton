@@ -35,7 +35,7 @@ export const ConfirmSendsOnce: Story = {
   play: async ({ userEvent }) => {
     const dialog = await screen.findByRole('dialog', { name: dialogName })
     await waitFor(() => expect(within(dialog).getByRole('button', { name: '닫기' })).toHaveFocus())
-    await expect(dialog).toHaveTextContent('standard-year · 59,000원')
+    await expect(dialog).toHaveTextContent('standard-year, 59,000원')
     await expect(dialog).toHaveTextContent('기존 구독자는 이 가격 그대로')
     await userEvent.click(within(dialog).getByRole('button', { name: '판매 중지' }))
     await expect(onConfirm).toHaveBeenCalledOnce()

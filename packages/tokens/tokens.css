@@ -13,7 +13,7 @@
   --p-neutral-400: #b9c4bd;
   --p-neutral-500: #9aa6a0;
   --p-neutral-550: #7c8981;
-  --p-neutral-600: #69706c;
+  --p-neutral-600: #646b67;
   --p-neutral-800: #2a2d2b;
   --p-neutral-850: #17201c;
   --p-neutral-900: #111413;
@@ -257,19 +257,19 @@
 [data-theme] {
   /* Component · Button */
   --button-radius: var(--radius-md);
-  --button-height: 44px;
-  --button-height-sm: 36px;
+  --button-height: 36px;
+  --button-height-sm: 32px;
   --button-height-menu: 32px;
   --button-height-touch: 44px;
   --button-primary-bg: var(--inverse);
   --button-primary-fg: var(--on-inverse);
   --button-primary-border: var(--inverse);
   --button-primary-hover-bg: var(--teal);
-  --button-secondary-bg: var(--surface);
-  --button-secondary-border: var(--border-strong);
+  --button-secondary-bg: var(--surface-muted);
+  --button-secondary-border: var(--border);
   --button-hover-wash: var(--teal-wash);
   --button-hover-border: var(--teal);
-  --button-quiet-hover-bg: var(--surface-muted);
+  --button-quiet-hover-bg: color-mix(in srgb, var(--text-strong) 9%, var(--surface));
   --button-quiet-border: var(--border);
   --button-backdrop: none;
 
@@ -277,7 +277,7 @@
   --field-radius: var(--radius-md);
   --field-bg: var(--surface);
   --field-border: var(--border-field);
-  --field-height: 38px;
+  --field-height: 36px;
   --field-focus-border: var(--teal);
   --field-focus-ring: var(--teal-soft);
   --field-disabled-bg: var(--surface-muted);

@@ -146,7 +146,7 @@ export const koRewardsAdminLabels: RewardsAdminLabels = {
     awardLimit: (max) => `한 번에 ${max}명까지 줄 수 있어요.`,
     reason: '사유(선택)',
     reasonHint: '내역에 남아요. 200자까지.',
-    awardedResult: (awarded, alreadyHeld) => `${awarded}명 수여 · ${alreadyHeld}명 이미 보유`,
+    awardedResult: (awarded, alreadyHeld) => `${awarded}명 수여, ${alreadyHeld}명 이미 보유`,
     alreadyHeldList: (names) => `이미 가진 사람: ${names}`,
     unknownAccountsList: (count, ids) => `${count}명은 없는 계정이라 건너뜀: ${ids}`,
   },

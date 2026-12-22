@@ -29,7 +29,7 @@ export const AddThenRemove: Story = {
   render: (args) => <AdminScreeningTerms {...args} api={createFakeScreeningAdmin().api} />,
   play: async ({ canvas, userEvent }) => {
     await canvas.findByText('Casino')
-    await expect(canvas.getByRole('search', { name: '금칙어 사전' })).toBeVisible()
+    await expect(canvas.getByRole('form', { name: '금칙어 사전' })).toBeVisible()
     await userEvent.type(canvas.getByLabelText('종류'), 'spam')
     await userEvent.type(canvas.getByLabelText('낱말'), 'Lottery')
     await userEvent.click(canvas.getByRole('button', { name: '더하기' }))

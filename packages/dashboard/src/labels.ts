@@ -238,7 +238,7 @@ export const koDashboardLabels: DashboardLabels = {
   freshness: {
     live: '실시간',
     cached: (asOf) => `${asOf} 갱신`,
-    daily: (asOf) => `어제치 · ${asOf} 적재`,
+    daily: (asOf) => `어제치, ${asOf} 적재`,
     minutesAgo: (minutes) => `약 ${minutes}분 전 기준`,
     gaThroughYesterday: (hour) => `GA 는 어제까지 (${hour}시 적재)`,
   },

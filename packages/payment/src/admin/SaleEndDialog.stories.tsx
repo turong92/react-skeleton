@@ -35,7 +35,7 @@ const dialogName = '행사 기간 바꾸기'
 export const ClearTheEnd: Story = {
   play: async ({ userEvent }) => {
     const dialog = await screen.findByRole('dialog', { name: dialogName })
-    await expect(dialog).toHaveTextContent('std-y · 59,000원')
+    await expect(dialog).toHaveTextContent('std-y, 59,000원')
     const end = within(dialog).getByLabelText('끝나는 시각')
     await userEvent.clear(end)
     const submit = within(dialog).getByRole('button', { name: '바꾸기' })

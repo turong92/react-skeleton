@@ -89,7 +89,8 @@ async function expectButtonLike(link: HTMLElement) {
   await expect(style.borderTopWidth).toBe('1px')
   await expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
   await expect(style.textDecorationLine).toBe('none')
-  await expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(36)
+  // 작은 단추 높이(마우스 32px)
+  await expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(32)
 }
 
 async function expectBlockedButReachable(dialog: HTMLElement, reason: string | RegExp) {

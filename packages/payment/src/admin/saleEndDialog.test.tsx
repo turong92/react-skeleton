@@ -29,7 +29,7 @@ describe('SaleEndDialog', () => {
   it('names the price, fills the current end, and has a filled submit and a bordered close', () => {
     const html = render()
     expect(html).toContain('행사 기간 바꾸기')
-    expect(html).toContain('std-y · 59,000원')
+    expect(html).toContain('std-y, 59,000원')
     expect(html).toContain('type="datetime-local"')
     expect(html).toMatch(/value="2026-11-30T\d\d:\d\d"/)
     expect(html).toMatch(/data-variant="primary"[^>]*>바꾸기/)

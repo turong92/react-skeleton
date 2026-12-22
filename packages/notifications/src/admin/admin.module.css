@@ -31,14 +31,6 @@
   align-items: center;
 }
 
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-md);
-  align-items: end;
-  justify-content: space-between;
-}
-
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));

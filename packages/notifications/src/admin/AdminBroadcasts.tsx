@@ -5,6 +5,7 @@ import {
   Button,
   EmptyState,
   Field,
+  FilterBar,
   PageHeader,
   Progress,
   Select,
@@ -72,8 +73,8 @@ export function AdminBroadcasts({
         title={t.title}
         actions={can(BROADCAST_PERMISSIONS.send) && <Button onClick={onCreate}>{t.create}</Button>}
       />
-      <div className={styles.toolbar}>
-        <Field label={t.filter}>
+      <FilterBar label={t.filter}>
+        <Field label={t.filter} labelHidden>
           {(control) => (
             <Select
               {...control}
@@ -89,7 +90,7 @@ export function AdminBroadcasts({
             </Select>
           )}
         </Field>
-      </div>
+      </FilterBar>
       {list.isPending ? (
         <Skeleton label={labels.loading} />
       ) : list.isError ? (

@@ -40,7 +40,12 @@ const stat = (canvas: ReturnType<typeof within>, label: string) =>
 export const SentWithPushClicks: Story = {
   render: (args) => <AdminBroadcastDetail {...args} api={createFakeBroadcastAdmin().api} />,
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole('heading', { name: '정기 점검 안내' })).toBeVisible()
+    await expect(
+      await canvas.findByRole('heading', { level: 1, name: '정기 점검 안내' }),
+    ).toBeVisible()
+    const facts = within(canvas.getByRole('complementary', { name: '기록' }))
+    await expect(facts.getByText('서비스 공지')).toBeVisible()
+    await expect(facts.getByText('만든 사람')).toBeVisible()
     await expect(canvas.getByText('보냄')).toBeVisible()
     // 120명에게 넘김 → 푸시 성공 108, 클릭 24 = 성공 대비 22%
     const clicks = within(stat(canvas, '푸시 클릭'))

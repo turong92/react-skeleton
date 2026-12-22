@@ -4,12 +4,15 @@ import {
   Badge,
   Button,
   ConfirmDialog,
+  DescriptionList,
+  DetailLayout,
   PageHeader,
   SectionCard,
   Skeleton,
   Stat,
+  type DescriptionItem,
 } from '@skeleton/ui'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { BroadcastAdminApi } from './adminApi'
 import { broadcastErrorMessage, isToolOff, mergeBroadcastLabels } from './adminErrors'
 import { percent } from './format'
@@ -113,145 +116,106 @@ export function AdminBroadcastDetail({
     delete: mutations.remove.isPending,
   }
 
+  const facts: DescriptionItem[] = []
+  const fact = (key: string, label: string, value: ReactNode) => facts.push({ key, label, value })
+  fact('type', t.content.type, typeLabels[b.type] ?? b.type)
+  fact(
+    'audience',
+    t.content.audience,
+    [labels.audienceKinds[b.audience.kind] ?? b.audience.kind, b.audience.param]
+      .filter(Boolean)
+      .join(' · '),
+  )
+  fact(
+    'channels',
+    t.content.channels,
+    [labels.editor.inboxAlways, ...b.channels.map((c) => labels.channelNames[c] ?? c)].join(', '),
+  )
+  if (b.link) fact('link', t.content.link, b.link)
+  if (b.body) fact('body', t.content.body, b.body)
+  fact('createdBy', t.history.createdBy, `${b.createdBy} · ${time(b.createdAt)}`)
+  if (b.scheduledAt) fact('scheduledAt', t.history.scheduledAt, time(b.scheduledAt))
+  if (b.sentBy) fact('sentBy', t.history.sentBy, `${b.sentBy} · ${time(b.sendRequestedAt)}`)
+  if (b.startedAt) fact('startedAt', t.history.startedAt, time(b.startedAt))
+  if (b.finishedAt) fact('finishedAt', t.history.finishedAt, time(b.finishedAt))
+  if (b.cancelledBy)
+    fact('cancelledBy', t.history.cancelledBy, `${b.cancelledBy} · ${time(b.cancelledAt)}`)
+
+  // 끝난 공지(보냄 · 취소)에는 머리의 단추 자리 자체를 그리지 않는다
+  const actions = allowed && b.status !== 'SENT' && b.status !== 'CANCELLED' && (
+    <>
+      {b.status === 'DRAFT' && (
+        <>
+          {onEdit && (
+            <Button variant="secondary" onClick={() => onEdit(b.id)}>
+              {labels.edit}
+            </Button>
+          )}
+          <Button variant="danger" onClick={() => setConfirm('delete')}>
+            {labels.remove}
+          </Button>
+        </>
+      )}
+      {b.status === 'SCHEDULED' && (
+        <Button variant="secondary" onClick={() => setConfirm('unschedule')}>
+          {t.unschedule}
+        </Button>
+      )}
+      {(b.status === 'SCHEDULED' || b.status === 'SENDING') && (
+        <Button variant="danger" onClick={() => setConfirm('cancel')}>
+          {t.cancel}
+        </Button>
+      )}
+      {b.status === 'FAILED' && (
+        <Button
+          onClick={() => mutations.resume.mutate(b.id)}
+          loading={mutations.resume.isPending}
+          loadingLabel={labels.loading}
+        >
+          {t.resume}
+        </Button>
+      )}
+    </>
+  )
+
   return (
     <div className={styles.page}>
       <PageHeader
         title={b.title}
-        actions={
-          <>
-            <Badge tone={tone[b.status]}>{labels.status[b.status]}</Badge>
-            {allowed && b.status === 'DRAFT' && (
+        badge={<Badge tone={tone[b.status]}>{labels.status[b.status]}</Badge>}
+        actions={actions || undefined}
+      />
+      <DetailLayout asideLabel={t.history.title} aside={<DescriptionList items={facts} />}>
+        {b.status === 'FAILED' && <Alert tone="danger">{t.failedBanner(b.failureReason)}</Alert>}
+        {mutations.resume.isError && (
+          <Alert tone="danger">{broadcastErrorMessage(mutations.resume.error, labels)}</Alert>
+        )}
+        <SectionCard id="broadcast-stats" title={s.title}>
+          <div className={styles.stats}>
+            <Stat label={s.estimate} value={b.estimate === null ? s.unknown : b.estimate} />
+            <Stat label={s.recipients} value={b.recipients} />
+            <Stat label={s.inboxStored} value={number(inbox?.stored)} />
+            <Stat
+              label={s.inboxRead}
+              value={number(inbox?.read)}
+              hint={inbox ? s.readRate(percent(inbox.read, inbox.stored)) : undefined}
+            />
+            {(b.channels.includes('push') || push) && (
               <>
-                {onEdit && (
-                  <Button variant="secondary" onClick={() => onEdit(b.id)}>
-                    {labels.edit}
-                  </Button>
-                )}
-                <Button variant="danger" onClick={() => setConfirm('delete')}>
-                  {labels.remove}
-                </Button>
+                <Stat label={s.pushQueued} value={number(push?.queued)} />
+                <Stat label={s.pushDelivered} value={number(push?.delivered)} />
+                <Stat label={s.pushFailed} value={number(push?.failed)} />
+                <Stat label={s.pushDropped} value={number(push?.dropped)} />
+                <Stat
+                  label={s.pushOpened}
+                  value={number(push?.opened)}
+                  hint={push ? s.clickRate(percent(push.opened, push.delivered)) : undefined}
+                />
               </>
             )}
-            {allowed && b.status === 'SCHEDULED' && (
-              <Button variant="secondary" onClick={() => setConfirm('unschedule')}>
-                {t.unschedule}
-              </Button>
-            )}
-            {allowed && (b.status === 'SCHEDULED' || b.status === 'SENDING') && (
-              <Button variant="danger" onClick={() => setConfirm('cancel')}>
-                {t.cancel}
-              </Button>
-            )}
-            {allowed && b.status === 'FAILED' && (
-              <Button
-                onClick={() => mutations.resume.mutate(b.id)}
-                loading={mutations.resume.isPending}
-                loadingLabel={labels.loading}
-              >
-                {t.resume}
-              </Button>
-            )}
-          </>
-        }
-      />
-      {b.status === 'FAILED' && <Alert tone="danger">{t.failedBanner(b.failureReason)}</Alert>}
-      {mutations.resume.isError && (
-        <Alert tone="danger">{broadcastErrorMessage(mutations.resume.error, labels)}</Alert>
-      )}
-      <SectionCard id="broadcast-stats" title={s.title}>
-        <div className={styles.stats}>
-          <Stat label={s.estimate} value={b.estimate === null ? s.unknown : b.estimate} />
-          <Stat label={s.recipients} value={b.recipients} />
-          <Stat label={s.inboxStored} value={number(inbox?.stored)} />
-          <Stat
-            label={s.inboxRead}
-            value={number(inbox?.read)}
-            hint={inbox ? s.readRate(percent(inbox.read, inbox.stored)) : undefined}
-          />
-          {(b.channels.includes('push') || push) && (
-            <>
-              <Stat label={s.pushQueued} value={number(push?.queued)} />
-              <Stat label={s.pushDelivered} value={number(push?.delivered)} />
-              <Stat label={s.pushFailed} value={number(push?.failed)} />
-              <Stat label={s.pushDropped} value={number(push?.dropped)} />
-              <Stat
-                label={s.pushOpened}
-                value={number(push?.opened)}
-                hint={push ? s.clickRate(percent(push.opened, push.delivered)) : undefined}
-              />
-            </>
-          )}
-        </div>
-      </SectionCard>
-      <SectionCard id="broadcast-history" title={t.history.title}>
-        <dl className={styles.facts}>
-          <dt>{t.content.type}</dt>
-          <dd>{typeLabels[b.type] ?? b.type}</dd>
-          <dt>{t.content.audience}</dt>
-          <dd>
-            {[labels.audienceKinds[b.audience.kind] ?? b.audience.kind, b.audience.param]
-              .filter(Boolean)
-              .join(' · ')}
-          </dd>
-          <dt>{t.content.channels}</dt>
-          <dd>
-            {[
-              labels.editor.inboxAlways,
-              ...b.channels.map((c) => labels.channelNames[c] ?? c),
-            ].join(', ')}
-          </dd>
-          {b.link && (
-            <>
-              <dt>{t.content.link}</dt>
-              <dd>{b.link}</dd>
-            </>
-          )}
-          {b.body && (
-            <>
-              <dt>{t.content.body}</dt>
-              <dd>{b.body}</dd>
-            </>
-          )}
-          <dt>{t.history.createdBy}</dt>
-          <dd>
-            {b.createdBy} · {time(b.createdAt)}
-          </dd>
-          {b.scheduledAt && (
-            <>
-              <dt>{t.history.scheduledAt}</dt>
-              <dd>{time(b.scheduledAt)}</dd>
-            </>
-          )}
-          {b.sentBy && (
-            <>
-              <dt>{t.history.sentBy}</dt>
-              <dd>
-                {b.sentBy} · {time(b.sendRequestedAt)}
-              </dd>
-            </>
-          )}
-          {b.startedAt && (
-            <>
-              <dt>{t.history.startedAt}</dt>
-              <dd>{time(b.startedAt)}</dd>
-            </>
-          )}
-          {b.finishedAt && (
-            <>
-              <dt>{t.history.finishedAt}</dt>
-              <dd>{time(b.finishedAt)}</dd>
-            </>
-          )}
-          {b.cancelledBy && (
-            <>
-              <dt>{t.history.cancelledBy}</dt>
-              <dd>
-                {b.cancelledBy} · {time(b.cancelledAt)}
-              </dd>
-            </>
-          )}
-        </dl>
-      </SectionCard>
+          </div>
+        </SectionCard>
+      </DetailLayout>
       {confirm && (
         <ConfirmDialog
           open

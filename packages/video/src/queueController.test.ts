@@ -10,6 +10,7 @@ function fakeEngine(opts: { position?: number; duration?: number } = {}) {
   return {
     calls,
     setElement: () => {},
+    isActive: () => true,
     element: () => null,
     wake: vi.fn((url: string) => void calls.push(`wake ${url}`)),
     start: vi.fn((r: { url: string; itemId?: string }) => {

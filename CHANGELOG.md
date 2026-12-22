@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — `@skeleton/video` 대기열의 `move(id, to)` 뜻이 바뀜 (깨지는 변경) (2026-12-22)
+
+- **`to` 는 이제 재생 순서(`order`)가 아니라 보이는 목록(`list`) 안의 자리다.** 섞기 중에는 목록만 옮기고 트는 순서는 그대로다(전에는 트는 순서를 옮겼다). `order` 로 목록을 그리던 화면이 `move` 를 쓰면 `usePlayQueue().list` 로 그리도록 바꾼다.
+- `add(item, "next")` 는 보이는 목록 자리를 옮기지 않는다(없던 곡만 끝에 붙는다). 트는 순서에서만 지금 곡 바로 뒤로 간다.
+- 섞기 중 `add(item)` 한 곡은 트는 순서에서 지금 곡 뒤 아무 자리에 들어간다(전에는 맨 끝).
+
+### Added — `@skeleton/video` 곡 사이 끊김 없는 재생 · 진행 막대 이어 그리기 (2026-12-22)
+
+- `PlayQueueProvider` 가 `<audio>` 둘을 번갈아 쓴다. 곡이 끝나기 5초 전부터 다음 곡을 쉬는 쪽에 미리 받아 두었다가 바로 튼다. 설정은 필요 없다.
+- `usePlayQueue()` 에 `list`(보이는 목록 순서) · `upNext` · `upPrev` 를 더했다.
+- `QueueProgress` 는 재생 중 다음 값까지를 선형으로 이어 그린다.
+
 ### Added — `@skeleton/ui` `Dialog`·`Drawer` 의 `closeOnBack` (2026-12-22)
 
 뒤로 가기가 페이지 대신 맨 위 창을 닫는다. 기본 끔.

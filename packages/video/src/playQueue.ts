@@ -10,12 +10,14 @@ export type QueueItem = MediaItem | YoutubeItem
 export type RepeatMode = 'off' | 'one' | 'all'
 
 /**
- * 재생 대기열 - `order` 가 실제 재생 순서(「다음 곡」 목록이 이것을 보인다)이고 `original` 은 셔플을 끄면 돌아갈 순서다.
+ * 재생 대기열 - `original` 은 보이는 목록 순서(섞기를 켜도 그대로), `order` 는 실제 재생 순서다(섞기를 끄면 `original` 로 돌아간다).
  * 순수한 값이라 시험하기 쉽다 - 소리 · 유튜브를 트는 배선은 `queueController` 가 맡는다
  */
 export type QueueState = {
   items: Record<string, QueueItem>
+  /** 보이는 목록 순서 - 섞기를 켜도 그대로다(옮기기는 섞기 중엔 이것만 바꾼다) */
   original: string[]
+  /** 실제로 트는 순서 - 섞기가 꺼져 있으면 `original` 과 같되, 「다음에 재생」한 곡은 여기서만 지금 곡 바로 뒤로 간다 */
   order: string[]
   currentId: string | null
   repeat: RepeatMode
@@ -36,9 +38,9 @@ export type Random = () => number
 
 export type QueueAction =
   | { type: 'set'; items: QueueItem[]; startId?: string; random?: Random }
-  | { type: 'add'; item: QueueItem; where: 'end' | 'next' }
+  | { type: 'add'; item: QueueItem; where: 'end' | 'next'; random?: Random }
   | { type: 'remove'; id: string }
-  /** `to` 는 재생 순서(`order`) 안의 새 자리 */
+  /** `to` 는 보이는 목록 안의 새 자리 - 섞기가 꺼져 있으면 재생 순서도 같이, 켜져 있으면 목록(`original`)만 */
   | { type: 'move'; id: string; to: number }
   | { type: 'current'; id: string }
   | { type: 'repeat'; repeat: RepeatMode }
@@ -92,11 +94,30 @@ export function reduceQueue(state: QueueState, action: QueueAction): QueueState 
           ? insertAfter(rest, after, item.id)
           : [...rest, item.id]
       }
+      // 섞기 중 끝에 넣은 곡은 트는 순서에서 지금 곡 뒤 아무 자리에 — 목록 끝에 붙었다고 맨 마지막에 돌지 않게
+      const shuffledIn = (ids: readonly string[]) => {
+        const rest = without(ids, item.id)
+        const from = state.currentId === null ? 0 : rest.indexOf(state.currentId) + 1
+        const at = from + Math.floor((action.random ?? Math.random)() * (rest.length - from + 1))
+        return [...rest.slice(0, at), item.id, ...rest.slice(at)]
+      }
       return {
         ...state,
         items,
-        original: place(state.original),
-        order: place(state.order),
+        // 「다음에 재생」(next)은 보이는 목록 자리를 옮기지 않는다 — 없던 곡만 끝에 붙이고, 트는 순서에서만 지금 곡 바로 뒤로
+        original:
+          where === 'next'
+            ? exists
+              ? state.original
+              : [...state.original, item.id]
+            : place(state.original),
+        // 지금 곡을 다시 끝에 넣는 것은 트는 순서를 흔들지 않는다
+        order:
+          state.shuffle && where === 'end'
+            ? item.id === state.currentId
+              ? state.order
+              : shuffledIn(state.order)
+            : place(state.order),
         currentId: state.currentId ?? item.id,
       }
     }
@@ -113,11 +134,18 @@ export function reduceQueue(state: QueueState, action: QueueAction): QueueState 
       return { ...state, items, original: without(state.original, action.id), order, currentId }
     }
     case 'move': {
-      if (!state.order.includes(action.id)) return state
-      const rest = without(state.order, action.id)
+      // 보이는 목록을 옮긴다. 섞기 중엔 트는 순서는 섞인 그대로, 아니면 트는 순서에서도 목록의 새 앞 곡 바로 뒤로
+      // (트는 순서는 「다음에 재생」 때문에 목록과 다를 수 있다)
+      if (!state.original.includes(action.id)) return state
+      const rest = without(state.original, action.id)
       const to = Math.max(0, Math.min(action.to, rest.length))
-      const order = [...rest.slice(0, to), action.id, ...rest.slice(to)]
-      return { ...state, order, original: state.shuffle ? state.original : order }
+      const moved = [...rest.slice(0, to), action.id, ...rest.slice(to)]
+      if (state.shuffle) return { ...state, original: moved }
+      const before = to > 0 ? rest[to - 1]! : null
+      const others = without(state.order, action.id)
+      const order =
+        before === null ? [action.id, ...others] : insertAfter(others, before, action.id)
+      return { ...state, order, original: moved }
     }
     case 'current':
       return action.id in state.items ? { ...state, currentId: action.id } : state

@@ -98,10 +98,17 @@ export function PlayQueueProvider({
     [controller],
   )
 
+  const attachSpare = useCallback(
+    (element: HTMLAudioElement | null) => controller.attachSpare(element),
+    [controller],
+  )
+
   return (
     <QueueContext value={controller}>
       {children}
       <audio ref={attachAudio} preload="none" hidden />
+      {/* 쉬는 요소 - 다음 곡을 미리 받아 두었다가 곡이 끝나면 바로 튼다(받아 두려면 preload 가 auto 여야 한다) */}
+      <audio ref={attachSpare} preload="auto" hidden />
     </QueueContext>
   )
 }

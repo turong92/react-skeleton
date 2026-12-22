@@ -45,7 +45,13 @@ export function usePlayQueue() {
     currentIndex:
       state.queue.currentId === null ? -1 : state.queue.order.indexOf(state.queue.currentId),
     upcoming: upcomingOf(state.queue),
+    /** 「다음 곡」을 누르면 넘어갈 곡(섞기 · 반복 · 못 트는 곡 건너뛰기까지 같은 규칙) - 없으면 undefined */
+    upNext: ((id) => (id === null ? undefined : state.queue.items[id]))(controller.upNextId()),
+    /** 앞 곡(이전 단추를 곡 처음 3초 안에 누르면 가는 곡) - 없으면 undefined */
+    upPrev: ((id) => (id === null ? undefined : state.queue.items[id]))(controller.upPrevId()),
     order: state.queue.order.map((id) => state.queue.items[id]!),
+    /** 보이는 목록 순서 - 섞기를 켜도 그대로다(목록 화면 · 기기 사이 공용 순서는 이것). 트는 순서는 `order` */
+    list: state.queue.original.map((id) => state.queue.items[id]!),
     repeat: state.queue.repeat,
     shuffle: state.queue.shuffle,
     playing: state.playing,

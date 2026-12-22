@@ -8,6 +8,11 @@ import { QueueContext } from './usePlayQueue'
 
 const engine = {
   setElement: () => {},
+  setSpareElement: () => {},
+  isActive: () => true,
+  preload: () => {},
+  preloadedItem: () => null,
+  dropPreload: () => {},
   element: () => null,
   wake: () => {},
   start: () => {},

@@ -104,6 +104,8 @@ export type FullscreenTarget = { toggle: () => void }
 /** 진행 막대가 읽는 값 - 길이를 모르면 0 */
 export type ProgressSnapshot = { currentTime: number; duration: number }
 const NO_PROGRESS: ProgressSnapshot = { currentTime: 0, duration: 0 }
+/** 곡이 끝나기 이 안(초)이 되면 다음 곡을 미리 받는다 */
+const PRELOAD_AHEAD = 5
 
 /**
  * `VideoPlayer` 가 대기열과 맺는 길. 소리 판이 있는 곡의 소리는 늘 대기열의 `<audio>` 가 내고(요소를 새로 만들지 않아 아이폰에서도 화면이 꺼진 채
@@ -167,6 +169,20 @@ export function createQueueController(deps: {
   let awake = false
   const listeners = new Set<() => void>()
   let detach: (() => void) | null = null
+  let detachSpare: (() => void) | null = null
+  /** 두 요소 모두에서 듣되 지금 소리 내는 쪽의 소식만 대기열에 전한다 - 쉬는 쪽의 미리 받기 오류가 곡 실패가 되지 않게 */
+  const listenSounding = (element: AudioLike) => {
+    const sounding = (fn: () => void) => () => {
+      if (audio.isActive(element)) fn()
+    }
+    return listenAudio(element, {
+      ended: sounding(() => controller.audioEnded()),
+      error: sounding(() => controller.audioFailed()),
+      playing: sounding(() => controller.audioPlaying()),
+      paused: sounding(() => controller.audioPaused()),
+      time: sounding(() => controller.audioTime()),
+    })
+  }
 
   const emit = (patch: Partial<ControllerState>) => {
     const next = { ...state, ...patch }
@@ -379,6 +395,25 @@ export function createQueueController(deps: {
     advance(false)
   }
 
+  /**
+   * 다음에 저절로 넘어갈 곡(`advance(true)` 와 같은 규칙)을 쉬는 `<audio>` 에 미리 받아 둔다 - 곡이 끝났을 때 새로 붙여 받지 않고 바로 틀도록.
+   * 끝나기 `PRELOAD_AHEAD` 초 안에서만 받고, 다음 곡이 바뀌었으면(대기열 편집 · 반복) 받아 둔 것을 버리거나 다시 받는다.
+   * 지금 곡이 아직 소리 내는 요소에 붙지 않았으면(곡을 바꾸는 도중) 건드리지 않는다
+   */
+  const syncPreload = () => {
+    const item = currentOf(state.queue)
+    if (!item || audio.loadedItem() !== item.id) return
+    const nextId = nextPlayableId(state.queue, canPlay, true)
+    const next = nextId !== null && nextId !== item.id ? state.queue.items[nextId] : undefined
+    const url = next ? audioUrlOf(next) : null
+    if (!next || !url) return audio.dropPreload()
+    const length = audio.duration()
+    // 이미 받아 둔 같은 곡 · 같은 주소면 엔진이 그대로 둔다(주소가 바뀌었으면 다시 받는다)
+    if (length > 0 && length - audio.position() <= PRELOAD_AHEAD)
+      audio.preload({ url, itemId: next.id })
+    else if (audio.preloadedItem() !== next.id) audio.dropPreload()
+  }
+
   const restartCurrent = () => {
     const item = currentOf(state.queue)
     if (item && hasAudio(item) && audio.loadedItem() === item.id) audio.restart()
@@ -401,12 +436,16 @@ export function createQueueController(deps: {
       audio.setElement(element)
       if (!element) return
       applyVolume()
-      detach = listenAudio(element, {
-        ended: () => controller.audioEnded(),
-        error: () => controller.audioFailed(),
-        playing: () => controller.audioPlaying(),
-        paused: () => controller.audioPaused(),
-      })
+      detach = listenSounding(element)
+    },
+    /** 쉬는 쪽 `<audio>` 를 꽂는다(다음 곡 미리 받기 · 곡 사이 바꿔 타기) - 소리 내는 쪽이 되면 같은 이벤트를 듣는다 */
+    attachSpare: (element: AudioLike | null) => {
+      detachSpare?.()
+      detachSpare = null
+      audio.setSpareElement(element)
+      if (!element) return
+      applyVolume()
+      detachSpare = listenSounding(element)
     },
     getState: () => state,
     subscribe: (listener: () => void) => {
@@ -438,7 +477,8 @@ export function createQueueController(deps: {
       wakeForGesture()
       startChosen()
     },
-    add: (item: QueueItem, where: 'end' | 'next' = 'end') => dispatch({ type: 'add', item, where }),
+    add: (item: QueueItem, where: 'end' | 'next' = 'end') =>
+      dispatch({ type: 'add', item, where, random }),
     remove: (id: string) => {
       const wasCurrent = state.queue.currentId === id
       dispatch({ type: 'remove', id })
@@ -510,6 +550,18 @@ export function createQueueController(deps: {
       emit({ muted })
       applyVolume()
       saveVolume(storage, key, { volume: state.volume, muted: state.muted })
+    },
+
+    /** 앞 곡(`previous()` 가 3초 안에 눌렸을 때 가는 곡) - 없으면(맨 앞 · 틀 곡 없음) null */
+    upPrevId: () => {
+      const prev = previousPlayableId(state.queue, canPlay, 0)
+      return prev && !prev.restart ? prev.id : null
+    },
+
+    /** 「다음 곡」을 누르면 넘어갈 곡(`next()` 와 같은 규칙) - 없으면(끝 · 틀 곡 없음) null */
+    upNextId: () => {
+      const id = nextPlayableId(state.queue, canPlay, false)
+      return id !== null && id !== state.queue.currentId ? id : null
     },
 
     /** 지금 곡을 노래(소리만)로 틀 수 있나 - 소리 판이 있고 이 기기가 틀 수 있을 때(유튜브 · 소리 판 없는 영상은 false) */
@@ -610,6 +662,7 @@ export function createQueueController(deps: {
       advance(true)
     },
     audioFailed: failed,
+    audioTime: syncPreload,
     audioPlaying: () => {
       if (halted) return
       failures = 0

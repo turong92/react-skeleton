@@ -45,17 +45,28 @@ describe('reduceQueue - building the list', () => {
     expect(upcomingOf(s).map((i) => i.id)).toEqual(['c'])
   })
 
-  it('adds to the end, or right after the current song', () => {
+  it('adds to the end; play-next goes to the end of the shown list but right after the current song in the playing order', () => {
     let s = run([{ type: 'add', item: media('d'), where: 'end' }], abc())
     expect(s.order).toEqual(['a', 'b', 'c', 'd'])
     s = run([{ type: 'add', item: media('e'), where: 'next' }], s)
     expect(s.order).toEqual(['a', 'e', 'b', 'c', 'd'])
-    expect(s.original).toEqual(['a', 'e', 'b', 'c', 'd'])
+    expect(s.original).toEqual(['a', 'b', 'c', 'd', 'e'])
   })
 
-  it('moves a song already in the list instead of doubling it', () => {
+  it('play-next on a song already in the list leaves the shown list alone and moves it only in the playing order', () => {
     const s = run([{ type: 'add', item: media('c'), where: 'next' }], abc())
     expect(s.order).toEqual(['a', 'c', 'b'])
+    expect(s.original).toEqual(['a', 'b', 'c'])
+    // c 다음엔 원래 흐름(b), 이전은 방금 듣던 a — 같은 곡이 두 번 나오지 않는다
+    expect(nextPlayableId({ ...s, currentId: 'c' }, () => true, true)).toBe('b')
+    expect(nextPlayableId({ ...s, currentId: 'b' }, () => true, true)).toBeNull()
+  })
+
+  it('moving a row (shuffle off) moves it in the playing order next to its new neighbour, keeping a play-next', () => {
+    let s = run([{ type: 'add', item: media('c'), where: 'next' }], abc()) // order a c b
+    s = run([{ type: 'move', id: 'a', to: 2 }], s) // list b c a
+    expect(s.original).toEqual(['b', 'c', 'a'])
+    expect(s.order).toEqual(['c', 'a', 'b'])
   })
 
   it('the first song added to an empty list becomes the current one', () => {
@@ -112,15 +123,31 @@ describe('reduceQueue - shuffle', () => {
     expect(s.currentId).toBe('b')
   })
 
-  it('a reorder while shuffled does not change the original order', () => {
-    const s = run(
+  it('a reorder while shuffled moves the shown list and leaves the playing order shuffled', () => {
+    const shuffledOn = run([{ type: 'shuffle', on: true, random: fixed }], abc())
+    const s = run([{ type: 'move', id: 'c', to: 0 }], shuffledOn)
+    expect(s.original).toEqual(['c', 'a', 'b'])
+    expect(s.order).toEqual(shuffledOn.order)
+  })
+
+  it('a song added at the end while shuffled lands somewhere after the current one in the playing order', () => {
+    const shuffledOn = run(
       [
+        { type: 'current', id: 'b' },
         { type: 'shuffle', on: true, random: fixed },
-        { type: 'move', id: 'a', to: 0 },
       ],
       abc(),
     )
-    expect(s.original).toEqual(['a', 'b', 'c'])
+    const s = run([{ type: 'add', item: media('d'), where: 'end', random: () => 0 }], shuffledOn)
+    expect(s.original).toEqual(['a', 'b', 'c', 'd'])
+    expect(s.order).toEqual(['b', 'd', ...shuffledOn.order.slice(1)])
+    // 이미 있는 곡을 「다음에 재생」하면 트는 순서에서만 지금 곡 바로 뒤로(목록은 그대로)
+    const moved = run([{ type: 'add', item: media('a'), where: 'next' }], shuffledOn)
+    expect(moved.order[1]).toBe('a')
+    expect(moved.original).toEqual(['a', 'b', 'c'])
+    // 「다음에 재생」은 섞기 중에도 바로 다음
+    const n = run([{ type: 'add', item: media('e'), where: 'next' }], shuffledOn)
+    expect(n.order[1]).toBe('e')
   })
 
   it('a list set while shuffled comes out shuffled with the start song first', () => {

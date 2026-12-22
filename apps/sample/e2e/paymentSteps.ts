@@ -207,9 +207,7 @@ export async function operatorOpensPayment(page: Page, baseUrl: string, orderId:
     .filter({ hasText: orderId })
   await row.getByRole('link', { name: startingWith(labels.admin.orders.details) }).click()
   await page.waitForURL(new RegExp(`/admin/payments/${orderId}$`))
-  await pwExpect(
-    page.getByRole('heading', { level: 1, name: ko('admin.payments.detailTitle') }),
-  ).toBeVisible()
+  await pwExpect(page.getByRole('heading', { level: 1 })).toBeVisible()
 }
 
 /** 이 백엔드에 구독(`GET /payments/subscriptions/plans`)이 있는가 — 404 만 「없다」 */

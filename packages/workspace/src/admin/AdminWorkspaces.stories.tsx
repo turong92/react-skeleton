@@ -41,7 +41,7 @@ export const ListsWorkspacesWithOwnerCountAndStatus: Story = {
 
 export const SearchNarrowsTheList: Story = {
   play: async ({ canvas, userEvent }) => {
-    const search = within(await canvas.findByRole('search', { name: '이름 · 주소 이름으로 검색' }))
+    const search = within(await canvas.findByRole('search', { name: '모든 워크스페이스' }))
     const box = search.getByLabelText('이름 · 주소 이름으로 검색')
     await expect(box).toHaveAttribute('autocomplete', 'off')
     await userEvent.type(box, 'globex')

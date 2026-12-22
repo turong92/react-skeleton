@@ -59,6 +59,7 @@ export function AdminCatalogProductPage() {
       <div className={styles.page}>
         <PageHeader
           back={back}
+          backIcon
           title={t('admin.catalog.notFoundTitle')}
           description={t('admin.catalog.notFoundBody')}
         />
@@ -75,6 +76,7 @@ export function AdminCatalogProductPage() {
     <div className={styles.page}>
       <PageHeader
         back={back}
+        backIcon
         title={productTextOf(product, language).name}
         description={`${labels.admin.catalog.kinds[product.kind]} · ${product.code}`}
       />

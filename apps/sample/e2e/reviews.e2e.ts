@@ -247,7 +247,8 @@ describe('reviews: buy, write, help, report, read signed-out, reply, hide', () =
         await pwExpect(row.getByText(A.hasReply)).toBeVisible()
 
         // 숨기기 - 사유가 있어야 눌린다
-        await row.getByRole('button', { name: new RegExp(`^${A.hide}: `) }).click()
+        await row.getByRole('button', { name: new RegExp(`${A.rowMenu('')}$`) }).click()
+        await op.getByRole('menuitem', { name: A.hide, exact: true }).click()
         const hideDialog = op.getByRole('dialog', { name: HIDE.title })
         const submit = hideDialog.getByRole('button', { name: HIDE.submit, exact: true })
         await pwExpect(submit).toBeDisabled()
@@ -257,7 +258,9 @@ describe('reviews: buy, write, help, report, read signed-out, reply, hide', () =
         await pwExpect(row).toHaveCount(0) // 신고 큐에서 빠졌다
 
         // 「숨김」 큐에는 사유와 함께 있고 되살릴 수 있다
-        await op.getByLabel(A.queueLabel).selectOption({ label: A.queues.hidden })
+        await op
+          .getByRole('combobox', { name: A.queueLabel })
+          .selectOption({ label: A.queues.hidden })
         const hidden = op
           .getByRole('table', { name: A.caption })
           .getByRole('row')

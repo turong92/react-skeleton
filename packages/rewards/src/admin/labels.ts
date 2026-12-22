@@ -202,7 +202,7 @@ export type RewardsAdminLabels = {
     sources: { APP: string; ADMIN: string; GRANT: string }
     more: string
     revoke: string
-    revokeFor: (badge: string, account: string) => string
+    rowMenu: (badge: string, account: string) => string
     revokeTitle: string
     revokeReason: string
     revokeReasonHint: string
@@ -260,7 +260,8 @@ export type RewardsAdminLabels = {
     noLimit: string
     accountCoupons: string
     couponCaption: string
-    revoke: (name: string) => string
+    rowMenu: (name: string) => string
+    revoking: string
     revokeButton: string
     noAccountCoupons: string
   }
@@ -325,7 +326,7 @@ export type RewardsAdminLabels = {
       }
       empty: string
       more: string
-      revoke: (account: string) => string
+      rowMenu: (account: string) => string
     }
   }
   points: {

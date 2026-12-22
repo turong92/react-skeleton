@@ -46,7 +46,7 @@ describe('AdminReviewQueueView', () => {
 
   it('a public reported review offers hide / no-problem / reply — and no restore', () => {
     const html = render([row()])
-    expect(html).toContain('숨기기: ')
+    expect(html).toContain(' 더보기"') // 숨기기는 줄의 ⋯ 메뉴 안
     expect(html).toContain('문제없음: ')
     expect(html).toContain('답글: ')
     expect(html).not.toContain('되살리기: ')
@@ -68,9 +68,9 @@ describe('AdminReviewQueueView', () => {
       (k) => k === 'review.reply',
     )
     expect(onlyReply).toContain('답글: ')
-    expect(onlyReply).not.toMatch(/숨기기: |문제없음: |되살리기: /)
+    expect(onlyReply).not.toMatch(/ 더보기"|문제없음: |되살리기: /)
     const onlyModerate = render([row()], (k) => k === 'review.moderate')
-    expect(onlyModerate).toContain('숨기기: ')
+    expect(onlyModerate).toContain(' 더보기"')
     expect(onlyModerate).not.toContain('답글: ')
   })
 
@@ -85,8 +85,15 @@ describe('AdminReviewQueueView', () => {
 
   it('keeps the destructive hide inside the row menu, not as a button in the row', () => {
     const html = render([row()])
-    expect(html).toMatch(/aria-label="숨기기: [^"]*"[^>]*aria-haspopup="menu"/)
+    // 트리거는 줄을 가리키고, 동작 이름은 메뉴 항목에 둔다
+    expect(html).toMatch(/aria-label="[^"]+ 더보기"[^>]*aria-haspopup="menu"/)
+    expect(html).not.toContain('aria-label="숨기기')
     expect(html).not.toContain('>숨기기</button>')
+  })
+
+  it('the filter row and its queue box have different names', () => {
+    const html = render([row()])
+    expect(html).not.toMatch(/<form[^>]*aria-label="보기"/)
   })
 
   it('names the empty state after the queue', () => {

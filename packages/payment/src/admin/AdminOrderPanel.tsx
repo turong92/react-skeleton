@@ -312,6 +312,7 @@ export function AdminOrderPanel({
       <PageHeader
         title={order.orderName}
         back={back}
+        backIcon
         badge={
           <span className={styles.flags}>
             <SettlementBadge settlement={settlement} labels={input} />

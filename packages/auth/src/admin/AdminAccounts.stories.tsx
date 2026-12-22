@@ -205,6 +205,14 @@ export const TableWithLoginIdColumn: Story = {
       status: '',
       loginId: 'ab',
     })
+    // 「Find」 단추로도 낸다
+    await userEvent.type(box, 'c')
+    await userEvent.click(canvas.getByRole('button', { name: 'Find' }))
+    await expect(args.onQueryChange).toHaveBeenLastCalledWith({
+      email: '',
+      status: '',
+      loginId: 'abc',
+    })
   },
 }
 

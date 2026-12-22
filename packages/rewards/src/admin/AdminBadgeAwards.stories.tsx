@@ -45,7 +45,7 @@ export const RevokeNeedsAReason: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole('button', { name: /^더 보기/ }))
     // 이미 회수된 줄(w2)에는 단추가 없고, 아직 가진 줄(w1)에만 있다
-    const buttons = await canvas.findAllByRole('button', { name: /^회수:/ })
+    const buttons = await canvas.findAllByRole('button', { name: / 더보기$/ })
     await expect(buttons).toHaveLength(1)
     await userEvent.click(buttons[0])
     await userEvent.click(await screen.findByRole('menuitem', { name: '회수' }))
@@ -72,6 +72,6 @@ export const ReadOnlyWithoutPermission: Story = {
   render: (args) => <AdminBadgeAwards {...args} api={createFakeAdmin().api} can={() => false} />,
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole('table')).toBeVisible()
-    await expect(canvas.queryByRole('button', { name: /^회수:/ })).toBeNull()
+    await expect(canvas.queryByRole('button', { name: / 더보기$/ })).toBeNull()
   },
 }

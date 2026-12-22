@@ -157,7 +157,7 @@ export function AdminBadgeAwards({
                     allowed &&
                     revocable.has(r.id) && (
                       <RowMenu
-                        label={t.revokeFor(
+                        label={t.rowMenu(
                           r.badgeName ?? t.deletedBadge,
                           r.accountLabel || r.accountId,
                         )}

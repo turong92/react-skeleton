@@ -51,7 +51,7 @@ export const koReviewsAdminLabels: ReviewsAdminLabels = {
     hide: '숨기기',
     dismiss: '문제없음',
     restore: '되살리기',
-    hideFor: (summary) => `숨기기: ${summary}`,
+    rowMenu: (summary) => `${summary} 더보기`,
     dismissFor: (summary) => `문제없음: ${summary}`,
     restoreFor: (summary) => `되살리기: ${summary}`,
     replyFor: (summary) => `답글: ${summary}`,

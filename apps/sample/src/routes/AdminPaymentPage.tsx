@@ -13,7 +13,7 @@ import {
   useSyncOrder,
   type AdminOrderDetail,
 } from '@skeleton/payment/admin'
-import { Alert, Button, EmptyState, PageHeader, Spinner } from '@skeleton/ui'
+import { Alert, Button, EmptyState, Spinner } from '@skeleton/ui'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { paymentLabelsFor } from '../cheer/paymentLabels'
@@ -77,10 +77,6 @@ function AdminPayment({
 
   return (
     <div className={styles.page}>
-      <PageHeader
-        back={<TextLink to="/admin/payments">← {t('admin.payments.back')}</TextLink>}
-        title={t('admin.payments.detailTitle')}
-      />
       {refreshFailed && (
         <Alert
           tone="warning"
@@ -96,6 +92,7 @@ function AdminPayment({
         </Alert>
       )}
       <AdminOrderPanel
+        back={<TextLink to="/admin/payments">{t('admin.payments.back')}</TextLink>}
         detail={detail}
         can={can}
         onRefund={direct.ask}

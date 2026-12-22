@@ -51,7 +51,7 @@ export const defaultReviewsAdminLabels: ReviewsAdminLabels = {
     hide: 'Hide',
     dismiss: 'No problem',
     restore: 'Restore',
-    hideFor: (summary) => `Hide: ${summary}`,
+    rowMenu: (summary) => `More for ${summary}`,
     dismissFor: (summary) => `No problem: ${summary}`,
     restoreFor: (summary) => `Restore: ${summary}`,
     replyFor: (summary) => `Reply: ${summary}`,

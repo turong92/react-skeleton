@@ -61,7 +61,7 @@ export const IssuedListFiltersAndPages: Story = {
     const rowsNow = () => within(canvas.getByRole('table')).getAllByRole('row')
     await waitFor(() => expect(rowsNow()).toHaveLength(5))
     const used = within(canvas.getByRole('table'))
-    await expect(used.queryByRole('button', { name: /회수/ })).toBeNull()
+    await expect(used.queryByRole('button', { name: /더보기$/ })).toBeNull()
     await expect(used.getAllByRole('link', { name: /@example\.com/ }).length).toBeGreaterThan(0)
   },
 }
@@ -73,10 +73,26 @@ export const RevokeUpdatesTheNumbers: Story = {
     const stats = within(await canvas.findByRole('region', { name: '현황' }))
     await expect(stats.getByText('회수').closest('dl')).toHaveTextContent('0')
     await userEvent.selectOptions(await canvas.findByLabelText('상태'), 'AVAILABLE')
-    const first = (await canvas.findAllByRole('button', { name: /회수/ }))[0]!
+    const first = (await canvas.findAllByRole('button', { name: /더보기$/ }))[0]!
     await userEvent.click(first)
     await userEvent.click(await screen.findByRole('menuitem', { name: '회수' }))
     await waitFor(() => expect(stats.getByText('회수').closest('dl')).toHaveTextContent('1'))
+  },
+}
+
+/** 회수를 보내는 동안 그 줄에 「회수 중」이 뜬다 */
+export const RevokeShowsProgress: Story = {
+  render: (args) => (
+    <AdminCouponDefinition
+      {...args}
+      api={{ ...createFakeAdmin().api, revokeCoupon: () => new Promise<never>(() => {}) }}
+    />
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.selectOptions(await canvas.findByLabelText('상태'), 'AVAILABLE')
+    await userEvent.click((await canvas.findAllByRole('button', { name: /더보기$/ }))[0]!)
+    await userEvent.click(await screen.findByRole('menuitem', { name: '회수' }))
+    await expect(await canvas.findByText(/회수 중/)).toBeVisible()
   },
 }
 
@@ -86,7 +102,7 @@ export const NoPermissionNoRevoke: Story = {
   ),
   play: async ({ canvas }) => {
     await canvas.findByRole('table')
-    await expect(canvas.queryByRole('button', { name: /회수/ })).toBeNull()
+    await expect(canvas.queryByRole('button', { name: /더보기$/ })).toBeNull()
   },
 }
 

@@ -698,7 +698,6 @@ export default {
   'admin.payments.tabReview': '확인 필요',
   'admin.payments.tabRefunds': '환불 요청',
   'admin.payments.back': '결제 관리',
-  'admin.payments.detailTitle': '결제 한 건',
   'admin.payments.staleBody': '아래 숫자가 낡았을 수 있어요. 다시 불러온 뒤에 환불해 주세요.',
   'admin.payments.notFoundTitle': '찾을 수 없는 결제예요',
   'admin.payments.notFoundBody': '결제 번호를 확인하고 목록에서 다시 골라 주세요.',

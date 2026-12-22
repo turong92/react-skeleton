@@ -36,7 +36,7 @@ async function chooseDelete(
   role: string,
 ) {
   await userEvent.click(await canvas.findByRole('button', { name: `${role} ⋯` }))
-  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Delete' }))
+  await userEvent.click(await canvas.findByRole('menuitem', { name: `Delete ${role}` }))
 }
 
 const meta = {
@@ -69,10 +69,12 @@ export const FullAccessRowIsLocked: Story = {
     await userEvent.click(edit)
     await expect(canvas.queryByRole('dialog')).toBeNull()
     await userEvent.click(canvas.getByRole('button', { name: 'ADMIN ⋯' }))
-    await expect(await canvas.findByRole('menuitem', { name: 'Delete' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    )
+    // 잠긴 항목은 이름에서 이유가 읽힌다
+    await expect(
+      await canvas.findByRole('menuitem', {
+        name: 'Delete ADMIN (Full-access role - it cannot be changed or deleted.)',
+      }),
+    ).toHaveAttribute('aria-disabled', 'true')
     await userEvent.keyboard('{Escape}')
     await expect(canvas.getByRole('button', { name: 'Edit MODERATOR' })).not.toHaveAttribute(
       'aria-disabled',
@@ -200,13 +202,14 @@ export const PermissionsBeyondMineAreLocked: Story = {
       'It has permissions you do not hold, so you cannot delete it.',
     )
     await userEvent.click(menu)
-    await expect(await canvas.findByRole('menuitem', { name: 'Delete' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    )
+    await expect(
+      await canvas.findByRole('menuitem', {
+        name: 'Delete MODERATOR (It has permissions you do not hold, so you cannot delete it.)',
+      }),
+    ).toHaveAttribute('aria-disabled', 'true')
     await userEvent.keyboard('{Escape}')
     await userEvent.click(canvas.getByRole('button', { name: 'EMPTY ⋯' }))
-    await expect(await canvas.findByRole('menuitem', { name: 'Delete' })).not.toHaveAttribute(
+    await expect(await canvas.findByRole('menuitem', { name: 'Delete EMPTY' })).not.toHaveAttribute(
       'aria-disabled',
     )
     await userEvent.keyboard('{Escape}')

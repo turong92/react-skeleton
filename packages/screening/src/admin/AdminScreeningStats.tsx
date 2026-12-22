@@ -21,7 +21,7 @@ export function AdminScreeningStats({ api, labels: given }: AdminScreeningStatsP
 
   return (
     <div className={styles.page}>
-      <FilterBar label={t.period}>
+      <FilterBar label={t.caption}>
         <Field label={t.period} labelHidden>
           {(control) => (
             <Select

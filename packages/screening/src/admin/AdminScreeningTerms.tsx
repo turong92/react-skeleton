@@ -108,7 +108,7 @@ export function AdminScreeningTerms({
         </Alert>
       ) : (
         <>
-          <FilterBar label={t.filter}>
+          <FilterBar label={t.caption}>
             <Field label={t.filter} labelHidden>
               {(control) => (
                 <Select

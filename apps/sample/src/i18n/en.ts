@@ -711,7 +711,6 @@ const en: Record<keyof typeof ko, string> = {
   'admin.payments.tabReview': 'Needs a check',
   'admin.payments.tabRefunds': 'Refund requests',
   'admin.payments.back': 'Payments',
-  'admin.payments.detailTitle': 'Payment',
   'admin.payments.staleBody':
     'The numbers below may be out of date. Load them again before refunding.',
   'admin.payments.notFoundTitle': 'We could not find this payment',

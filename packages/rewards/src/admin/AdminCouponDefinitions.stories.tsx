@@ -107,7 +107,7 @@ export const LookUpAnAccountsCoupons: Story = {
     await userEvent.click(await canvas.findByRole('button', { name: 'ada@example.com 고르기' }))
     const table = within(await canvas.findByRole('table', { name: '계정의 쿠폰 목록' }))
     await expect(table.getAllByText('무료 이용권').length).toBeGreaterThan(0)
-    await userEvent.click(table.getAllByRole('button', { name: /회수/ })[0]!)
+    await userEvent.click(table.getAllByRole('button', { name: /더보기$/ })[0]!)
     await userEvent.click(await screen.findByRole('menuitem', { name: '회수' }))
     await waitFor(() => expect(table.getAllByText('회수됨').length).toBeGreaterThan(0))
     await userEvent.click(canvas.getByRole('button', { name: '다른 계정 고르기' }))

@@ -313,7 +313,14 @@ export function AdminCouponDefinitions({
                   {
                     key: 'status',
                     header: t.columns.status,
-                    render: (c) => userLabels.coupon.status[c.status],
+                    render: (c) => (
+                      <>
+                        {userLabels.coupon.status[c.status]}
+                        {mutations.revoke.isPending && mutations.revoke.variables === c.id && (
+                          <span role="status"> · {t.revoking}</span>
+                        )}
+                      </>
+                    ),
                   },
                   {
                     key: 'actions',
@@ -322,7 +329,7 @@ export function AdminCouponDefinitions({
                       allowed &&
                       c.status === 'AVAILABLE' && (
                         <RowMenu
-                          label={t.revoke(c.name)}
+                          label={t.rowMenu(c.name)}
                           items={[
                             {
                               key: 'revoke',

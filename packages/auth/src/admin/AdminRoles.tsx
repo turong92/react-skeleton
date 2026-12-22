@@ -380,7 +380,11 @@ export function AdminRoles({
                       items={[
                         {
                           key: 'delete',
-                          label: labels.removeButton,
+                          // 읽히는 이름은 어느 역할인지 + 잠겼으면 그 이유. 보이는 글자는 그대로
+                          label: deleteLocked
+                            ? `${labels.remove(role.name)} (${locked ? labels.protectedNote : labels.deleteOutside})`
+                            : labels.remove(role.name),
+                          content: labels.removeButton,
                           danger: true,
                           disabled: deleteLocked,
                           onSelect: () => setDeleting(role),

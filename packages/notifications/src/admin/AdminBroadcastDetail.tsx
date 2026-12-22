@@ -40,6 +40,8 @@ export type AdminBroadcastDetailProps = {
   onEdit?: (id: string) => void
   /** 임시 저장을 지웠다 - 보통 목록으로 돌아간다 */
   onDeleted?: () => void
+  /** 머리 위에 두는 돌아가기 링크 */
+  back?: ReactNode
   typeLabels?: Record<string, string>
   /** 권한 질문 - 상태를 바꾸는 단추를 숨긴다(서버가 다시 판정한다). 기본 모두 허용 */
   can?: CanFn
@@ -65,6 +67,7 @@ export function AdminBroadcastDetail({
   id,
   onEdit,
   onDeleted,
+  back,
   typeLabels = {},
   can = allowAll,
   labels: given,
@@ -181,6 +184,8 @@ export function AdminBroadcastDetail({
   return (
     <div className={styles.page}>
       <PageHeader
+        back={back}
+        backIcon
         title={b.title}
         badge={<Badge tone={tone[b.status]}>{labels.status[b.status]}</Badge>}
         actions={actions || undefined}

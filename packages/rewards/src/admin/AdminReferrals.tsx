@@ -92,7 +92,7 @@ export function AdminReferrals({
     <div className={styles.page}>
       <PageHeader title={t.title} />
       <FilterBar label={t.title}>
-        <Field label={t.statusFilter}>
+        <Field label={t.statusFilter} labelHidden>
           {(control) => (
             <Select
               {...control}

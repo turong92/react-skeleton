@@ -137,6 +137,7 @@ function InquiryDetailBody({
       <PageHeader
         title={labels.kind[row.kind]}
         back={back}
+        backIcon
         badge={
           <Badge tone={row.status === 'NEW' ? 'warning' : 'success'}>
             {labels.status[row.status]}

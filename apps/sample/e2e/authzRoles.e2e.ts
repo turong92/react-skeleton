@@ -130,12 +130,14 @@ describe('authz: a CS role made on the screen, given to a user and taken back', 
 
         // ③ 포함된 역할 · 가진 계정이 있는 역할은 지울 수 없다
         await op.goto(`${baseUrl}/admin/roles`)
-        await op.getByRole('button', { name: koAdminRolesLabels.remove!('CS') }).click()
+        await op.getByRole('button', { name: 'CS ⋯', exact: true }).click()
+        await op.getByRole('menuitem', { name: koAdminRolesLabels.remove!('CS') }).click()
         const included = op.getByRole('dialog', { name: koAdminRolesLabels.deleteTitle!('CS') })
         await included.getByRole('button', { name: koAdminRolesLabels.removeButton! }).click()
         await pwExpect(included.getByText(koAdminRolesLabels.errors!.roleIncluded!)).toBeVisible()
         await included.getByRole('button', { name: koAdminRolesLabels.cancel! }).click()
-        await op.getByRole('button', { name: koAdminRolesLabels.remove!('STAFF') }).click()
+        await op.getByRole('button', { name: 'STAFF ⋯', exact: true }).click()
+        await op.getByRole('menuitem', { name: koAdminRolesLabels.remove!('STAFF') }).click()
         const del = op.getByRole('dialog', { name: koAdminRolesLabels.deleteTitle!('STAFF') })
         await del.getByRole('button', { name: koAdminRolesLabels.removeButton! }).click()
         await pwExpect(del.getByText(koAdminRolesLabels.errors!.inUse!)).toBeVisible()
@@ -174,7 +176,8 @@ describe('authz: a CS role made on the screen, given to a user and taken back', 
         // 뒷정리: STAFF 가 먼저(가진 계정이 없어졌다), 그다음 포함하던 CS
         await op.goto(`${baseUrl}/admin/roles`)
         for (const name of ['STAFF', 'CS']) {
-          await op.getByRole('button', { name: koAdminRolesLabels.remove!(name) }).click()
+          await op.getByRole('button', { name: `${name} ⋯`, exact: true }).click()
+          await op.getByRole('menuitem', { name: koAdminRolesLabels.remove!(name) }).click()
           const gone = op.getByRole('dialog', { name: koAdminRolesLabels.deleteTitle!(name) })
           await gone.getByRole('button', { name: koAdminRolesLabels.removeButton! }).click()
           await pwExpect(gone).toBeHidden()

@@ -79,13 +79,18 @@ describe('admin table: login id column and exact lookup (design §11, §13.1)', 
     expect(out).toContain('value="zz"')
   })
 
-  it('search and filters are one search form - the exact id is sent with Enter, so there is no "Find" button', () => {
+  it('search and filters are one search form, with a "Find" submit button for the exact id', () => {
     const out = renderToStaticMarkup(
       <AdminAccountsTable {...base} accounts={[account({ loginId: 'sumin.kim' })]} />,
     )
     expect(out.match(/<form[^>]*role="search"/g)).toHaveLength(1)
     expect(out).toContain('enterKeyHint="search"')
-    expect(out).not.toMatch(/>Find<\/button>/)
+    expect(out).toMatch(/<button[^>]*type="submit"[^>]*>(<[^>]+>)*Find</)
+  })
+
+  it('the email cell heads its row, so the stacked phone card starts flush', () => {
+    const out = renderToStaticMarkup(<AdminAccountsTable {...base} accounts={[account({})]} />)
+    expect(out).toMatch(/<th[^>]*scope="row"/)
   })
 
   it('formats dates in the locale it is given', () => {

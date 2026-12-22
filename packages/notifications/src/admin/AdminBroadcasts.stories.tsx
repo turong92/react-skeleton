@@ -37,7 +37,7 @@ export const Several: Story = {
   play: async ({ canvas, userEvent, args }) => {
     const table = within(await canvas.findByRole('table', { name: '공지 목록' }))
     await expect(table.getByText('정기 점검 안내')).toBeVisible()
-    await expect(canvas.getByRole('search', { name: '상태' })).toBeVisible()
+    await expect(canvas.getByRole('search', { name: '공지 목록' })).toBeVisible()
     // 보냄 · 보내는 중 · 중간에 멈춤 · 취소됨 - 임시 저장과 예약은 진행 막대가 없다
     await expect(table.getAllByRole('progressbar', { name: '지금까지 보낸 사람' })).toHaveLength(4)
     await userEvent.click(table.getByRole('button', { name: '열기: 새 기능 소개' }))

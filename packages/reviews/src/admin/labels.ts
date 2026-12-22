@@ -43,7 +43,7 @@ export type ReviewsAdminLabels = {
     dismiss: string
     restore: string
     /** 행 단추의 읽는 이름 — 「숨기기: 리뷰 본문 앞부분」 */
-    hideFor: (summary: string) => string
+    rowMenu: (summary: string) => string
     dismissFor: (summary: string) => string
     restoreFor: (summary: string) => string
     replyFor: (summary: string) => string

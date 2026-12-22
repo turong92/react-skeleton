@@ -82,6 +82,14 @@ function render(seed: (client: QueryClient) => void, permissions?: string[]) {
 }
 const withDetail = (detail: AdminOrderDetail) => (client: QueryClient) =>
   client.setQueryData(adminKeys.order('ord_1'), detail)
+
+describe('AdminPaymentPage 머리', () => {
+  it('h1 은 하나(패널이 그린다)이고 목록으로 돌아가는 길이 있다', () => {
+    const html = render(withDetail(detailOf()))
+    expect(html.match(/<h1/g)).toHaveLength(1)
+    expect(html).toContain('href="/admin/payments"')
+  })
+})
 const failedWith = (code: string, status: number) => (client: QueryClient) => {
   const error = new ApiRequestError(
     { code, title: 't', status, timestamp: 't', traceId: 'trace-3' },

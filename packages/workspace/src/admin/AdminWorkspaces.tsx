@@ -122,7 +122,7 @@ function List({
     <div className={styles.page}>
       <PageHeader title={labels.title} />
       <FilterBar
-        label={labels.searchLabel}
+        label={labels.caption}
         search={{
           label: labels.searchLabel,
           placeholder: labels.searchLabel,

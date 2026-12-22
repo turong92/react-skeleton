@@ -73,7 +73,7 @@ export function AdminBroadcasts({
         title={t.title}
         actions={can(BROADCAST_PERMISSIONS.send) && <Button onClick={onCreate}>{t.create}</Button>}
       />
-      <FilterBar label={t.filter}>
+      <FilterBar label={t.caption}>
         <Field label={t.filter} labelHidden>
           {(control) => (
             <Select

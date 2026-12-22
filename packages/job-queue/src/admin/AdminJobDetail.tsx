@@ -84,6 +84,7 @@ export function AdminJobDetail({
       <PageHeader
         title={job.type}
         back={back}
+        backIcon
         badge={<Badge tone={jobStatusTone(job.status)}>{labels.status[job.status]}</Badge>}
         actions={
           canRetry && job.status === 'DEAD' ? (

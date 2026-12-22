@@ -306,10 +306,11 @@ describe('badges: a note brings one, the public profile shows it, an operator aw
       try {
         const op = operator.page
         await op.goto(`${baseUrl}/admin/badge-awards`)
-        const revoke = op.getByRole('button', {
-          name: new RegExp(`^${A.badgeAwards.revoke}: ${EARLY_BIRD.name}`),
+        const rowMenu = op.getByRole('button', {
+          name: new RegExp(`^${EARLY_BIRD.name} · .* 더보기$`),
         })
-        await revoke.first().click()
+        await rowMenu.first().click()
+        await op.getByRole('menuitem', { name: A.badgeAwards.revoke, exact: true }).click()
         const dialog = op.getByRole('dialog', { name: A.badgeAwards.revokeTitle })
         const confirm = dialog.getByRole('button', { name: A.badgeAwards.revoke, exact: true })
         await pwExpect(confirm).toBeDisabled() // 사유 없이는 회수할 수 없다

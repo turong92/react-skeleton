@@ -121,6 +121,7 @@ export function AdminCouponDefinition({
       <PageHeader
         title={definition.name}
         back={back}
+        backIcon
         badge={<Badge>{labels.coupons.status[definition.status]}</Badge>}
       />
       <DetailLayout
@@ -233,9 +234,14 @@ export function AdminCouponDefinition({
                       key: 'status',
                       header: t.issuedList.columns.status,
                       render: (coupon) => (
-                        <Badge tone={TONE[coupon.status]}>
-                          {userLabels.coupon.status[coupon.status]}
-                        </Badge>
+                        <>
+                          <Badge tone={TONE[coupon.status]}>
+                            {userLabels.coupon.status[coupon.status]}
+                          </Badge>
+                          {revoke.isPending && revoke.variables === coupon.id && (
+                            <span role="status"> · {labels.coupons.revoking}</span>
+                          )}
+                        </>
                       ),
                     },
                     {
@@ -265,7 +271,7 @@ export function AdminCouponDefinition({
                         allowed &&
                         coupon.status === 'AVAILABLE' && (
                           <RowMenu
-                            label={t.issuedList.revoke(coupon.accountId)}
+                            label={t.issuedList.rowMenu(coupon.accountId)}
                             items={[
                               {
                                 key: 'revoke',

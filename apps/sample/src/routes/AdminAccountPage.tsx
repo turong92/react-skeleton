@@ -49,7 +49,7 @@ export function AdminAccountPage() {
   const when = (iso: string | null) => (iso ? formatInstant(iso, { locale: language }) : '-')
   return (
     <div className={styles.page}>
-      <PageHeader title={a.email ?? a.loginId ?? a.id} back={back} />
+      <PageHeader title={a.email ?? a.loginId ?? a.id} back={back} backIcon />
       <Card>
         <dl className={styles.facts}>
           <Fact label={t('admin.account.email')}>{a.email ?? '-'}</Fact>

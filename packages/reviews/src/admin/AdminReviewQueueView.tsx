@@ -50,7 +50,7 @@ export function AdminReviewQueueView({
 
   return (
     <div className={styles.view}>
-      <FilterBar label={t.queueLabel}>
+      <FilterBar label={t.caption}>
         <Field label={t.queueLabel} labelHidden>
           {(control) => (
             <Select
@@ -179,7 +179,7 @@ export function AdminReviewQueueView({
                   )}
                   {canModerate && row.status === 'PUBLISHED' && (
                     <RowMenu
-                      label={t.hideFor(summary)}
+                      label={t.rowMenu(summary)}
                       disabled={busy}
                       items={[
                         { key: 'hide', label: t.hide, danger: true, onSelect: () => onHide(row) },

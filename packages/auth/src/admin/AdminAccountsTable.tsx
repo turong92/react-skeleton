@@ -2,6 +2,7 @@ import {
   Alert,
   Avatar,
   Badge,
+  Button,
   ConfirmDialog,
   EmptyState,
   Field,
@@ -150,6 +151,8 @@ export function AdminAccountsTable({
     setReason('')
   }
 
+  const findByLoginId = () => onQueryChange({ ...query, loginId: idDraft.trim() })
+
   return (
     <div className={styles.stack}>
       <FilterBar
@@ -159,6 +162,8 @@ export function AdminAccountsTable({
           placeholder: labels.adminSearch,
           value: query.email,
           onChange: (email) => onQueryChange({ ...query, email }),
+          // 「찾기」 단추(폼 제출)는 아이디 초안을 낸다
+          onSubmit: showLoginId ? findByLoginId : undefined,
         }}
       >
         {showLoginId && (
@@ -185,11 +190,16 @@ export function AdminAccountsTable({
                   // 한글 조합을 끝내는 Enter 는 보내지 않는다
                   if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
                   e.preventDefault()
-                  onQueryChange({ ...query, loginId: idDraft.trim() })
+                  findByLoginId()
                 }}
               />
             )}
           </Field>
+        )}
+        {showLoginId && (
+          <Button type="submit" variant="secondary">
+            {labels.adminFindLoginId}
+          </Button>
         )}
         <Field label={labels.adminStatusFilter} labelHidden>
           {(control) => (
@@ -222,6 +232,7 @@ export function AdminAccountsTable({
           {
             key: 'email',
             header: labels.adminColumns.email,
+            rowHeader: true,
             render: (a) => (
               <span className={styles.person}>
                 {/* 이름은 옆 글자가 말한다 - 아바타는 낭독에서 뺀다 */}

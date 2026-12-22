@@ -5,10 +5,8 @@ import { PlatformsSection } from './PlatformsSection'
 import { isToolOff, mergeAppControlAdminLabels, type AppControlAdminLabels } from './adminLabels'
 import type { AppControlAdminApi } from './appControlAdminApi'
 import { useAppControlState } from './hooks'
+import { APP_CONTROL_PERMISSIONS } from './permissions'
 import styles from './admin.module.css'
-
-/** 백엔드가 선언한 운영 권한(기본 역할 없음 - 전권만) */
-export const APP_CONTROL_PERMISSIONS = { read: 'app-control.read', write: 'app-control.write' } as const
 
 export type AppControlAdminProps = {
   api: AppControlAdminApi

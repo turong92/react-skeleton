@@ -18,5 +18,6 @@ export {
   mergeAppControlAdminLabels,
 } from './adminLabels'
 export type { AppControlAdminLabels } from './adminLabels'
-export { APP_CONTROL_PERMISSIONS, AppControlAdmin } from './AppControlAdmin'
+export { APP_CONTROL_PERMISSIONS } from './permissions'
+export { AppControlAdmin } from './AppControlAdmin'
 export type { AppControlAdminProps } from './AppControlAdmin'

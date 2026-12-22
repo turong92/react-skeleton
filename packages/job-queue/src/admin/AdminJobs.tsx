@@ -16,6 +16,7 @@ import type { JobAdminApi } from '../jobAdminApi'
 import { JOB_STATUSES, type AdminJob, type JobStatus } from '../types'
 import { isToolOff, mergeJobQueueLabels } from './errors'
 import { JOB_ADMIN_PAGE_SIZE, useJobList } from './hooks'
+import { jobStatusTone } from './jobStatusTone'
 import type { JobQueueLabels } from './labels'
 import styles from './admin.module.css'
 
@@ -27,9 +28,6 @@ export type AdminJobsProps = {
   locale?: string
   formatTime?: (iso: string) => string
 }
-
-export const jobStatusTone = (status: JobStatus) =>
-  status === 'DEAD' ? 'danger' : status === 'DONE' ? 'success' : status === 'RUNNING' ? 'info' : 'neutral'
 
 /** 작업 목록 - 상태(기본 멈춘 것)와 종류로 거르고 쪽을 넘긴다 */
 export function AdminJobs({
@@ -45,11 +43,7 @@ export function AdminJobs({
   const [typeDraft, setTypeDraft] = useState('')
   const [type, setType] = useState('')
   const [page, setPage] = useState(0)
-  const list = useJobList(
-    api,
-    { ...(status ? { status } : {}), ...(type ? { type } : {}) },
-    page,
-  )
+  const list = useJobList(api, { ...(status ? { status } : {}), ...(type ? { type } : {}) }, page)
   const totalPages = list.data ? Math.ceil(list.data.total / JOB_ADMIN_PAGE_SIZE) : 0
 
   const apply = (event: FormEvent) => {
@@ -82,7 +76,11 @@ export function AdminJobs({
         </Field>
         <Field label={t.filterType}>
           {(control) => (
-            <Input {...control} value={typeDraft} onChange={(event) => setTypeDraft(event.target.value)} />
+            <Input
+              {...control}
+              value={typeDraft}
+              onChange={(event) => setTypeDraft(event.target.value)}
+            />
           )}
         </Field>
         <Button type="submit" variant="secondary">
@@ -117,14 +115,20 @@ export function AdminJobs({
               {
                 key: 'status',
                 header: t.columns.status,
-                render: (row) => <Badge tone={jobStatusTone(row.status)}>{labels.status[row.status]}</Badge>,
+                render: (row) => (
+                  <Badge tone={jobStatusTone(row.status)}>{labels.status[row.status]}</Badge>
+                ),
               },
               {
                 key: 'attempts',
                 header: t.columns.attempts,
                 render: (row) => `${row.attempts} / ${row.maxAttempts}`,
               },
-              { key: 'nextRun', header: t.columns.nextRun, render: (row) => formatTime(row.nextRunAt) },
+              {
+                key: 'nextRun',
+                header: t.columns.nextRun,
+                render: (row) => formatTime(row.nextRunAt),
+              },
               {
                 key: 'open',
                 header: t.columns.open,

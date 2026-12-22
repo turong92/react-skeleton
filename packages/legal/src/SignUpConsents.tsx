@@ -73,6 +73,12 @@ export function SignUpConsents({
   const documents = useLegalDocuments(api)
   const [checked, setChecked] = useState<Record<string, boolean>>({})
   const [open, setOpen] = useState<ConsentRow | null>(null)
+  // 문서가 아닌 추가 필수 확인(`labels.extraRequired` 가 있을 때만) — 서버로는 보내지 않고 제출만 막는다
+  const [extra, setExtra] = useState(false)
+  const extraRequired = labels.extraRequired
+    ? { label: labels.extraRequired, checked: extra, onChange: setExtra }
+    : undefined
+  const extraOk = !labels.extraRequired || extra
   const rows = useMemo(
     () =>
       signUpRows(
@@ -92,9 +98,18 @@ export function SignUpConsents({
         version: c.version,
         locale: c.locale ?? locale,
       })),
-      isSignUpComplete(rows, checked),
+      isSignUpComplete(rows, checked) && extraOk,
     )
-  }, [rows, checked, documents.isError, documents.isPending, unavailable, onChange, locale])
+  }, [
+    rows,
+    checked,
+    extraOk,
+    documents.isError,
+    documents.isPending,
+    unavailable,
+    onChange,
+    locale,
+  ])
 
   const { refetch } = documents
   useEffect(() => {
@@ -102,14 +117,14 @@ export function SignUpConsents({
   }, [slot.refreshKey, refetch])
 
   // 문서가 바뀌어 줄이 사라지거나 판이 바뀌었다 — 이미 한 체크는 종류 기준으로 남긴다(사용자는 판이 아니라 문서에 동의하려는 것이지만, 새 판은 다이얼로그로 다시 읽을 수 있다)
-  if (unavailable) return null
+  if (unavailable && !extraRequired) return null
   if (documents.isPending)
     return (
       <p aria-live="polite">
         <Spinner label={labels.loadingDocuments} /> {labels.loadingDocuments}
       </p>
     )
-  if (documents.isError)
+  if (documents.isError && !unavailable)
     return (
       <Alert
         tone="danger"
@@ -122,10 +137,11 @@ export function SignUpConsents({
         {labels.documentsFailed}
       </Alert>
     )
-  if (rows.length === 0) return null
+  if (rows.length === 0 && !extraRequired) return null
   return (
     <>
       <ConsentChecklist
+        extraRequired={extraRequired}
         rows={rows}
         checked={checked}
         onChange={setChecked}

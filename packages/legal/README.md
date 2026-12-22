@@ -56,6 +56,10 @@ signUp: {
 - **판 고르기**: 서버에는 판 목록 엔드포인트가 없다(현재 판 · `next` 뿐). 판 고르기는 현재 판 + 앱이 아는 판(`extraVersions` — 예: 내가 동의한 판)이다.
 - **언어**: `GET /documents` 는 (종류, 언어)마다 한 줄이고 기본 언어는 알려 주지 않는다 — 사용자 언어 → `fallbackLocale` → 첫 줄 순으로 고른다.
 
+## 문서가 아닌 필수 확인 한 줄
+
+`labels={{ extraRequired: '만 14세 이상입니다 (필수)' }}` 를 주면 `SignUpConsents` 와 처음 동의(`ReconsentScreen` 의 `firstSignIn`)에 필수 체크가 한 줄 더 생기고 「전체 동의」에 함께 묶인다. 빠진 채 제출할 때의 요약은 `extraRequiredMissing`. **화면에서만 막는다** — 서버로 보내거나 저장하지 않는다. 직접 `ConsentChecklist` 를 쓸 때는 `extraRequired={{ label, checked, onChange }}`. 기본은 없음.
+
 ## 쓰지 않는 경우
 
 - 백엔드가 없거나 `legal` 모듈이 없다 → `@skeleton/marketing` 의 정적 문서.

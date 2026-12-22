@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — `@skeleton/legal` 동의 화면의 추가 필수 확인 줄 (2026-12-22)
+
+`labels.extraRequired`(예: 나이 확인)를 주면 가입 동의 자리와 처음 동의 화면에 필수 체크 한 줄이 생긴다. 기본은 없음. 화면에서만 막고 서버에는 보내지 않는다.
+
 ### Added — `@skeleton/ui/router` `useUnsavedGuard` (2026-12-22)
 
 저장 안 한 변경이 있으면 화면 안 이동을 막고(`blocker`) 탭 닫기 · 새로고침에는 브라우저 경고를 띄운다. `react-router-dom` 은 선택 peer 의존.

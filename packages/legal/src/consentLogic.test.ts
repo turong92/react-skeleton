@@ -2,6 +2,7 @@ import { ApiRequestError } from '@skeleton/api-client'
 import { describe, expect, it } from 'vitest'
 import {
   consentRequestsOf,
+  isReconsentComplete,
   isReconsentExcluded,
   isSignUpComplete,
   missingFromError,
@@ -151,5 +152,19 @@ describe('omitTypes — documents another screen owns are not offered here', () 
   it('an empty or missing list changes nothing (the default behaviour)', () => {
     expect(omitTypes(list, [])).toEqual(list)
     expect(omitTypes(list)).toEqual(list)
+  })
+})
+
+describe('isReconsentComplete', () => {
+  const rows = rowsFromMissing([{ type: 'terms', version: 'v1', reason: 'NOT_AGREED' }], [], 'ko')
+
+  it('추가 확인이 필요한 화면은 문서를 다 체크해도 확인이 없으면 못 간다', () => {
+    expect(isReconsentComplete(rows, { terms: true }, true, false)).toBe(false)
+    expect(isReconsentComplete(rows, { terms: true }, true, true)).toBe(true)
+  })
+
+  it('추가 확인을 요구하지 않는 화면은 문서 체크만 본다', () => {
+    expect(isReconsentComplete(rows, { terms: true }, false, false)).toBe(true)
+    expect(isReconsentComplete(rows, {}, false, true)).toBe(false)
   })
 })

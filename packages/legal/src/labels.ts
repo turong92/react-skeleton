@@ -43,6 +43,10 @@ export type LegalLabels = {
   /** 409 `LEGAL.VERSION_STALE` — 그 사이 새 판이 나왔다 */
   reconsentStale: string
   reconsentFailed: string
+  /** 있으면 가입 자리(`SignUpConsents`)와 처음 동의(`ReconsentScreen` 의 `firstSignIn`)에 필수 체크 한 줄이 더 생긴다(예: 「만 14세 이상입니다(필수)」). 기본은 없음 */
+  extraRequired?: string
+  /** 문서는 다 체크했는데 그 확인만 빠졌을 때의 요약 문구(없으면 `consentMissing`) */
+  extraRequiredMissing?: string
   submitting: string
   // 설정
   settingsTitle: string

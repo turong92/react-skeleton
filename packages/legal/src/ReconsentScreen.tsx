@@ -1,7 +1,7 @@
 import { Alert, Button, FormProblems, useSubmitAttempt } from '@skeleton/ui'
 import { useId, useState } from 'react'
 import { ConsentChecklist } from './ConsentChecklist'
-import { consentRequestsOf, type ConsentRow } from './consentLogic'
+import { consentRequestsOf, isReconsentComplete, type ConsentRow } from './consentLogic'
 import { mergeLegalLabels, type LegalLabels } from './labels'
 import styles from './ReconsentScreen.module.css'
 import type { ConsentRequest } from './types'
@@ -40,8 +40,12 @@ export function ReconsentScreen({
   const [busy, setBusy] = useState(false)
   const attempt = useSubmitAttempt()
   const consentsId = `${titleId}-consents`
-  const complete = rows.every((r) => checked[r.type])
+  // 추가 확인은 처음 동의에만 묻는다 — 새 판 재동의는 이미 확인한 사람이다
+  const [extra, setExtra] = useState(false)
+  const extraNeeded = !!firstSignIn && !!labels.extraRequired
+  const complete = isReconsentComplete(rows, checked, extraNeeded, extra)
   const showError = attempt.attempted && !complete
+  const onlyExtraMissing = showError && rows.every((r) => checked[r.type])
 
   async function submit() {
     // 버튼은 늘 눌린다 — 모자라면 이유를 요약으로 말하고 첫 빈 줄로 포커스가 간다
@@ -68,6 +72,11 @@ export function ReconsentScreen({
             checked={checked}
             onChange={setChecked}
             onOpen={onOpen}
+            extraRequired={
+              extraNeeded
+                ? { label: labels.extraRequired, checked: extra, onChange: setExtra }
+                : undefined
+            }
             showError={showError}
             labels={given}
           />
@@ -76,7 +85,15 @@ export function ReconsentScreen({
           title={labels.problemsTitle}
           problems={
             showError
-              ? [{ key: 'consents', message: labels.consentMissing, target: consentsId }]
+              ? [
+                  {
+                    key: 'consents',
+                    message: onlyExtraMissing
+                      ? (labels.extraRequiredMissing ?? labels.consentMissing)
+                      : labels.consentMissing,
+                    target: consentsId,
+                  },
+                ]
               : []
           }
         />

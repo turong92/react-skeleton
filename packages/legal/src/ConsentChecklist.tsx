@@ -1,4 +1,5 @@
 import { Button, Checkbox } from '@skeleton/ui'
+import type { ReactNode } from 'react'
 import type { ConsentRow } from './consentLogic'
 import styles from './ConsentChecklist.module.css'
 import { mergeLegalLabels, type LegalLabels } from './labels'
@@ -15,6 +16,8 @@ export type ConsentChecklistProps = {
   disabled?: boolean
   /** 「전체 동의」 줄을 보일지(기본 true, 줄이 둘 이상일 때만) */
   agreeAll?: boolean
+  /** 문서가 아닌 필수 확인 한 줄(예: 나이 확인) — 목록 끝에 서고 「전체 동의」가 함께 켜고 끈다. 상태는 부모가 쥔다 */
+  extraRequired?: { label: ReactNode; checked: boolean; onChange: (checked: boolean) => void }
   labels?: Partial<LegalLabels>
 }
 
@@ -30,16 +33,21 @@ export function ConsentChecklist({
   showError,
   disabled,
   agreeAll = true,
+  extraRequired,
   labels: given,
 }: ConsentChecklistProps) {
   const labels = mergeLegalLabels(given)
-  const count = rows.filter((r) => checked[r.type]).length
-  const all = rows.length > 0 && count === rows.length
+  const total = rows.length + (extraRequired ? 1 : 0)
+  const count = rows.filter((r) => checked[r.type]).length + (extraRequired?.checked ? 1 : 0)
+  const all = total > 0 && count === total
   const some = count > 0 && !all
-  const set = (value: boolean) => onChange(Object.fromEntries(rows.map((r) => [r.type, value])))
+  const set = (value: boolean) => {
+    onChange(Object.fromEntries(rows.map((r) => [r.type, value])))
+    extraRequired?.onChange(value)
+  }
   return (
     <div className={styles.root}>
-      {agreeAll && rows.length > 1 && (
+      {agreeAll && total > 1 && (
         <Checkbox
           className={styles.all}
           label={labels.agreeAll}
@@ -83,6 +91,20 @@ export function ConsentChecklist({
             </li>
           )
         })}
+        {extraRequired && (
+          <li
+            className={styles.row}
+            data-invalid={(showError && !extraRequired.checked) || undefined}
+          >
+            <Checkbox
+              label={extraRequired.label}
+              checked={extraRequired.checked}
+              disabled={disabled}
+              error={showError && !extraRequired.checked ? labels.requiredError : undefined}
+              onChange={(event) => extraRequired.onChange(event.target.checked)}
+            />
+          </li>
+        )}
       </ul>
     </div>
   )

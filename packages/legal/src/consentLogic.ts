@@ -83,8 +83,16 @@ export const isSignUpComplete = (
   checked: Readonly<Record<string, boolean>>,
 ): boolean => rows.every((r) => r.kind !== 'required' || checked[r.type])
 
+/** 재동의 화면에서 「동의하고 계속하기」가 되는가 — 모든 줄이 체크돼야 하고, 추가 확인을 요구하는 화면(`extraNeeded`)이면 그것도 */
+export const isReconsentComplete = (
+  rows: readonly ConsentRow[],
+  checked: Readonly<Record<string, boolean>>,
+  extraNeeded: boolean,
+  extra: boolean,
+): boolean => rows.every((r) => checked[r.type]) && (!extraNeeded || extra)
+
 /**
- * 재동의 화면의 줄 — 서버가 말한 `missing`(그 판으로 동의하라)을 그대로 따른다. 제목은 목록에 있으면 그것, 없으면 종류 코드.
+ * 재동의 화면의 줄 —서버가 말한 `missing`(그 판으로 동의하라)을 그대로 따른다. 제목은 목록에 있으면 그것, 없으면 종류 코드.
  * 모르는 종류(`UNKNOWN`, 판이 null)는 동의할 수 없으니 빼고, 남은 줄은 모두 필수다(서버가 필수만 막는다).
  */
 export function rowsFromMissing(

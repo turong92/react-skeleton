@@ -196,3 +196,15 @@ export const FocusRing: Story = {
     )
   },
 }
+
+/** 좁은 자리용 알약 모양 — 키보드 · 역할은 기본 모양과 같다 */
+export const Segmented: Story = {
+  render: () => <Controlled start="medium" variant="segmented" />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('radio', { name: 'Large' }))
+    await expect(canvas.getByRole('radio', { name: 'Large' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
+  },
+}

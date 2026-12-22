@@ -2838,7 +2838,9 @@
         "EmptyState",
         "showApiError",
         "toastPromise",
-        "@skeleton/ui/router#useUnsavedGuard"
+        "@skeleton/ui/router#useUnsavedGuard",
+        "@skeleton/ui#NumberStepper",
+        "@skeleton/ui#FilterChip"
       ],
       "needs": ["api-client", "time"],
       "backend": null,

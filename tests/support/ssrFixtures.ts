@@ -560,6 +560,14 @@ export const COMPONENT_PROPS: Record<string, (ctx: FixtureContext) => Record<str
     value: 'a',
     onChange: () => undefined,
   }),
+  'ui#NumberStepper': () => ({
+    label: 'Seats',
+    value: 1,
+    min: 0,
+    max: 2,
+    onChange: () => undefined,
+  }),
+  'ui#FilterChip': () => ({ pressed: false, onClick: () => undefined, children: 'Open' }),
   'ui#Switch': () => ({ label: 'Notify me' }),
   'ui#IconToggle': () => ({
     label: 'Sound',

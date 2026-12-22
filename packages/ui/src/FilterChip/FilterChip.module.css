@@ -1,0 +1,10 @@
+/* 알약 모양과 개수만 — 색은 Button(눌림 primary · 평소 secondary) */
+button.chip {
+  border-radius: var(--radius-full);
+}
+
+.count {
+  margin-inline-start: var(--space-xs);
+  font-size: var(--font-size-caption);
+  opacity: 0.8;
+}

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — `@skeleton/ui` `NumberStepper` · `FilterChip` · `ChoiceGroup variant="segmented"` (2026-12-22)
+
+숫자 − 값 + (`decreaseLabel`/`increaseLabel`, 기본 영어), 목록 거르기 알약, 좁은 자리용 알약 모양 선택 묶음.
+
 ### Added — `@skeleton/legal` 동의 화면의 추가 필수 확인 줄 (2026-12-22)
 
 `labels.extraRequired`(예: 나이 확인)를 주면 가입 동의 자리와 처음 동의 화면에 필수 체크 한 줄이 생긴다. 기본은 없음. 화면에서만 막고 서버에는 보내지 않는다.

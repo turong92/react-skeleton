@@ -35,3 +35,25 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* segmented — 한 줄로 붙은 알약. 칸의 색은 Button(고른 칸 primary · 나머지 ghost). 여러 줄로 접힐 수 있어 묶음은 full 이 아니다 */
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
+  padding: var(--space-xs);
+  gap: var(--space-xs);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-alt);
+}
+
+.segmented .segment {
+  border-radius: var(--radius-full);
+}
+
+.segmented .segment[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

@@ -12,6 +12,8 @@ export type ChoiceGroupProps = {
   onChange: (value: string) => void
   /** 잠그면(예: 결제창을 여는 중) 고를 수 없다 — 읽기 프로그램에는 그대로 남는다(`aria-disabled`) */
   disabled?: boolean
+  /** `tiles`(기본) 큰 칸 + ✓ · `segmented` 좁은 자리용으로 붙은 알약 한 줄 */
+  variant?: 'tiles' | 'segmented'
   /** 묶음의 이름 — 둘 중 하나는 있어야 한다. 화면에 보이는 제목이 있으면 `aria-labelledby` 로 이어 같은 글이 두 번 읽히지 않게 */
   'aria-label'?: string
   'aria-labelledby'?: string
@@ -27,6 +29,7 @@ export function ChoiceGroup({
   value,
   onChange,
   disabled = false,
+  variant = 'tiles',
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby,
 }: ChoiceGroupProps) {
@@ -43,19 +46,20 @@ export function ChoiceGroup({
       role="radiogroup"
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
-      className={styles.group}
+      className={variant === 'segmented' ? styles.segmented : styles.group}
     >
       {options.map((option, index) => {
         const checked = option.value === value
         return (
           <Button
             key={option.value}
-            variant="secondary"
+            variant={variant === 'tiles' ? 'secondary' : checked ? 'primary' : 'ghost'}
+            size={variant === 'segmented' ? 'sm' : 'md'}
             role="radio"
             aria-checked={checked}
             aria-disabled={disabled || undefined}
             tabIndex={index === stop ? 0 : -1}
-            className={styles.choice}
+            className={variant === 'segmented' ? styles.segment : styles.choice}
             onClick={disabled ? undefined : () => onChange(option.value)}
             onKeyDown={(event) => {
               const next = disabled ? null : nextChoiceIndex(event.key, index, options.length)
@@ -66,7 +70,7 @@ export function ChoiceGroup({
               group.current?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus()
             }}
           >
-            {checked && (
+            {checked && variant === 'tiles' && (
               <span className={styles.check} aria-hidden="true">
                 ✓
               </span>

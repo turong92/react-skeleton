@@ -260,13 +260,16 @@ describe('workspace journey', () => {
     pwExpect(await patch()).toBe(403) // 멤버는 이름을 바꿀 수 없다
 
     await roleSelect.selectOption('ADMIN')
+    // 요청 중에는 잠긴 채 새 값을 먼저 보여 준다 — 새 값을 본 뒤 다시 풀릴 때까지 기다려야 서버에 반영됐다(순서를 바꾸면 요청 전에 통과한다)
     await pwExpect(roleSelect).toHaveValue('ADMIN')
+    await pwExpect(roleSelect).toBeEnabled()
     pwExpect(await patch()).toBe(200) // 같은 토큰 - 다음 요청부터 관리자
     await invitee.goto(`${baseUrl}/w/${slug}/settings`)
     await pwExpect(invitee.getByRole('heading', { name: w.invitations.title })).toBeVisible()
 
     await roleSelect.selectOption('MEMBER')
     await pwExpect(roleSelect).toHaveValue('MEMBER')
+    await pwExpect(roleSelect).toBeEnabled()
     pwExpect(await patch()).toBe(403)
     await invitee.goto(`${baseUrl}/w/${slug}/settings`)
     await pwExpect(invitee.getByText(w.invitations.noPermission)).toBeVisible()

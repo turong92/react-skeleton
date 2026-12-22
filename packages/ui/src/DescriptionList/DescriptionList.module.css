@@ -1,0 +1,23 @@
+.list {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(6rem, 2fr) minmax(0, 3fr);
+  gap: var(--space-md);
+  align-items: baseline;
+}
+
+.label {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.value {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}

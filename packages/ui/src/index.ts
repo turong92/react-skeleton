@@ -12,6 +12,21 @@ export {
 } from './CodeEntry/codeEntryTime'
 export { Input } from './Input/Input'
 export type { InputProps } from './Input/Input'
+export { Icon, ICON_NAMES } from './Icon/Icon'
+export type { IconName, IconProps } from './Icon/Icon'
+export { AdminShell } from './AdminShell/AdminShell'
+export type {
+  AdminLinkProps,
+  AdminNavGroup,
+  AdminNavItem,
+  AdminShellProps,
+} from './AdminShell/AdminShell'
+export { FilterBar } from './FilterBar/FilterBar'
+export type { FilterBarProps } from './FilterBar/FilterBar'
+export { DescriptionList } from './DescriptionList/DescriptionList'
+export type { DescriptionItem, DescriptionListProps } from './DescriptionList/DescriptionList'
+export { DetailLayout } from './DetailLayout/DetailLayout'
+export type { DetailLayoutProps } from './DetailLayout/DetailLayout'
 export { Field } from './Field/Field'
 export { FormProblems } from './FormProblems/FormProblems'
 export type { FormProblem, FormProblemsProps } from './FormProblems/FormProblems'

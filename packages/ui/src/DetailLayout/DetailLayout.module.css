@@ -1,0 +1,26 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--admin-shell-aside-width);
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.aside {
+  min-width: 0;
+  padding: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface-alt);
+}
+
+@media (max-width: 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

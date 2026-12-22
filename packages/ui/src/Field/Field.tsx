@@ -16,6 +16,8 @@ export type FieldProps = {
   id?: string
   /** 필수 표시 글자(기본 `*`) */
   requiredMark?: string
+  /** 라벨을 눈에만 감춘다(이름은 남는다) — 필터 줄처럼 자리가 없는 곳 */
+  labelHidden?: boolean
   /** 입력 부품에 펼쳐 준다: `{(control) => <Input {...control} />}` */
   children: (control: FieldControlProps) => ReactNode
 }
@@ -28,6 +30,7 @@ export function Field({
   required,
   id: given,
   requiredMark = '*',
+  labelHidden = false,
   children,
 }: FieldProps) {
   const generated = useId()
@@ -37,7 +40,7 @@ export function Field({
   const describedBy = [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(' ')
   return (
     <div className={styles.field}>
-      <label htmlFor={id} className={styles.label}>
+      <label htmlFor={id} className={labelHidden ? styles.srOnly : styles.label}>
         {label}
         {required && <span className={styles.required}>{requiredMark}</span>}
       </label>

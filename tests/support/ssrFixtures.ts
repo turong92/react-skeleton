@@ -660,6 +660,14 @@ export const COMPONENT_PROPS: Record<string, (ctx: FixtureContext) => Record<str
   }),
   'ui#RowMenu': () => ({ label: 'More', items: [{ key: 'edit', label: 'Edit', onSelect: noop }] }),
   'ui#ErrorReference': () => ({ reference: 'trace-1' }),
+  'ui#Icon': () => ({ name: 'search' }),
+  'ui#AdminShell': () => ({
+    nav: [{ key: 'g', items: [{ key: 'a', label: 'Accounts', href: '/a' }] }],
+    children: 'body',
+  }),
+  'ui#FilterBar': () => ({ label: 'Filters' }),
+  'ui#DescriptionList': () => ({ items: [{ key: 'a', label: 'Plan', value: 'Team' }] }),
+  'ui#DetailLayout': () => ({ asideLabel: 'Properties', aside: 'side', children: 'body' }),
   'ui#LanguageMenu': () => ({
     label: 'Language',
     value: 'en',

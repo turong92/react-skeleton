@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — `@skeleton/ui` 어드민 부품 (2026-12-22)
+
+- `Icon` · `AdminShell` · `FilterBar` · `DescriptionList` · `DetailLayout`.
+- `Table captionHidden`, `Button icon`, `PageHeader badge`(+ 돌아가기 꺾쇠), `Field labelHidden`.
+- 바뀐 모양: 단추 · 입력칸 높이가 마우스에서는 32px(작은 단추 · ⋯ 는 28px), 터치에서는 44px. `⋯` 는 SVG.
+
 ### Changed — 어드민 재디자인 토큰 (2026-12-22)
 
 - 새 의미 토큰 `border-field`(입력칸 경계 3:1) · `border-subtle`(표 가로줄), 새 부품 토큰 `button.height*` · `field.height` · `table.*` · `admin-shell.*`. `field.border` 는 `border-field` 를 가리킨다.

@@ -259,7 +259,7 @@
   --button-radius: var(--radius-md);
   --button-height: 44px;
   --button-height-sm: 36px;
-  --button-height-menu: 44px;
+  --button-height-menu: 32px;
   --button-height-touch: 44px;
   --button-primary-bg: var(--inverse);
   --button-primary-fg: var(--on-inverse);
@@ -385,7 +385,6 @@
   [data-admin-shell] {
     --button-height: var(--button-height-touch);
     --button-height-sm: var(--button-height-touch);
-    --button-height-menu: var(--button-height-touch);
     --field-height: var(--button-height-touch);
   }
 }

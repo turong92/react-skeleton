@@ -147,8 +147,61 @@ describe.skipIf(!has('packages/ui'))('Button affordance', () => {
     expect(height(body(`.button[data-size='sm']`, button))).toBeGreaterThanOrEqual(36)
     const coarse = button.slice(button.indexOf('@media (pointer: coarse)'))
     expect(height(body(`.button[data-size='sm']`, coarse))).toBeGreaterThanOrEqual(44)
+  })
+
+  // ⋯ 아이콘 단추만 「쉬는 상태에서 테두리 · 채움」의 예외다 — 아이콘 자체가 눌리는 단서이고, 표 줄마다 상자가 반복되면 무겁다
+  // (Linear · GitHub · Stripe 의 줄 동작). 대신 hover · 열림 · focus 에 바탕이 깔리고 터치 누름 영역은 44px 다.
+  // 글자 등을 넣은 `trigger` 단추는 예외가 아니다 — 글자만 있는 버튼 금지
+  describe('RowMenu', () => {
     const menu = css('packages/ui/src/RowMenu/RowMenu.module.css')
-    expect(height(body('.button', menu))).toBeGreaterThanOrEqual(44)
+    const [mouse, coarse = ''] = menu.split('@media (pointer: coarse)')
+    const icon = ".button[data-variant='icon']"
+
+    it('a custom trigger stays a bordered 44px box', () => {
+      const rest = body('.button', mouse)
+      expect(value(rest, 'border')).toMatch(/solid/)
+      expect(height(rest)).toBeGreaterThanOrEqual(44)
+      expect(value(rest, 'cursor')).toBe('pointer')
+    })
+
+    it('the ⋯ button rests as a 32px muted icon without border or fill', () => {
+      const rest = body(icon, mouse)
+      expect(value(rest, 'border')).toBe('0')
+      expect(value(rest, 'background')).toBe('transparent')
+      expect(value(rest, 'color')).toBe('var(--text-muted)')
+      expect(height(rest)).toBe(32)
+      expect(px(token(value(rest, 'min-width')))).toBe(32)
+      // 좌우 안여백이 있으면 틀 안(28px)에서 정사각이 깨진다
+      expect(value(rest, 'padding')).toBe('0')
+    })
+
+    it('sits vertically centred next to taller buttons in the same row', () => {
+      const root = body('.root', mouse)
+      expect(value(root, 'display')).toBe('inline-flex')
+      expect(value(root, 'align-items')).toBe('center')
+    })
+
+    it('hover, open and focus-visible put a fill under it and darken the icon', () => {
+      const rule = mouse.match(/([^{}]*\[data-variant='icon'\]:hover[^{]*)\{([^}]*)\}/)
+      expect(rule?.[1]).toContain(`${icon}[aria-expanded='true']`)
+      expect(rule?.[1]).toContain(`${icon}:focus-visible`)
+      expect(value(rule?.[2] ?? '', 'background')).toBe('var(--button-quiet-hover-bg)')
+      expect(value(rule?.[2] ?? '', 'color')).toBe('var(--text-strong)')
+    })
+
+    it('on coarse pointers an invisible extension makes the press area the touch height', () => {
+      const hit = body(`${icon}::before`, coarse)
+      expect(value(hit, 'content')).toBe("''")
+      expect(value(hit, 'position')).toBe('absolute')
+      expect(value(hit, 'inset')).toBe(
+        'calc((var(--button-height-menu) - var(--button-height-touch)) / 2)',
+      )
+      expect(value(body(icon, mouse), 'position')).toBe('relative')
+      // 넓힌 만큼 좌우 자리도 비운다 — 안 그러면 옆 단추(틈 4px)의 누름 영역을 덮는다
+      expect(value(body(icon, coarse), 'margin-inline')).toBe(
+        'calc((var(--button-height-touch) - var(--button-height-menu)) / 2)',
+      )
+    })
   })
 
   it('the compact heights stay inside AdminShell: 32/28px with a mouse, 44px on coarse pointers', () => {
@@ -165,8 +218,11 @@ describe.skipIf(!has('packages/ui'))('Button affordance', () => {
     }
     for (const [name, size] of Object.entries(compact)) {
       expect(token(value(mouse, name)), name).toBe(size)
-      expect(token(value(touch, name)), `${name} (coarse)`).toBe('44px')
+      // ⋯ 는 터치에서도 보이는 크기가 같다 — 누르는 영역만 넓힌다(아래 RowMenu)
+      if (name !== '--button-height-menu')
+        expect(token(value(touch, name)), `${name} (coarse)`).toBe('44px')
     }
+    expect(value(touch, '--button-height-menu')).toBeUndefined()
   })
 
   it('a FilterBar button is as tall as the fields with a mouse, and 44px on coarse pointers', () => {
@@ -236,7 +292,7 @@ describe.skipIf(!has('packages/ui'))('Button affordance', () => {
   const small: Array<[string, string, string]> = [
     ['CopyButton', 'CopyButton', '.button'],
     ['SectionIndex', 'SectionIndex', '.link'],
-    // RowMenu 의 높이는 토큰 변수라 위 「touch targets」 가 본다
+    // RowMenu 의 높이는 토큰 변수라 위 「RowMenu」 가 본다
     ['Dialog close', 'Dialog', '.close'],
     ['Pagination', 'Pagination', '.button'],
     ['Tabs', 'Tabs', '.tab'],

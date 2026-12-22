@@ -27,6 +27,15 @@ describe('RowMenu', () => {
     )
   })
 
+  it('only the default ⋯ is a quiet icon button; a custom trigger keeps the boxed one', () => {
+    expect(renderToStaticMarkup(<RowMenu label="m" items={items} />)).toContain(
+      'data-variant="icon"',
+    )
+    expect(renderToStaticMarkup(<RowMenu label="m" items={items} trigger="Share" />)).toContain(
+      'data-variant="box"',
+    )
+  })
+
   it('a disabled menu keeps the button focusable (aria-disabled, not disabled)', () => {
     const html = renderToStaticMarkup(<RowMenu label="m" items={items} disabled />)
     expect(html).toContain('aria-disabled="true"')

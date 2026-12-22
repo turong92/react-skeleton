@@ -231,7 +231,7 @@ pnpm tokens:check   # 쓰지 않고 비교 — 생성물이 어긋났으면 종�
 | `--button-radius` | `6px` | = | `--radius-md` | 모서리 — 알약 버튼이면 {semantic.radius.radius-full} 이나 9999px |
 | `--button-height` | `44px` | = | `44px` | 기본 높이 |
 | `--button-height-sm` | `36px` | = | `36px` | 작은 단추 |
-| `--button-height-menu` | `44px` | = | `44px` | 표 줄의 ⋯ 높이 · 폭 |
+| `--button-height-menu` | `32px` | = | `32px` | 표 줄 ⋯ 의 보이는 높이 · 폭(거친 포인터에서 누르는 영역은 height-touch) |
 | `--button-height-touch` | `44px` | = | `44px` | 거친 포인터(터치)에서의 최소 높이 — 단추 · 입력칸 공통 |
 | `--button-primary-bg` | `#17201c` | `#e7ece9` | `--inverse` | 주 버튼 채움(Pagination 현재 쪽 포함) |
 | `--button-primary-fg` | `#ffffff` | `#111413` | `--on-inverse` | 주 버튼 글자 — primary-bg 를 바꾸면 대비가 맞는 글자색으로 함께 바꾼다 |
@@ -288,7 +288,7 @@ Table.
 | token | light | dark | reference | purpose |
 |---|---|---|---|---|
 | `--admin-shell-control-height` | `32px` | = | `32px` | 틀 안 단추 · 입력칸 높이(거친 포인터에서는 button.height-touch) |
-| `--admin-shell-control-height-sm` | `28px` | = | `28px` | 틀 안 작은 단추 · 표 줄의 ⋯ 높이(거친 포인터에서는 button.height-touch) |
+| `--admin-shell-control-height-sm` | `28px` | = | `28px` | 틀 안 작은 단추 · 표 줄의 ⋯ 높이(거친 포인터에서는 작은 단추가 button.height-touch, ⋯ 는 누르는 영역만) |
 | `--admin-shell-rail-width` | `232px` | = | `232px` | 왼쪽 메뉴 폭 |
 | `--admin-shell-rail-bg` | `#f5f7f6` | `#0f1412` | `--bg` | 왼쪽 메뉴 바탕 |
 | `--admin-shell-rail-text` | `#2a2d2b` | `#d8dfda` | `--text` | 메뉴 글자 |

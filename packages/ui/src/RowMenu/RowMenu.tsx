@@ -144,6 +144,7 @@ export function RowMenu({
         id={buttonId}
         type="button"
         className={styles.button}
+        data-variant={trigger ? 'box' : 'icon'}
         aria-label={label}
         aria-describedby={describedBy}
         aria-haspopup="menu"

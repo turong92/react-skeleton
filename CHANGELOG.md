@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Table captionHidden`, `Button icon`, `PageHeader badge`(+ 돌아가기 꺾쇠), `Field labelHidden`.
 - 촘촘한 높이는 `AdminShell` 안에서만: 마우스에서 단추 · 입력칸 32px(작은 단추 · ⋯ 는 28px), 터치에서 44px. 틀 밖의 기본 높이는 그대로다(단추 44 · 작은 단추 36 · 입력칸 38 · ⋯ 44px).
 - 바뀐 모양: `⋯` 는 SVG.
+- `RowMenu` 기본 `⋯` 는 테두리 · 바탕 없는 32px 아이콘 단추(틀 안 28px, 터치는 누르는 영역만 44px)다. 위 줄의 `⋯` 높이를 대신한다. `trigger` 를 넣은 단추는 상자 모양 그대로이고 높이는 `--button-height` 를 따른다.
 - Patterns 「Admin shell」(`apps/storybook/src/patterns/AdminShellPage.stories.tsx`).
 
 ### Changed — 어드민 재디자인 토큰 (2026-12-22)

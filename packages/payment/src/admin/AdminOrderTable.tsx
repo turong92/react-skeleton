@@ -106,7 +106,7 @@ export function AdminOrderTable({
     {
       key: 'payment',
       header: text.columns.payment,
-      wrap: 'anywhere',
+      // 주문 번호는 한 덩어리 — 꺾지 않고 표가 옆으로 스크롤된다
       rowHeader: true,
       render: (order) => (
         <span className={sharedStyles.cell}>

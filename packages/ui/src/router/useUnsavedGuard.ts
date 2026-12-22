@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { useBlocker } from 'react-router-dom'
+import { useBlocker, useLocation } from 'react-router-dom'
 
 /**
  * 저장 안 된 변경이 있을 때 나가면 막는다 — 화면 안 이동(라우터)은 `blocker`(확인 창을 직접 띄운다), 탭 닫기 · 새로고침은 브라우저 경고.
@@ -9,20 +9,24 @@ import { useBlocker } from 'react-router-dom'
  */
 export function useUnsavedGuard(unsaved: boolean) {
   const allowed = useRef(false)
+  const { pathname } = useLocation()
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       unsaved && !allowed.current && currentLocation.pathname !== nextLocation.pathname,
   )
 
   useEffect(() => {
+    // 한 번의 `allowLeave()` 는 지금 화면 · 지금 상태의 몫이다
+    allowed.current = false
     if (!unsaved) return
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (allowed.current) return
       event.preventDefault()
       event.returnValue = '' // 옛 브라우저용
     }
     window.addEventListener('beforeunload', onBeforeUnload)
     return () => window.removeEventListener('beforeunload', onBeforeUnload)
-  }, [unsaved])
+  }, [unsaved, pathname])
 
   const allowLeave = useCallback(() => {
     allowed.current = true

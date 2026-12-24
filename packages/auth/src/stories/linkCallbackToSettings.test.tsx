@@ -6,11 +6,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuthProvider } from '../AuthProvider'
 import { createAuthSession } from '../session'
 import { createSocialLinkFlow } from '../socialLink'
-import { createFakeAccountApi } from '../stories/fakeAccountApi'
-import { createFakeAuthApi, FAKE_ACCESS_TOKEN } from '../stories/fakeAuthApi'
 import { authStorageKeys } from '../storageKeys'
 import { createTokenStore } from '../tokenStore'
-import { createAuthRoutes } from './createAuthRoutes'
+import { createAuthRoutes } from '../routes/createAuthRoutes'
+import { createFakeAccountApi } from './fakeAccountApi'
+import { createFakeAuthApi, FAKE_ACCESS_TOKEN } from './fakeAuthApi'
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 // jsdom 에 없는 것
@@ -23,7 +23,7 @@ HTMLDialogElement.prototype.close = function () {
 }
 
 const file = vi.hoisted(() => ({ accountFails: false }))
-vi.mock('./accountPage', async (original) => {
+vi.mock('../routes/accountPage', async (original) => {
   if (file.accountFails) throw new TypeError('Failed to fetch dynamically imported module')
   return original()
 })

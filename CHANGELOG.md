@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — 디자인 토큰의 Flutter 출력 (2026-12-25)
+
+- `pnpm tokens --dart <파일>` 이 `tokens.json` 의 의미 · 부품 토큰을 Flutter 용 Dart 파일로도 쓴다. `pnpm tokens:check --dart <파일>` 은 어긋남을 잡는다. 플래그를 주지 않으면 전과 같다. 나오지 않는 것과 까닭은 `packages/tokens/README.md`.
+- 고침: 토큰 생성기의 경로 옵션이 절대 경로도 받는다(전에는 `root` 뒤에 붙었다).
+
 ### Changed — 샘플 앱 화면 나눠 받기 (2026-12-25)
 
 - `apps/sample` 의 첫 JS(gzip)가 497.4 → 378.0 kB, 첫 CSS 가 25.5 → 20.6 kB. 운영자 화면 · 결제(응원 · 구독) · 게시판 · 노트 상세(영상)를 열 때 받는다. 주소 · 문구 · 권한은 그대로다.

@@ -1,9 +1,9 @@
-// 디자인 토큰 생성기 — 정본 tokens.json → tokens.css (+ 선택: 문서의 표 구역).
+// 디자인 토큰 생성기 — 정본 tokens.json → tokens.css (+ 선택: 문서의 표 구역 · Flutter 용 Dart 파일).
 // 의존성 없음(node 만). 사용: `pnpm tokens`(쓰기) · `pnpm tokens:check`(쓰지 않고 비교, 어긋나면 1).
-// 경로는 모두 옵션 — root(기본: 이 패키지 폴더) 기준 상대 경로: --source · --css · --doc(없으면 문서는 건드리지 않는다).
+// 경로는 모두 옵션 — root(기본: 이 패키지 폴더) 기준 상대 경로: --source · --css · --doc · --dart(뒤의 둘은 없으면 건드리지 않는다).
 // 모르는 인자는 사용법을 찍고 2 — 아무것도 쓰지 않는다. 테스트는 build({ write: false }) · main(argv, { root }) 로 부른다.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, resolve as resolvePath } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = dirname(fileURLToPath(import.meta.url))
@@ -402,59 +402,262 @@ function renderDoc(doc, tokens, docPath) {
   return doc.slice(0, start) + renderDocTables(tokens) + doc.slice(end + DOC_END.length)
 }
 
-/** 경로 옵션 — 모두 root 기준 상대 경로(절대 경로도 된다). docOut 이 null 이면 문서는 만들지도 비교하지도 않는다 */
-function resolvePaths({ root = ROOT, source = SOURCE, cssOut = CSS_OUT, docOut = null } = {}) {
-  return { root, source, cssOut, docOut }
+/*
+ * Flutter 용 Dart — 의미 · 부품 토큰을 웹 변수 이름의 camelCase 로 낸다(--text-strong → textStrong). 원시는 웹처럼 화면이
+ * 직접 쓰지 않으므로 내지 않는다. 색은 테마마다 SkeletonPalette 하나, 크기 · 줄 높이는 SkeletonTokens 상수.
+ * CSS 에만 뜻이 있는 종류(DART_SKIPPED)는 파일 끝에 이름을 남기고, 그 밖에 모르는 종류 · 꼴은 던진다.
+ */
+const DART_SKIPPED = new Set(['shadow', 'fontFamily', 'string'])
+/** Dart 예약어 + 생성한 클래스가 이미 쓰는 이름 */
+const DART_RESERVED = new Set(
+  'assert await break case catch class const continue default do else enum extends false final finally for if in is new null rethrow return super switch this throw true try var void while with yield brightness copyWith lerp mix other t type hashCode runtimeType toString noSuchMethod'.split(
+    ' ',
+  ),
+)
+
+const camelCase = (name) => name.replace(/-+(.)/g, (_, c) => c.toUpperCase())
+
+/** 괄호 밖의 쉼표로만 나눈다 — color-mix 안의 rgb(…) 를 가르지 않는다 */
+const splitArgs = (text) => text.split(/,(?![^(]*\))/).map((part) => part.trim())
+
+/** CSS 색 → { r, g, b(0–255), a(0–1) }. #… · rgb() · transparent · none(끄기) · color-mix(in srgb, …) 만 안다 */
+function parseCssColor(css) {
+  const text = css.trim()
+  const fail = () => {
+    throw new Error(`cannot convert this colour to Dart: "${css}"`)
+  }
+  if (COMPONENT_KEYWORDS.has(text)) return { r: 0, g: 0, b: 0, a: 0 }
+  const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(text)?.[1]
+  if (hex) {
+    const full = hex.length < 6 ? [...hex].map((c) => c + c).join('') : hex
+    const [r, g, b, a = 255] = full.match(/../g).map((pair) => parseInt(pair, 16))
+    return { r, g, b, a: a / 255 }
+  }
+  const n = '(\\d*\\.?\\d+)'
+  const rgb = new RegExp(
+    `^rgba?\\(\\s*${n}(?:\\s*,\\s*|\\s+)${n}(?:\\s*,\\s*|\\s+)${n}(?:\\s*[,/]\\s*${n}(%?))?\\s*\\)$`,
+    'i',
+  ).exec(text)
+  if (rgb) {
+    const [r, g, b] = rgb.slice(1, 4).map(Number)
+    const a = rgb[4] === undefined ? 1 : Number(rgb[4]) / (rgb[5] ? 100 : 1)
+    if (Math.max(r, g, b) > 255 || a > 1) fail()
+    return { r, g, b, a }
+  }
+  const mix = /^color-mix\(\s*in srgb\s*,(.+)\)$/i.exec(text)
+  const sides = mix ? splitArgs(mix[1]) : []
+  if (sides.length !== 2) fail()
+  const [one, two] = sides.map((side) => {
+    const share = /^(.+?)\s+([\d.]+)%$/.exec(side)
+    return {
+      color: parseCssColor(share?.[1] ?? side),
+      share: share ? Number(share[2]) / 100 : null,
+    }
+  })
+  const p = one.share ?? 1 - (two.share ?? 0.5)
+  const q = two.share ?? 1 - p
+  if (p < 0 || q < 0 || Math.abs(p + q - 1) > 1e-9) fail()
+  // CSS 규칙대로 알파를 곱해서 섞고 되돌린다 — transparent 와 섞어도 색조가 검어지지 않는다
+  const a = one.color.a * p + two.color.a * q
+  const channel = (key) =>
+    a === 0 ? 0 : (one.color[key] * one.color.a * p + two.color[key] * two.color.a * q) / a
+  return { r: channel('r'), g: channel('g'), b: channel('b'), a }
 }
 
-/** 정본에서 생성물 글자를 만든다. write 면 파일에 쓴다(없는 폴더는 만든다). doc 은 docOut 이 있을 때만 */
+/** CSS 색 → Dart `Color` 의 0xAARRGGBB */
+export function dartColor(css) {
+  const { r, g, b, a } = parseCssColor(css)
+  const byte = (value) => Math.round(value).toString(16).padStart(2, '0').toUpperCase()
+  return `0x${[a * 255, r, g, b].map(byte).join('')}`
+}
+
+function dartDouble(css, type) {
+  const number = (type === 'dimension' ? /^(-?\d*\.?\d+)px$|^0$/ : /^(-?\d*\.?\d+)$/).exec(css)
+  if (!number)
+    throw new Error(`cannot convert this ${type} to Dart: "${css}" (dimension: px, number: plain)`)
+  const value = String(Number(number[1] ?? 0))
+  return value.includes('.') ? value : `${value}.0`
+}
+
+/** 앱은 터치 화면이다 — 웹이 거친 포인터에서 덮는 값(coarse)을 기본 값 자리에 넣은 정본을 만든다 */
+function withTouchValues(json) {
+  const touch = structuredClone(json)
+  for (const part of Object.values(json.component ?? {}))
+    for (const [target, raw] of Object.entries(part?.$extensions?.[EXT]?.coarse ?? {})) {
+      const token = target.split('.').reduce((node, key) => node?.[key], touch)
+      token.$value = raw
+      delete token.$extensions
+    }
+  return touch
+}
+
+function renderDart(json) {
+  const tokens = resolveTokens(withTouchValues(json))
+  const { themes } = tokens
+  const themeNames = themes.map((theme) => camelCase(theme.name))
+  const names = new Map()
+  const colors = []
+  const numbers = []
+  const skipped = []
+  const valueIn = (t, theme) => (theme === themes[0] ? t.resolved : t.byTheme[theme.name].resolved)
+  for (const t of tokens.filter((t) => t.layer !== 'primitive')) {
+    const fail = (why) => {
+      throw new Error(`${t.path}: ${why}`)
+    }
+    const convert = (run) => {
+      try {
+        return run()
+      } catch (error) {
+        return fail(error.message)
+      }
+    }
+    if (DART_SKIPPED.has(t.type)) {
+      skipped.push(`//   ${t.cssName} (${t.type})`)
+      continue
+    }
+    const name = camelCase(t.cssName.slice(2))
+    if (!/^[a-z][a-zA-Z0-9]*$/.test(name) || DART_RESERVED.has(name) || themeNames.includes(name))
+      fail(`"${name}" cannot be a Dart name here — rename the token`)
+    if (names.has(name)) fail(`Dart name "${name}" is taken by ${names.get(name)}`)
+    names.set(name, t.path)
+    if (t.type === 'color')
+      colors.push({ name, values: themes.map((th) => convert(() => dartColor(valueIn(t, th)))) })
+    else if (t.type === 'dimension' || t.type === 'number') {
+      if (themes.some((theme) => valueIn(t, theme) !== t.resolved))
+        fail('a size that changes by theme has no Dart form')
+      numbers.push(`  static const ${name} = ${convert(() => dartDouble(t.resolved, t.type))};`)
+    } else fail(`no Dart form for $type ${t.type}`)
+  }
+  const each = (line) => colors.map(({ name }) => line(name))
+  const lines = [
+    `// GENERATED — do not edit; source: ${SOURCE} of the web repo's packages/tokens.`,
+    '// Run there: pnpm tokens --dart <absolute path of this file>',
+    '// Names are the web variables in camelCase: --text-strong is textStrong.',
+    '// dart format off',
+    '',
+    "import 'package:flutter/material.dart';",
+    '',
+    '/// The colors of one theme.',
+    '@immutable',
+    'class SkeletonPalette extends ThemeExtension<SkeletonPalette> {',
+    '  const SkeletonPalette({',
+    '    required this.brightness,',
+    ...each((name) => `    required this.${name},`),
+    '  });',
+    ...themes.flatMap((theme, i) => [
+      '',
+      `  static const ${themeNames[i]} = SkeletonPalette(`,
+      `    brightness: Brightness.${theme.colorScheme},`,
+      ...colors.map(({ name, values }) => `    ${name}: Color(${values[i]}),`),
+      '  );',
+    ]),
+    '',
+    '  final Brightness brightness;',
+    ...each((name) => `  final Color ${name};`),
+    '',
+    '  /// Changes only what is named: a color made from another one does not follow it.',
+    '  @override',
+    '  SkeletonPalette copyWith({',
+    '    Brightness? brightness,',
+    ...each((name) => `    Color? ${name},`),
+    '  }) => SkeletonPalette(',
+    '    brightness: brightness ?? this.brightness,',
+    ...each((name) => `    ${name}: ${name} ?? this.${name},`),
+    '  );',
+    '',
+    '  @override',
+    '  SkeletonPalette lerp(SkeletonPalette? other, double t) {',
+    '    if (other == null) return this;',
+    '    Color mix(Color a, Color b) => Color.lerp(a, b, t)!;',
+    '    return SkeletonPalette(',
+    '      brightness: t < 0.5 ? brightness : other.brightness,',
+    ...each((name) => `      ${name}: mix(${name}, other.${name}),`),
+    '    );',
+    '  }',
+    '}',
+    '',
+    '/// Sizes in logical pixels, and line heights as a multiple of the font size.',
+    'abstract final class SkeletonTokens {',
+    ...numbers,
+    '}',
+  ]
+  if (skipped.length) lines.push('', '// Only CSS can use these, so they are not here:', ...skipped)
+  return `${lines.join('\n')}\n`
+}
+
+/** 경로 옵션 — 모두 root 기준 상대 경로(절대 경로도 된다). docOut · dartOut 이 null 이면 만들지도 비교하지도 않는다 */
+function resolvePaths({
+  root = ROOT,
+  source = SOURCE,
+  cssOut = CSS_OUT,
+  docOut = null,
+  dartOut = null,
+} = {}) {
+  return { root, source, cssOut, docOut, dartOut }
+}
+
+/** 정본에서 생성물 글자를 만든다. write 면 파일에 쓴다(없는 폴더는 만든다). doc · dart 는 그 경로가 있을 때만 */
 export function build({ write = true, ...options } = {}) {
-  const { root, source, cssOut, docOut } = resolvePaths(options)
-  const tokens = resolveTokens(JSON.parse(readFileSync(join(root, source), 'utf8')))
+  const { root, source, cssOut, docOut, dartOut } = resolvePaths(options)
+  const json = JSON.parse(readFileSync(resolvePath(root, source), 'utf8'))
+  const tokens = resolveTokens(json)
   const css = renderCss(tokens)
   // 문서는 표 구역만 갈아 끼운다 — 손으로 쓴 절이 있어 문서가 없으면 만들 수 없다
   let doc = null
   if (docOut !== null) {
-    if (!existsSync(join(root, docOut)))
+    if (!existsSync(resolvePath(root, docOut)))
       throw new Error(
         `${docOut} not found — a doc with the table region (${DOC_START} … ${DOC_END}) is required`,
       )
-    doc = renderDoc(readFileSync(join(root, docOut), 'utf8'), tokens, docOut)
+    doc = renderDoc(readFileSync(resolvePath(root, docOut), 'utf8'), tokens, docOut)
   }
+  const dart = dartOut === null ? null : renderDart(json)
   if (write) {
     writeInto(root, cssOut, css)
     if (doc !== null) writeInto(root, docOut, doc)
+    if (dart !== null) writeInto(root, dartOut, dart)
   }
-  return { css, doc, tokens }
+  return { css, doc, dart, tokens }
 }
 
 function writeInto(root, path, text) {
-  mkdirSync(dirname(join(root, path)), { recursive: true })
-  writeFileSync(join(root, path), text)
+  mkdirSync(dirname(resolvePath(root, path)), { recursive: true })
+  writeFileSync(resolvePath(root, path), text)
 }
 
 /** 쓰지 않고 정본에서 다시 만든 결과와 커밋된 생성물을 비교 — 어긋난 파일 경로(root 기준). 없는 생성물도 어긋남이다 */
 export function check(options = {}) {
-  const { root, cssOut, docOut } = resolvePaths(options)
+  const { root, cssOut, docOut, dartOut } = resolvePaths(options)
   const missing = (path) => `${path} (missing)`
-  if (docOut !== null && !existsSync(join(root, docOut))) return [missing(docOut)]
-  const { css, doc } = build({ ...options, write: false })
-  return [[cssOut, css], ...(docOut === null ? [] : [[docOut, doc]])]
+  if (docOut !== null && !existsSync(resolvePath(root, docOut))) return [missing(docOut)]
+  const { css, doc, dart } = build({ ...options, write: false })
+  return [
+    [cssOut, css],
+    [docOut, doc],
+    [dartOut, dart],
+  ]
+    .filter(([path]) => path !== null)
     .map(([path, expected]) => {
-      if (!existsSync(join(root, path))) return missing(path)
-      return readFileSync(join(root, path), 'utf8') === expected ? null : path
+      if (!existsSync(resolvePath(root, path))) return missing(path)
+      return readFileSync(resolvePath(root, path), 'utf8') === expected ? null : path
     })
     .filter((path) => path !== null)
 }
 
-const USAGE = `usage: node build.mjs [--check] [--source <json>] [--css <file>] [--doc <md>]
+const USAGE = `usage: node build.mjs [--check] [--source <json>] [--css <file>] [--doc <md>] [--dart <file>]
   (no args)  regenerate ${CSS_OUT} from ${SOURCE}                                    (pnpm tokens)
   --check    compare without writing — exit 1 on drift                              (pnpm tokens:check)
   --source   token source, relative to the package folder   (default ${SOURCE})
   --css      generated stylesheet                           (default ${CSS_OUT})
-  --doc      also rewrite the table region (${DOC_START} … ${DOC_END}) of this markdown file; omitted = docs untouched`
+  --doc      also rewrite the table region (${DOC_START} … ${DOC_END}) of this markdown file; omitted = docs untouched
+  --dart     also write the colours and sizes as a Flutter file; omitted = none`
 
-const VALUE_FLAGS = { '--source': 'source', '--css': 'cssOut', '--doc': 'docOut' }
+const VALUE_FLAGS = {
+  '--source': 'source',
+  '--css': 'cssOut',
+  '--doc': 'docOut',
+  '--dart': 'dartOut',
+}
 
 /** 명령줄 인자 → { check, help, options } — 모르는 인자 · 값 없는 플래그는 unknown 에 담는다 */
 function parseArgs(argv) {
@@ -487,7 +690,9 @@ export function main(argv, { root = ROOT, log = console.log, error = console.err
     return 0
   }
   const paths = resolvePaths({ root, ...options })
-  const outputs = [paths.cssOut, paths.docOut].filter((path) => path !== null).join(', ')
+  const outputs = [paths.cssOut, paths.docOut, paths.dartOut]
+    .filter((path) => path !== null)
+    .join(', ')
   if (checking) {
     const drifted = check(paths)
     if (drifted.length) {

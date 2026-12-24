@@ -96,7 +96,7 @@ pnpm tokens:check   # 쓰지 않고 비교 — 생성물이 어긋났으면 종�
 
 ## 프로젝트가 색을 바꾸려면
 
-`tokens.json` 의 **원시 값**(`color.*`)을 바꾸고 `pnpm tokens` 를 돌린다. 이름을 그대로 두면 화면 CSS 는 건드릴 필요가 없다. 바꾼 뒤 `pnpm test` 의 대비 검사가 AA 미달을 알려 준다. 의미 토큰이 가리키는 원시를 바꾸고 싶으면 `semantic.*` 의 참조(와 `dark`)를 고친다.
+`tokens.json` 의 **원시 값**(`color.*`)을 바꾸고 `pnpm tokens` 를 돌린다. 이름을 그대로 두면 화면 CSS 는 건드릴 필요가 없다. 바꾼 뒤 `pnpm test` 의 대비 검사가 AA 미달을 알려 준다. 의미 토큰이 가리키는 원시를 바꾸고 싶으면 `semantic.*` 의 참조(와 `dark`)를 고친다. Flutter 앱도 있으면 `pnpm tokens --dart <파일>` 로 앱의 생성 파일도 다시 쓴다(`packages/tokens/README.md`).
 
 **브랜드 색 하나만 바꾸기** — 강조색(활성 메뉴 · 선택 · 링크 · 포커스)은 `--teal` 하나다. 앱 CSS 에서 `:root:root { --teal: <브랜드 색>; }` 로 덮는다(`:root` 를 겹쳐 쓰는 것은 `[data-theme]` 블록보다 우선하게 하려는 것). `AdminShell` 의 강조 토큰(`--admin-shell-*`)은 여기서 파생되고, 틀 안의 `--teal-soft` · `--teal-wash` 도 따라온다. 틀 밖 공개 화면의 `--teal-soft` · `--teal-wash`(포커스 윤곽 · 선택 바탕)는 고정 청록이라 같은 블록에서 따로 덮어야 한다. 덮은 뒤에는 라이트 · 다크에서 대비를 직접 확인한다(대비 검사는 `tokens.json` 값만 잰다). `tokens.json` 에서 바꾸려면 `semantic.status.teal` 의 값(과 `dark`) 하나를 고친다. 그 색은 글자로도 쓰이므로 라이트 · 다크 바탕에서 4.5:1 이상이어야 한다.
 

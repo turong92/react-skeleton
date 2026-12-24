@@ -69,12 +69,19 @@ export interface TokenPaths {
   cssOut?: string
   /** 표 구역(`<!-- tokens:start -->` … `<!-- tokens:end -->`)을 가진 마크다운. 기본 없음 */
   docOut?: string | null
+  /** Flutter 용 Dart 파일. 기본 없음 */
+  dartOut?: string | null
 }
+
+/** CSS 색 → Dart `Color` 값 `0xAARRGGBB`. 모르는 꼴(oklch · hsl · 이름 색 …)은 던진다 */
+export function dartColor(css: string): string
 
 export function build(options?: TokenPaths & { write?: boolean }): {
   css: string
   /** docOut 이 없으면 null */
   doc: string | null
+  /** dartOut 이 없으면 null */
+  dart: string | null
   tokens: Tokens
 }
 

@@ -105,7 +105,7 @@ React + TypeScript + Vite 프런트 스켈레톤(pnpm 워크스페이스) — �
 | `legal` | 법적 문서 · 동의 — 서버의 약관 읽기(마크다운 · 판 · 효력일) · 가입 동의 체크리스트(필수/선택 · 전체 동의 · 문서 다이얼로그) · 첫 로그인과 새 판 재동의(403 LEGAL.RECONSENT_REQUIRED 를 api-client 계층에서 받아 동의 뒤 막힌 호출을 다시 보낸다) · 동의 설정(이력 · 선택 동의 철회). | 항상 | legal, legal-jdbc | stable | 약관 동의, 가입 동의 체크박스, 재동의, 개인정보 동의, 마케팅 수신 동의, 동의 철회 / terms consent, sign-up consent checkbox, re-consent, privacy consent, marketing opt-in, withdraw consent |
 | `time` | 글로벌 시간 — 순간 · 달력 날짜 · 현지+내 시간대 3종 포맷, 서버 시각 보정(카운트다운), 국가→시간대, 오늘의 날짜. | 항상 | time | stable | 시간, 날짜 표시, 시간대, 타임존, 서버 시각, 카운트다운 / time, date format, timezone, server clock, countdown, relative time |
 | `theme` | 라이트/다크/시스템 테마 — 토글 · 토스트 테마 · 첫 칠 전 스크립트(깜빡임 방지) · Vite 플러그인. | 항상 | — | stable | 다크 모드, 테마, 라이트 모드, 다크 테마 / dark mode, theme, light mode, color scheme |
-| `tokens` | 디자인 토큰 — 색 · 간격 · 모서리 · 글자 크기의 단일 정본(tokens.json)과 생성기 → tokens.css(라이트/다크), 날값 검출 테스트 도구. | 항상 | — | stable | 디자인 토큰, 색상, 브랜드 색, 간격, 디자인 시스템, 색 바꾸기 / design tokens, colors, brand color, spacing, design system, css variables |
+| `tokens` | 디자인 토큰 — 색 · 간격 · 모서리 · 글자 크기의 단일 정본(tokens.json)과 생성기 → tokens.css(라이트/다크)와 Flutter 용 Dart 파일(--dart), 날값 검출 테스트 도구. | 항상 | — | stable | 디자인 토큰, 색상, 브랜드 색, 간격, 디자인 시스템, 색 바꾸기 / design tokens, colors, brand color, spacing, design system, css variables |
 | `ui` | 화면 부품 — Button · Input/Field · Select · Table · Pagination · Dialog · Drawer(옆 · 아래 판) · Carousel · Tabs · AppShell · Combobox · DatePicker · MarkdownView 와 움직임 기본 훅(useReveal · useCountUp · startViewTransition — 모션 감소면 바로 끝 모양) 등, 모두 스토리 + play + 접근성 테스트. | 항상 | — | stable | 버튼, 입력창, 폼, 표, 테이블, 모달 / button, input, form, table, modal, dialog |
 
 ### 앱 (`apps/*`)
@@ -555,7 +555,7 @@ React + TypeScript + Vite 프런트 스켈레톤(pnpm 워크스페이스) — �
 - 쓰지 않는 경우: 색 값을 정하는 곳이 아니다 → tokens (theme 는 data-theme 전환만)
 - 키워드: 다크 모드, 테마, 라이트 모드, 다크 테마 / dark mode, theme, light mode, color scheme
 
-### `tokens` — 디자인 토큰 — 색 · 간격 · 모서리 · 글자 크기의 단일 정본(tokens.json)과 생성기 → tokens.css(라이트/다크), 날값 검출 테스트 도구.
+### `tokens` — 디자인 토큰 — 색 · 간격 · 모서리 · 글자 크기의 단일 정본(tokens.json)과 생성기 → tokens.css(라이트/다크)와 Flutter 용 Dart 파일(--dart), 날값 검출 테스트 도구.
 
 - 종류 · 상태: package · stable
 - 위치: `@skeleton/tokens` (`packages/tokens`)
@@ -565,7 +565,7 @@ React + TypeScript + Vite 프런트 스켈레톤(pnpm 워크스페이스) — �
 - 보고 따라 할 스토리: `apps/storybook/src/tokens/Tokens.stories.tsx`
 - 문서: `packages/tokens/README.md` · `docs/design-tokens.md`
 - 쓰지 않는 경우: 화면 CSS 에 색 · 간격 날값을 쓰지 않는다 — var(--…) 의미 토큰 / 생성물(tokens.css · docs/design-tokens.md 표)을 손으로 고치지 않는다 — pnpm tokens
-- 키워드: 디자인 토큰, 색상, 브랜드 색, 간격, 디자인 시스템, 색 바꾸기 / design tokens, colors, brand color, spacing, design system, css variables
+- 키워드: 디자인 토큰, 색상, 브랜드 색, 간격, 디자인 시스템, 색 바꾸기, 플러터 색 / design tokens, colors, brand color, spacing, design system, css variables, flutter tokens
 
 ### `ui` — 화면 부품 — Button · Input/Field · Select · Table · Pagination · Dialog · Drawer(옆 · 아래 판) · Carousel · Tabs · AppShell · Combobox · DatePicker · MarkdownView 와 움직임 기본 훅(useReveal · useCountUp · startViewTransition — 모션 감소면 바로 끝 모양) 등, 모두 스토리 + play + 접근성 테스트.
 

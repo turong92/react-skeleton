@@ -2781,20 +2781,29 @@
         "alsoVia": [],
         "optOut": null
       },
-      "summary": "디자인 토큰 — 색 · 간격 · 모서리 · 글자 크기의 단일 정본(tokens.json)과 생성기 → tokens.css(라이트/다크), 날값 검출 테스트 도구.",
+      "summary": "디자인 토큰 — 색 · 간격 · 모서리 · 글자 크기의 단일 정본(tokens.json)과 생성기 → tokens.css(라이트/다크)와 Flutter 용 Dart 파일(--dart), 날값 검출 테스트 도구.",
       "notFor": [
         "화면 CSS 에 색 · 간격 날값을 쓰지 않는다 — var(--…) 의미 토큰",
         "생성물(tokens.css · docs/design-tokens.md 표)을 손으로 고치지 않는다 — pnpm tokens"
       ],
       "keywords": {
-        "ko": ["디자인 토큰", "색상", "브랜드 색", "간격", "디자인 시스템", "색 바꾸기"],
+        "ko": [
+          "디자인 토큰",
+          "색상",
+          "브랜드 색",
+          "간격",
+          "디자인 시스템",
+          "색 바꾸기",
+          "플러터 색"
+        ],
         "en": [
           "design tokens",
           "colors",
           "brand color",
           "spacing",
           "design system",
-          "css variables"
+          "css variables",
+          "flutter tokens"
         ]
       }
     },

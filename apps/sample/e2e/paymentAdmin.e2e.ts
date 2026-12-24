@@ -192,7 +192,7 @@ describe('ⓑ a partial refund by hand', () => {
         await pwExpect(refunds.getByText(labels.refundReason.OPERATOR)).toBeVisible()
         // 줄에 「누가 · 왜」가 이 순서로 - 「운영자」는 사유(「운영자가 환불함」)에도 들어 있어 낱말만 찾으면 늘 참이다
         await pwExpect(refunds.getByRole('listitem').filter({ hasText: won(2000) })).toContainText(
-          `${labels.admin.actors.OPERATOR} · ${labels.refundReason.OPERATOR}`,
+          `${labels.admin.actors.OPERATOR}, ${labels.refundReason.OPERATOR}`,
         )
         // 이력에도 남는다
         await pwExpect(

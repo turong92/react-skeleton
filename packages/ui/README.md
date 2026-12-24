@@ -77,6 +77,24 @@ import { Button, Card, Field, Input } from '@skeleton/ui'
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `LinkButton` | `to` `variant`(`Button` 의 것 + 어두운 면 위 `inverse`) `size`(`md`·`sm`) `children` `aria-label` — `Button` 모양의 링크(`<a>`). 어딘가로 가는 행동에 쓴다. 높이는 `Button` 과 같다(마우스 36/32, 터치 44) |
 
+`createChunk` · `ChunkPage` — 열 때 받는 화면(첫 화면이 관리자 파일까지 내려받지 않게). `lazy` 가 파일을 다 받을 때까지 지금 화면이 남고, 못 받으면 그 자리에 「다시 시도」가 나온다:
+
+```tsx
+const admin = createChunk(() => import('./adminPages')) // 모듈 맨 위에서 한 번
+{
+  path: '/admin/payments',
+  lazy: admin.routeLazy,
+  hydrateFallbackElement: <Loading />, // 주소로 바로 들어온 첫 방문의 자리
+  element: (
+    <ChunkPage chunk={admin} loading={<Loading />} labels={{ failed, retry }}>
+      {(m) => <m.AdminPaymentsPage />}
+    </ChunkPage>
+  ),
+}
+```
+
+`lazy` 를 모르는 `useRoutes` 에서는 `ChunkPage` 가 직접 받는다. 서버 렌더에서는 비어 있으니(`useMounted`) 검색에 내는 화면은 나누지 않는다. 화면이 패키지 배럴을 쓰면 그 패키지의 `package.json` 에 `sideEffects`(CSS 만)가 있어야 첫 묶음에서 빠진다. 배포로 사라진 옛 파일은 `@skeleton/app-control/deploy` 의 `installStaleChunkReload` 가 맡는다.
+
 `useUnsavedGuard`(data router 전용) — 저장 안 한 채 나가기 막기:
 
 ```tsx

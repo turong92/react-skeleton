@@ -2845,7 +2845,9 @@
         "@skeleton/ui/router#useUnsavedGuard",
         "@skeleton/ui#NumberStepper",
         "@skeleton/ui#FilterChip",
-        "@skeleton/ui/router#LinkButton"
+        "@skeleton/ui/router#LinkButton",
+        "@skeleton/ui/router#createChunk",
+        "@skeleton/ui/router#ChunkPage"
       ],
       "needs": ["api-client", "time"],
       "backend": null,

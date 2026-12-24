@@ -1,7 +1,7 @@
 import { useEffect, useReducer, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { useMounted } from '@skeleton/ui/router'
 import { mfaChallengeState } from '../mfa/challengeState'
-import { useMounted } from '../routes/useMounted'
 import { useAuth } from '../useAuth'
 import { readHandoffCode } from './handoffCode'
 import type { AuthLabels } from './labels'

@@ -7,7 +7,7 @@ import type { MfaEnrollmentRequiredController } from '../mfa/mfaEnrollmentRequir
 import { RequireAuth } from '../RequireAuth'
 import type { SignUpScreenProps } from '../screens/SignUpScreen'
 import type { ReactElement, ReactNode } from 'react'
-import type { AuthLabels } from '../screens/labels'
+import { mergeLabels, type AuthLabels } from '../screens/labels'
 import { resolveMethods, type SignInMethodsConfig } from '../screens/methods'
 import type { AuthSession } from '../session'
 import type { DiscoveryOptions } from './discovery'
@@ -18,9 +18,8 @@ import { authStorageKeys } from '../storageKeys'
 import { createOnceRunner } from '../screens/runOnce'
 import { createSignUpPending } from '../signUpPending'
 import { Skeleton } from '@skeleton/ui'
+import { ChunkPage, createChunk, type Chunk } from '@skeleton/ui/router'
 import { CallbackPending } from '../screens/CallbackPending'
-import { createChunk, type Chunk } from './chunk'
-import { ChunkPage } from './ChunkPage'
 import type { AuthPaths, PageContext, SettingsExtras } from './pageContext'
 import {
   AccountDeletedPage,
@@ -210,26 +209,26 @@ export function createAuthRoutes(options: AuthRoutesOptions): RouteObject[] {
   const page = (render: (c: PageContext) => ReactNode) => (
     <WithLabels ctx={ctx} useLabels={options.useLabels} useApis={options.useApis} render={render} />
   )
-  /**
-   * 나눠 받는 화면. `lazy` 는 데이터 라우터가 이동을 끝내기 전에 파일을 받게 할 뿐(그동안 지금 화면이 남는다) 그리는 것은 늘 `element` 다 —
-   * 못 받아도 라우터 오류로 만들지 않고 화면이 「다시 시도」를 보인다
-   */
+  /** 나눠 받는 화면 — 받는 동안 지금 화면이 남고, 못 받으면 그 자리에 「다시 시도」(`@skeleton/ui/router`) */
   const chunked = <T,>(
     chunk: Chunk<T>,
     loading: (c: PageContext) => ReactNode,
     render: (module: T, c: PageContext) => ReactNode,
   ) => ({
-    lazy: () =>
-      chunk.load().then(
-        () => ({}),
-        () => ({}),
-      ),
+    lazy: chunk.routeLazy,
     hydrateFallbackElement: page(loading),
-    element: page((c) => (
-      <ChunkPage chunk={chunk} loading={loading(c)} labels={c.labels}>
-        {(module) => render(module, c)}
-      </ChunkPage>
-    )),
+    element: page((c) => {
+      const { errorGeneric, methodsRetry } = mergeLabels(c.labels)
+      return (
+        <ChunkPage
+          chunk={chunk}
+          loading={loading(c)}
+          labels={{ failed: errorGeneric, retry: methodsRetry }}
+        >
+          {(module) => render(module, c)}
+        </ChunkPage>
+      )
+    }),
   })
   const callbackLoading = (c: PageContext) => <CallbackPending labels={c.labels} />
   const handle = (name: AuthPageName) => (options.handle ? { handle: options.handle(name) } : {})

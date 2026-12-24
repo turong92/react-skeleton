@@ -27,8 +27,6 @@ import { FAKE_RECOVERY_CODE, FAKE_TOTP_CODE } from '../stories/fakeMfaApi'
 import { PkceUnavailableError } from '../pkce'
 import { AccountPage } from './accountPage'
 import { SocialCallbackPage, SocialLinkCallbackPage } from './callbackPages'
-import { createChunk } from './chunk'
-import { ChunkPage } from './ChunkPage'
 import type { PageContext } from './pageContext'
 import { MagicLinkPage, ResetPage, SignInPage, TwoFactorPage } from './signInPages'
 
@@ -321,23 +319,6 @@ function DataRouterCallback() {
       </AuthProvider>
     </StrictMode>
   )
-}
-
-/* 화면 파일을 못 받았다(망 끊김 · 새로고침해도 없는 파일) — 백지나 끝없는 로딩이 아니라 다시 시도 */
-export const PageFileThatCannotBeFetchedOffersARetry: Story = {
-  render: () => (
-    <ChunkPage
-      chunk={createChunk<object>(() => Promise.reject(new TypeError('Failed to fetch')))}
-      loading={<p>loading</p>}
-    >
-      {() => <p>page</p>}
-    </ChunkPage>
-  ),
-  play: async ({ canvas }) => {
-    await expect(await canvas.findByRole('button', { name: 'Try again' })).toBeVisible()
-    await expect(canvas.getByText('Something went wrong. Try again.')).toBeVisible()
-    await expect(canvas.queryByText('loading')).toBeNull()
-  },
 }
 
 /* 같은 껍데기 바꿈(로그인 → 본문이 다른 껍데기로 감싸짐)에서 탈퇴 대기 계정의 소셜 로그인 취소도 가려던 곳으로 간다 */

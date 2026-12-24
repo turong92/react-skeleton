@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { useMounted } from '@skeleton/ui/router'
 import type { AccountApi } from '../account/accountApi'
 import { mfaChallengeState } from '../mfa/challengeState'
 import { reauthKindOf, reauthSubjectOf } from '../reauth/kind'
@@ -17,7 +18,6 @@ import type { SocialProof } from '../types'
 import { useAuth } from '../useAuth'
 import { useSocialLoginCallback } from '../useSocialLoginCallback'
 import type { PageContext } from './pageContext'
-import { useMounted } from './useMounted'
 
 /** 콜백이 돌려준 그 시도의 PKCE verifier · nonce · 콜백의 state — verifier · nonce 는 제공자가 쓴 것만(없으면 undefined: 서버로 아무것도 더 보내지 않는다) */
 function proofOf(callback: SocialProof): SocialProof | undefined {

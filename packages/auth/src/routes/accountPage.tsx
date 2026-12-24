@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Alert } from '@skeleton/ui'
+import { useMounted } from '@skeleton/ui/router'
 import type { AccountApi } from '../account/accountApi'
 import { discardReauthOf, emailReauthOf } from '../emailReauth'
 import { linkIntentOf, linkIntentState } from '../linkIntent'
@@ -12,7 +13,6 @@ import type { ProviderAction } from '../socialLink'
 import { useAuth } from '../useAuth'
 import { loginIdSettingsProps } from './loginIdWiring'
 import type { PageContext, SettingsExtras } from './pageContext'
-import { useMounted } from './useMounted'
 
 type AccountRouteState = {
   linked?: string

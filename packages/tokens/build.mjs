@@ -495,6 +495,14 @@ function renderDart(json) {
   const tokens = resolveTokens(withTouchValues(json))
   const { themes } = tokens
   const themeNames = themes.map((theme) => camelCase(theme.name))
+  for (const name of themeNames)
+    if (DART_RESERVED.has(name))
+      throw new Error(`theme "${name}" cannot be a Dart name — rename the theme`)
+  // Flutter 의 theme.dart 가 부품 이름을 부른다 — 없으면 컴파일되지 않는 파일이 나온다
+  if (!Object.keys(json.component ?? {}).some((key) => !key.startsWith('$')))
+    throw new Error(
+      '--dart needs the "component" section — take it from the skeleton tokens.json first',
+    )
   const names = new Map()
   const colors = []
   const numbers = []

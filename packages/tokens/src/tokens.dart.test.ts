@@ -110,6 +110,15 @@ describe('Dart output', () => {
     expect(dart).toContain('static const highContrast = SkeletonPalette(')
   })
 
+  it('stops at what would not compile: no component section, a reserved theme name', () => {
+    expect(() => dartOf({ ...source(), component: undefined })).toThrow(/component/)
+    const themes = [
+      { name: 'default', colorScheme: 'light' },
+      { name: 'dark', colorScheme: 'dark' },
+    ]
+    expect(() => dartOf(source({ themes }))).toThrow(/theme "default"/)
+  })
+
   it('writes sizes and line heights as doubles', () => {
     const dart = dartOf(
       source({

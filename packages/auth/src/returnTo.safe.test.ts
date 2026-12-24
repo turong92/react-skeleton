@@ -26,6 +26,8 @@ describe('M5 — safeReturnPath only ever returns a same-origin path', () => {
     ['/%0a/evil.com', 'encoded newline in front, lower case'],
     ['/%0D%2Fevil.com', 'encoded carriage return in front'],
     ['/a/%2e%2e/%2Fevil.com', 'encoded slash left in front once dots are resolved'],
+    ['/%2Fevil.com/../x', 'encoded slash in front that the dots hide'],
+    ['/%5Cevil.com/%2e%2e/x', 'encoded backslash in front that the dots hide'],
     ['/.//evil.com', 'double slash left in front once dots are resolved'],
   ])('rejects %j (%s)', (value) => {
     expect(safeReturnPath(value, '/home')).toBe('/home')

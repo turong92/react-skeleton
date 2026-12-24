@@ -1,5 +1,5 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, openSync, rmSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -373,6 +373,9 @@ export default async function setup(project: TestProject) {
     }
   }
   const WEB_ATTEMPTS = 3
+  // vite 의 말(의존을 다시 묶음 · 새로 고침 · 프록시 오류)을 실패 증거(`evidence.ts` 가 쓰는 폴더) 옆에 남긴다
+  mkdirSync(join(appDir, 'logs', 'e2e'), { recursive: true })
+  const webLog = openSync(join(appDir, 'logs', 'e2e', 'vite.log'), 'a')
   for (let attempt = 1; ; attempt++) {
     const port = await freePort()
     web = spawn(
@@ -386,7 +389,7 @@ export default async function setup(project: TestProject) {
           ...(filesTarget ? { FILES_PROXY_TARGET: filesTarget } : {}),
           MARINA_DIRECT: '1',
         },
-        stdio: 'ignore',
+        stdio: ['ignore', webLog, webLog],
         detached: true,
       },
     )

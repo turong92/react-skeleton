@@ -72,6 +72,14 @@ jobs:
           path: kotlin-skeleton/build/sample-e2e/backend.log
           retention-days: 7
           if-no-files-found: warn
+      # 실패한 시험의 화면 사진 · HTML · 콘솔 · 요청 목록과 개발 서버의 로그(apps/sample/e2e/evidence.ts)
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: sample-e2e-evidence
+          path: react-skeleton/apps/sample/logs/e2e
+          retention-days: 7
+          if-no-files-found: warn
 
   # scripts/new-project.sh 로 조합 열 개(일곱 조합 + 레시피 셋)를 찍어 각각 install → … → build (네트워크 필요, 순차)
   new-project:

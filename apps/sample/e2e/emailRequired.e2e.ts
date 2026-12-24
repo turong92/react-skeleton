@@ -69,11 +69,29 @@ const step = (label: string) => {
   if (process.env.CI) console.log(`[step] ${new Date().toISOString()} ${page.url()} ${label}`)
 }
 
-const run = (name: string, fn: () => Promise<void>) =>
-  it(name, async (ctx) => {
-    if (!fakeUrl) return ctx.skip()
-    await fn()
+/**
+ * 앞 걸음이 만든 상태(계정 · 화면)를 이어 쓰는 묶음 — 묶음마다 하나씩 만든다.
+ * 한 걸음이 실패하면 남은 걸음은 뜻이 없어 건너뛰고(실패 하나가 넷으로 보이지 않게), 다음 묶음은 새 브라우저로 시작한다(시간이 끊긴 걸음은 뒤에서 계속 화면을 누를 수 있다).
+ * `run` 은 가짜 제공자가 있을 때만, `always` 는 늘 돈다
+ */
+function chained() {
+  let broken = ''
+  afterAll(async () => {
+    if (!broken) return
+    await browser.close()
+    ;({ browser, page } = await launch())
+    await page.goto(baseUrl)
   })
+  const link = (needsFake: boolean) => (name: string, fn: () => Promise<void>) =>
+    it(name, async (ctx) => {
+      if (needsFake && !fakeUrl) return ctx.skip()
+      if (broken) return ctx.skip(`앞 걸음이 실패했다: ${broken}`)
+      broken = name // 끝까지 가야 지운다 — 시간이 끊긴 걸음은 던지지 않는다
+      await fn()
+      broken = ''
+    })
+  return { run: link(true), always: link(false) }
+}
 
 /** 로그인한 이 탭의 토큰으로 API 를 부른다 — 상태 코드와 오류 코드 */
 async function callApi(path: string, init: { method?: string; body?: unknown } = {}) {
@@ -120,7 +138,8 @@ const registered = `e2e-reg-${stamp}@example.com`
 const field = () => gate().getByRole('textbox', { name: new RegExp(`^${auth.emailRequiredField}`) })
 
 describe('an address-less account (LINE gives no email) reads everything; the email screen waits for the first write', () => {
-  it('a post exists to read and comment on', async () => {
+  const { always, run } = chained()
+  always('a post exists to read and comment on', async () => {
     await consentViaApi(MODERATOR) // 글쓴이는 운영자 시드 계정 - 댓글 알림이 다른 시험이 기대는 체험 계정(`user@…`)의 알림함에 쌓이지 않게
     ;[postId] = await seedPosts(apiUrl, MODERATOR, [{ title: POST_TITLE, body: '읽기 시험 본문' }])
     pwExpect(postId).toBeGreaterThan(0)
@@ -360,6 +379,7 @@ describe('an address-less account (LINE gives no email) reads everything; the em
 })
 
 describe('the write screen is reached through the email screen: the button first, then the form', () => {
+  const { run } = chained()
   const second = `e2e-reg-two-${stamp}@example.com`
 
   run(
@@ -432,11 +452,12 @@ describe('the write screen is reached through the email screen: the button first
 })
 
 describe('contact email: a second, optional address for notices (never for sign-in or password reset)', () => {
+  const { always } = chained()
   const account = `e2e-contact-${stamp}@example.com`
   const contact = `e2e-news-${stamp}@example.com`
   const password = 'Correct-horse-9'
 
-  it('a mail sign-up account exists', async () => {
+  always('a mail sign-up account exists', async () => {
     await page.evaluate(() => window.localStorage.clear())
     await page.goto(`${baseUrl}/sign-up`)
     await dismissConsent(page)
@@ -454,20 +475,23 @@ describe('contact email: a second, optional address for notices (never for sign-
     await pwExpect(gate()).toHaveCount(0) // 주소가 있는 계정은 막지 않는다
   })
 
-  it('settings: two sections - the account email says what it is for, the contact email is optional and empty', async () => {
-    await page.goto(`${baseUrl}/account`)
-    const accountEmail = page.getByRole('group', { name: auth.sectionEmail })
-    await pwExpect(accountEmail.getByText(account)).toBeVisible()
-    // 무엇에 쓰이는지는 「바꾸기」가 여는 대화상자에 있다
-    await accountEmail.getByRole('button', { name: auth.emailChangeSubmit }).click()
-    await pwExpect(accountEmail.getByText(auth.emailRole)).toBeVisible()
-    await page.keyboard.press('Escape')
-    const section = page.getByRole('group', { name: auth.sectionContactEmail })
-    await pwExpect(section.getByText(auth.contactEmailNone)).toBeVisible()
-    await pwExpect(section.getByRole('button', { name: auth.contactEmailAdd })).toBeVisible()
-  })
+  always(
+    'settings: two sections - the account email says what it is for, the contact email is optional and empty',
+    async () => {
+      await page.goto(`${baseUrl}/account`)
+      const accountEmail = page.getByRole('group', { name: auth.sectionEmail })
+      await pwExpect(accountEmail.getByText(account)).toBeVisible()
+      // 무엇에 쓰이는지는 「바꾸기」가 여는 대화상자에 있다
+      await accountEmail.getByRole('button', { name: auth.emailChangeSubmit }).click()
+      await pwExpect(accountEmail.getByText(auth.emailRole)).toBeVisible()
+      await page.keyboard.press('Escape')
+      const section = page.getByRole('group', { name: auth.sectionContactEmail })
+      await pwExpect(section.getByText(auth.contactEmailNone)).toBeVisible()
+      await pwExpect(section.getByRole('button', { name: auth.contactEmailAdd })).toBeVisible()
+    },
+  )
 
-  it('register: address → the code goes to THAT address → saved', async () => {
+  always('register: address → the code goes to THAT address → saved', async () => {
     const section = page.getByRole('group', { name: auth.sectionContactEmail })
     await section.getByRole('button', { name: auth.contactEmailAdd }).click()
     const dialog = page.getByRole('dialog')
@@ -485,57 +509,66 @@ describe('contact email: a second, optional address for notices (never for sign-
     ).toBeVisible()
   })
 
-  it('the settings summary shows both: the account email and where notices go', async () => {
+  always('the settings summary shows both: the account email and where notices go', async () => {
     await page.goto(`${baseUrl}/settings`)
     await pwExpect(page.getByText(ko('settings.contactEmail'))).toBeVisible()
     await pwExpect(page.getByText(contact)).toBeVisible()
   })
 
-  it('asking for a password reset with the contact address sends nothing; with the account email a reset mail comes', async () => {
-    await page.evaluate(() => window.localStorage.clear())
-    await page.goto(`${baseUrl}/forgot-password`)
-    await dismissConsent(page)
-    await page.getByLabel(auth.email).fill(contact)
-    await page.getByRole('button', { name: auth.forgotSubmit }).click()
-    await pwExpect(page.getByText(auth.forgotSentBody(contact))).toBeVisible() // 화면은 늘 같은 말(계정이 있는지 알려 주지 않는다)
-    // 대조: 같은 요청을 계정 이메일로 하면 재설정 메일이 온다(메일 경로가 살아 있다는 증거) - 그 메일이 오면 앞 요청도 끝까지 처리된 것이다
-    await page.goto(`${baseUrl}/forgot-password`)
-    await page.getByLabel(auth.email).fill(account)
-    await page.getByRole('button', { name: auth.forgotSubmit }).click()
-    const link = await waitForLink(mailUrl, account, 'reset-password', { seen })
-    pwExpect(link.path).toContain('/reset-password?token=')
-    const subjects = await subjectsFor(mailUrl, contact)
-    // 이 주소로 간 메일은 연락받을 이메일 확인 인증번호 하나뿐 - 재설정 메일은 없다
-    pwExpect(subjects).toHaveLength(1)
-    pwExpect(subjects[0]).toMatch(
-      /연락받을 이메일 확인 인증번호|Your code to confirm the contact email/,
-    )
-  })
+  always(
+    'asking for a password reset with the contact address sends nothing; with the account email a reset mail comes',
+    async () => {
+      await page.evaluate(() => window.localStorage.clear())
+      await page.goto(`${baseUrl}/forgot-password`)
+      await dismissConsent(page)
+      await page.getByLabel(auth.email).fill(contact)
+      await page.getByRole('button', { name: auth.forgotSubmit }).click()
+      await pwExpect(page.getByText(auth.forgotSentBody(contact))).toBeVisible() // 화면은 늘 같은 말(계정이 있는지 알려 주지 않는다)
+      // 대조: 같은 요청을 계정 이메일로 하면 재설정 메일이 온다(메일 경로가 살아 있다는 증거) - 그 메일이 오면 앞 요청도 끝까지 처리된 것이다
+      await page.goto(`${baseUrl}/forgot-password`)
+      await page.getByLabel(auth.email).fill(account)
+      await page.getByRole('button', { name: auth.forgotSubmit }).click()
+      const link = await waitForLink(mailUrl, account, 'reset-password', { seen })
+      pwExpect(link.path).toContain('/reset-password?token=')
+      const subjects = await subjectsFor(mailUrl, contact)
+      // 이 주소로 간 메일은 연락받을 이메일 확인 인증번호 하나뿐 - 재설정 메일은 없다
+      pwExpect(subjects).toHaveLength(1)
+      pwExpect(subjects[0]).toMatch(
+        /연락받을 이메일 확인 인증번호|Your code to confirm the contact email/,
+      )
+    },
+  )
 
-  it('remove: signing in again, the address is still there; one press removes it and notices go back to the account email', async () => {
-    await page.goto(`${baseUrl}/login`)
-    await page.getByLabel(auth.email).fill(account)
-    await page.getByLabel(auth.password, { exact: false }).first().fill(password)
-    await page.getByRole('button', { name: auth.signInSubmit, exact: true }).click()
-    await acceptLegalGate(page, apiUrl, false)
-    await pwExpect(page.getByRole('heading', { level: 1, name: /안녕하세요/ })).toBeVisible()
-    await page.goto(`${baseUrl}/account`)
-    const section = page.getByRole('group', { name: auth.sectionContactEmail })
-    await pwExpect(section.locator('strong').filter({ hasText: contact })).toBeVisible()
-    await section.getByRole('button', { name: auth.contactEmailRemove }).click()
-    await page.getByRole('dialog').getByRole('button', { name: auth.contactEmailRemove }).click() // 지우기는 확인을 거친다
-    await pwExpect(section.getByText(auth.contactEmailRemoved)).toBeVisible()
-    await pwExpect(section.getByText(auth.contactEmailNone)).toBeVisible()
-    await page.reload()
-    await pwExpect(
-      page.getByRole('group', { name: auth.sectionContactEmail }).getByText(auth.contactEmailNone),
-    ).toBeVisible()
-    await page.goto(baseUrl)
-    await signOut(page)
-  })
+  always(
+    'remove: signing in again, the address is still there; one press removes it and notices go back to the account email',
+    async () => {
+      await page.goto(`${baseUrl}/login`)
+      await page.getByLabel(auth.email).fill(account)
+      await page.getByLabel(auth.password, { exact: false }).first().fill(password)
+      await page.getByRole('button', { name: auth.signInSubmit, exact: true }).click()
+      await acceptLegalGate(page, apiUrl, false)
+      await pwExpect(page.getByRole('heading', { level: 1, name: /안녕하세요/ })).toBeVisible()
+      await page.goto(`${baseUrl}/account`)
+      const section = page.getByRole('group', { name: auth.sectionContactEmail })
+      await pwExpect(section.locator('strong').filter({ hasText: contact })).toBeVisible()
+      await section.getByRole('button', { name: auth.contactEmailRemove }).click()
+      await page.getByRole('dialog').getByRole('button', { name: auth.contactEmailRemove }).click() // 지우기는 확인을 거친다
+      await pwExpect(section.getByText(auth.contactEmailRemoved)).toBeVisible()
+      await pwExpect(section.getByText(auth.contactEmailNone)).toBeVisible()
+      await page.reload()
+      await pwExpect(
+        page
+          .getByRole('group', { name: auth.sectionContactEmail })
+          .getByText(auth.contactEmailNone),
+      ).toBeVisible()
+      await page.goto(baseUrl)
+      await signOut(page)
+    },
+  )
 })
 
 describe('the ways out of the write-time email screen work when pressed', () => {
+  const { run } = chained()
   run('"sign out" ends the session: the login page, no screen, no token', async () => {
     await page.evaluate(() => window.localStorage.clear())
     await startLineSignIn(page, fakeUrl, { sub: `U-out-${stamp}`, name: '떠날 사용자' })
@@ -561,6 +594,7 @@ describe('the ways out of the write-time email screen work when pressed', () => 
  * 끝까지: 이메일 없는 계정 지우기(확인 한 번 - 정한 아이디도 함께 사라지고 다시 쓸 수 없다고 말한다 - 모든 세션 종료) -> 로그인 화면 -> A 로 로그인 -> 설정에서 LINE 연결 이어서 -> 로그아웃 -> LINE 으로 로그인하면 A.
  */
 describe('already have an account: the account without an email is discarded and the real one gets the social login', () => {
+  const { run } = chained()
   const mail = `e2e-discard-${stamp}@example.com`
   const mailPassword = 'Passw0rd!x9'
   const sub = `U-discard-${stamp}`
@@ -702,6 +736,7 @@ describe('already have an account: the account without an email is discarded and
  * 도우미의 우회(`signInWithLineNamed` 가 `PATCH /account/me` 로 이름을 미리 넣는 것)를 쓰지 않는다 - 실제 사용자는 그 길로 갈 수 없다.
  */
 describe('the nickname band on an address-less account: the email screen comes first, on top and pressable', () => {
+  const { run } = chained()
   const band = () => page.getByRole('region', { name: ko('nickname.bannerLabel') })
   const nicknameDialog = () => page.getByRole('dialog', { name: ko('nickname.dialogTitle') })
   const address = `e2e-band-${stamp}@example.com`
@@ -769,6 +804,7 @@ describe('the nickname band on an address-less account: the email screen comes f
  * 눌러서 아무 일도 없으면 안 된다: 한 줄(「이메일을 등록한 뒤에 …」)로 이유를 말하고 같은 화면의 이메일 구역으로 데려간다. 다이얼로그는 열리지 않는다.
  */
 describe('the nickname band on account settings: pressing it says why and goes to the email section', () => {
+  const { run } = chained()
   const band = () => page.getByRole('region', { name: ko('nickname.bannerLabel') })
 
   run(

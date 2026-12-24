@@ -5,8 +5,8 @@ import { Link } from 'react-router-dom'
 import { createAccountSearch } from '../rewards/searchAccounts'
 import { adminAccountsApi } from '../adminAccounts/api'
 import { languageOf, useT } from '../i18n'
-import { rewardsAdminApi } from '../rewards/api'
-import { rewardsAdminLabelsFor, rewardsLabelsFor } from '../rewards/labels'
+import { rewardsAdminApi, rewardsAdminLabelsFor } from '../rewards/admin'
+import { rewardsLabelsFor } from '../rewards/labels'
 
 /**
  * 운영자 화면 - `@skeleton/rewards/admin` 의 `AdminCouponDefinitions`. 백엔드는 해당 모듈의 `skeleton.<module>.admin.enabled=true`(이 앱은 켠다)와 운영 권한이 필요하고,

@@ -1,8 +1,7 @@
 import { useCan } from '@skeleton/auth'
 import { AdminReferrals } from '@skeleton/rewards/admin'
 import { languageOf, useT } from '../i18n'
-import { rewardsAdminApi } from '../rewards/api'
-import { rewardsAdminLabelsFor } from '../rewards/labels'
+import { rewardsAdminApi, rewardsAdminLabelsFor } from '../rewards/admin'
 
 /**
  * 운영자 화면 - `@skeleton/rewards/admin` 의 `AdminReferrals`(친구 초대 내역 · 승인 · 초대 취소). 백엔드 `skeleton.campaign.admin.enabled=true`(이 앱은 켠다)와 `campaign.manage` 권한이 필요하고,

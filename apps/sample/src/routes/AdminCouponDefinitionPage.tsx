@@ -3,8 +3,8 @@ import { AdminCouponDefinition } from '@skeleton/rewards/admin'
 import { useParams } from 'react-router-dom'
 import { TextLink } from '../components/TextLink'
 import { languageOf, useT } from '../i18n'
-import { rewardsAdminApi } from '../rewards/api'
-import { rewardsAdminLabelsFor, rewardsLabelsFor } from '../rewards/labels'
+import { rewardsAdminApi, rewardsAdminLabelsFor } from '../rewards/admin'
+import { rewardsLabelsFor } from '../rewards/labels'
 
 /**
  * 쿠폰 정의 한 건 - 현황 카드와 발급 내역(`@skeleton/rewards/admin` 의 `AdminCouponDefinition`). 계정 칸은 계정 한 건 화면(`/admin/accounts/:id`)으로 잇는다.

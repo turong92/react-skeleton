@@ -1,6 +1,6 @@
 import { useCan } from '@skeleton/auth'
 import { AdminApiKeys, koAdminApiKeysLabels } from '@skeleton/auth/admin'
-import { adminApiKeysApi } from '../apiKeys/api'
+import { adminApiKeysApi } from '../apiKeys/admin'
 import { noteScopeLabels } from '../apiKeys/scopeLabels'
 import { useT } from '../i18n'
 

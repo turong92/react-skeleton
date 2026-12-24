@@ -1,9 +1,4 @@
 import { defaultRewardsLabels, koRewardsLabels, type RewardsLabels } from '@skeleton/rewards'
-import {
-  defaultRewardsAdminLabels,
-  koRewardsAdminLabels,
-  type RewardsAdminLabels,
-} from '@skeleton/rewards/admin'
 
 /**
  * 보상 화면의 문구 - 패키지 사전을 언어에 맞게 고른다. 이 앱의 말 사전은 「프로필」이라는 말을 쓰지 않는다(필명이 하나의 개념이다)
@@ -25,6 +20,3 @@ export const rewardsLabelsFor = (language: 'ko' | 'en'): RewardsLabels => {
         }
   return { ...base, badge: { ...base.badge, ...show } }
 }
-
-export const rewardsAdminLabelsFor = (language: 'ko' | 'en'): RewardsAdminLabels =>
-  language === 'ko' ? koRewardsAdminLabels : defaultRewardsAdminLabels

@@ -3,8 +3,7 @@ import { AdminBadges } from '@skeleton/rewards/admin'
 import { useMemo } from 'react'
 import { adminAccountsApi } from '../adminAccounts/api'
 import { languageOf, useT } from '../i18n'
-import { rewardsAdminApi } from '../rewards/api'
-import { rewardsAdminLabelsFor } from '../rewards/labels'
+import { rewardsAdminApi, rewardsAdminLabelsFor } from '../rewards/admin'
 import { createAccountSearch } from '../rewards/searchAccounts'
 
 /**

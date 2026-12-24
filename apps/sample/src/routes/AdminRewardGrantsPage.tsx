@@ -1,8 +1,7 @@
 import { useCan } from '@skeleton/auth'
 import { AdminRewardGrants } from '@skeleton/rewards/admin'
 import { languageOf, useT } from '../i18n'
-import { rewardsAdminApi } from '../rewards/api'
-import { rewardsAdminLabelsFor } from '../rewards/labels'
+import { rewardsAdminApi, rewardsAdminLabelsFor } from '../rewards/admin'
 
 /**
  * 운영자 화면 - `@skeleton/rewards/admin` 의 `AdminRewardGrants`. 백엔드는 해당 모듈의 `skeleton.<module>.admin.enabled=true`(이 앱은 켠다)와 운영 권한이 필요하고,

@@ -15,6 +15,17 @@ export type SeoHandle = {
   }
 }
 
+export const publicSeo = (
+  titleKey: MessageKey,
+  descriptionKey: MessageKey,
+  extra: Partial<SeoHandle['seo']> = {},
+): SeoHandle => ({ seo: { titleKey, descriptionKey, indexable: true, ...extra } })
+/** 로그인 뒤 화면 · 로그인 · 404 — 검색에서 뺀다(`noindex, nofollow`, canonical 없음) */
+export const hiddenSeo = (titleKey: MessageKey, descriptionKey: MessageKey): SeoHandle => ({
+  seo: { titleKey, descriptionKey, indexable: false },
+})
+export const privateSeo = (titleKey: MessageKey) => hiddenSeo(titleKey, 'seo.app.description')
+
 export function seoMetaOf(
   { titleKey, descriptionKey, indexable, jsonLd }: SeoHandle['seo'],
   { t, pathname }: { t: Translate; pathname: string },

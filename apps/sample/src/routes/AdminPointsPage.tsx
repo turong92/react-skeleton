@@ -3,8 +3,7 @@ import { useMemo } from 'react'
 import { adminAccountsApi } from '../adminAccounts/api'
 import { AdminPoints } from '@skeleton/rewards/admin'
 import { languageOf, useT } from '../i18n'
-import { rewardsAdminApi } from '../rewards/api'
-import { rewardsAdminLabelsFor } from '../rewards/labels'
+import { rewardsAdminApi, rewardsAdminLabelsFor } from '../rewards/admin'
 import { createAccountSearch } from '../rewards/searchAccounts'
 
 /**

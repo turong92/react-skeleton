@@ -1,23 +1,15 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { useState, type ReactNode } from 'react'
 import { expect, fn, screen, waitFor, within } from 'storybook/test'
 import { NotificationBell } from './NotificationBell'
 import type { NotificationsApi } from './notificationsApi'
 import { createFakeInbox } from './stories/fakeInbox'
+import { WithQuery } from './stories/WithQuery'
 import type { NotificationItem } from './types'
 
 /**
  * 종 버튼 + 안 읽은 수 배지 + 누르면 받은편지함 대화상자. 데이터는 `api`(`createNotificationsApi` 의 결과)로 주입한다 —
  * 여기서는 메모리 안의 가짜 받은편지함(`stories/fakeInbox.ts`)이다. TanStack Query 의 `QueryClientProvider` 아래에서 쓴다.
  */
-function WithQuery({ children }: { children: ReactNode }) {
-  const [client] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
-  )
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>
-}
-
 function Demo({
   api,
   onOpen,

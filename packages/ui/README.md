@@ -69,6 +69,10 @@ import { Button, Card, Field, Input } from '@skeleton/ui'
 
 부품 모양은 CSS Modules + 토큰이라 테마(라이트/다크)를 그대로 따른다. 모양(모서리 · 바탕 · 테두리 · 그림자 · 흐림)을 바꾸고 싶으면 `tokens.json` 의 `component` 절(`--button-radius` · `--card-bg` · `--overlay-backdrop` …)을 바꾼다 — 내부 CSS 를 고치지 않는다. 묶음과 손잡이 목록은 `docs/design-tokens.md` 「부품(component) 층」.
 
+## 테스트 · 스토리 전용 (`@skeleton/ui/testing`)
+
+`WithQuery` — 화면마다 새 `QueryClient`(조회 재시도 없음)를 주는 감싸개. `@tanstack/react-query` 5 가 필요한 선택 내보내기다. 패키지의 `src/stories/WithQuery.tsx` 는 이것을 다시 내보낸다.
+
 ## 라우터가 필요한 것 (`@skeleton/ui/router`)
 
 `react-router-dom` 7 이 필요한 선택 내보내기.

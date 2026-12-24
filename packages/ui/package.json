@@ -13,6 +13,10 @@
       "types": "./src/router/index.ts",
       "default": "./src/router/index.ts"
     },
+    "./testing": {
+      "types": "./src/testing.tsx",
+      "default": "./src/testing.tsx"
+    },
     "./base.css": "./src/base.css"
   },
   "types": "./src/index.ts",
@@ -25,16 +29,21 @@
     "@skeleton/time": "workspace:*"
   },
   "peerDependencies": {
+    "@tanstack/react-query": "^5.0.0",
     "react": "^19.0.0",
     "react-router-dom": "^7.0.0",
     "sonner": "^2.0.0"
   },
   "peerDependenciesMeta": {
+    "@tanstack/react-query": {
+      "optional": true
+    },
     "react-router-dom": {
       "optional": true
     }
   },
   "devDependencies": {
+    "@tanstack/react-query": "^5.99.2",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "react-router-dom": "^7.14.1",

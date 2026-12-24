@@ -1,6 +1,6 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { WithQuery } from '@skeleton/ui/testing'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { expect, screen, waitFor, within } from 'storybook/test'
 import { DashboardView } from './DashboardView'
 import { koDashboardLabels } from './labels'
@@ -11,13 +11,6 @@ import { createFakeDashboardApi, type FakeDashboardOptions } from './stories/fak
  * 데이터는 `api`(`createDashboardApi` 의 결과)로 주입한다 - 여기서는 메모리 안의 가짜(`stories/fakeDashboard.ts`). `QueryClientProvider` 아래에서 쓴다.
  * 새 화면은 `DashboardView` 를 그대로 쓰거나, 부품(`MetricTiles` · `MetricChart` · `RankingCard` · `FunnelBars`)으로 다시 짠다.
  */
-function WithQuery({ children }: { children: ReactNode }) {
-  const [client] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
-  )
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>
-}
-
 function Demo({
   options,
   korean,

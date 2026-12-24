@@ -15,13 +15,38 @@
 #   6. --packages board  (게시판 — ui · api-client · time 으로 닫힌다. + `pnpm test:stories` — 게시판 스토리를 진짜 브라우저에서)
 #   7. --packages seo,marketing  (공개 페이지 부품 + 머리 · 사이트맵 — ui · time 으로 닫힌다. + `pnpm test:stories` — 랜딩 · 요금제 · 약관 · 404 Patterns 와 동의 배너 스토리를 진짜 브라우저에서)
 #   8~. docs/new-project-recipe.md 의 작업 예(`<!-- react-stamp: … -->` 블록의 명령) — 레시피가 낡을 수 없게 적힌 그대로 찍는다(첫 예는 + `pnpm test:stories`)
+#
+# 나눠 돌리기(CI 가 조합마다 러너 하나를 준다 — .github/workflows/new-project.yml · nightly.yml):
+#   scripts/test-new-project.sh --core --list           # 그 모드가 도는 조합 이름만 한 줄에 하나씩 찍고 끝난다(--full 도 같다)
+#   scripts/test-new-project.sh --core --only 1-defaults # 빠른 검사 + 그 조합 하나만
+#
+# 같은 스토리를 두 번 돌리지 않는다: 2 · 6 · 7 의 스토리집과 패키지가 레시피 첫 예의 것과 바이트까지 같으면 test:stories 는 그 예가 대신한다(stories_covered).
+# 하나라도 다르면 그 조합도 스스로 돈다. 빠진 의존 같은 조합 고유의 문제는 조합마다 그대로 도는 typecheck · test · build · storybook:build 가 잡는다.
 # macOS bash 3.2 와 GNU bash 에서 돈다. 임시 디렉토리는 끝나면 지운다 (KEEP=1 이면 남긴다).
 set -euo pipefail
 
+usage() { echo "usage: $0 [--quick|--core|--full] [--list | --only <조합>]" >&2; exit 2; }
 MODE="${1:---quick}"
-case "$MODE" in --quick|--core|--full) ;; *) echo "usage: $0 [--quick|--core|--full]" >&2; exit 2 ;; esac
+case "$MODE" in --quick|--core|--full) ;; *) usage ;; esac
+LIST=0; ONLY=""
+case "${2:-}" in
+  '') [ $# -le 1 ] || usage ;;
+  --list) [ $# = 2 ] && [ "$MODE" != "--quick" ] || usage; LIST=1 ;;
+  --only) [ $# = 3 ] && [ "$MODE" != "--quick" ] || usage; ONLY="$3" ;;
+  *) usage ;;
+esac
 
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
+RECIPES="$(node "$SRC/scripts/capabilities.d/stampCheck.mjs" recipe-args "$SRC")"
+# 이 모드가 돌리는 조합 — 3 · 5 · 6 · 7 은 레시피 예(saas ⊃ 3, community ⊃ 5 · 6 · 7)가 품어 --core 는 건너뛴다
+COMPOSITIONS="1-defaults 2-packages 4-ssr-without-storybook"
+[ "$MODE" != "--full" ] || COMPOSITIONS="1-defaults 2-packages 3-scope-payment 4-ssr-without-storybook 5-with-sample 6-board 7-seo-marketing"
+for rid in $(printf '%s\n' "$RECIPES" | cut -f1); do COMPOSITIONS="$COMPOSITIONS recipe-$rid"; done
+if [ "$LIST" = 1 ]; then printf '%s\n' $COMPOSITIONS; exit 0; fi
+if [ -n "$ONLY" ]; then
+  case " $COMPOSITIONS " in *" $ONLY "*) COMPOSITIONS="$ONLY" ;; *) echo "$MODE 에 없는 조합: $ONLY (있는 것: $COMPOSITIONS)" >&2; exit 2 ;; esac
+fi
+
 SCRIPT="$SRC/scripts/new-project.sh"
 HELPER="$SRC/scripts/new-project.d/stamp.mjs"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/new-project-test.XXXXXX")"
@@ -351,42 +376,82 @@ while IFS="$(printf '\t')" read -r rid rargs; do
   check "레시피 예 $rid: 카탈로그 검사가 통과한다" bash -c "cd '$RD' && node scripts/build-capabilities.mjs --check"
   RECIPE_IDS="$RECIPE_IDS $rid"
 done <<EOF2
-$(node "$SRC/scripts/capabilities.d/stampCheck.mjs" recipe-args "$SRC")
+$RECIPES
 EOF2
 [ "$(printf '%s\n' $RECIPE_IDS | grep -c .)" -ge 3 ] && pass "레시피의 작업 예가 3개 이상이다 ($RECIPE_IDS)" || fail "레시피 작업 예: [$RECIPE_IDS]"
 
+# 스토리의 기준 — 레시피 첫 예는 --core · --full 에서 늘 test:stories 까지 돈다
+STORIES_BASE="$TMP/recipe-$(printf '%s\n' "$RECIPES" | head -1 | cut -f1)"
+stories_covered() { # stories_covered <dir> [기준] — 스토리 시험이 읽는 것(스토리집 · 패키지 · 루트 설정 · 루트 의존)이 모두 기준에 바이트까지 같게 있나
+  local dir="$1" base="${2:-$STORIES_BASE}" part
+  for part in "$dir"/packages/* "$dir/apps/storybook" "$dir/pnpm-workspace.yaml" "$dir/tsconfig.base.json" "$dir/tsconfig.json"; do
+    diff -rq "$part" "$base/${part#"$dir/"}" >/dev/null 2>&1 || return 1
+  done
+  local deps='JSON.stringify([p.dependencies, p.devDependencies, p.pnpm, p.packageManager])'
+  [ "$(json "$dir/package.json" "$deps")" = "$(json "$base/package.json" "$deps")" ]
+}
+echo "== 13. 스토리를 두 번 돌리지 않는 판정 (stories_covered)"
+CV="$TMP/covered"; mkdir -p "$CV/apps"
+cp -R "$STORIES_BASE/packages" "$STORIES_BASE/package.json" "$STORIES_BASE/pnpm-workspace.yaml" "$STORIES_BASE/tsconfig.base.json" "$STORIES_BASE/tsconfig.json" "$CV"
+cp -R "$STORIES_BASE/apps/storybook" "$CV/apps/storybook"
+rm -rf "${CV:?}/packages/board"
+stories_covered "$CV" && pass "패키지가 적고 나머지가 같으면 기준이 대신한다" || fail "같은 내용인데 다르다고 본다"
+echo "// 다름" >> "$CV/packages/ui/src/index.ts"
+stories_covered "$CV" && fail "패키지가 달라졌는데 기준이 대신한다고 본다" || pass "패키지 파일 하나라도 다르면 스스로 돈다"
+stories_covered "$C" && fail "스코프가 다른데 기준이 대신한다고 본다" || pass "스코프를 바꾼 조합은 스스로 돈다"
+
 if [ "$MODE" != "--quick" ]; then
-  echo "== 10. 조합마다 pnpm install · format · lint · typecheck · test · build (순차)"
-  verify_composition() { # verify_composition <dir> <이름> [stories] — stories 면 test:stories(진짜 브라우저)도 돈다
-    local dir="$1" name="$2" with_stories="${3:-}" started ended step idle
-    local steps=("install --no-frozen-lockfile --prefer-offline" "format" "tokens:check" "capabilities:check" "lint" "typecheck" "test" "format:check" "build")
-    if [ -n "$with_stories" ]; then steps+=("storybook:build" "exec playwright install ${CI:+--with-deps }chromium" "test:stories"); fi
+  echo "== 10. 조합마다 pnpm install · format · lint · typecheck · test · build ($COMPOSITIONS)"
+  verify_composition() { # verify_composition <dir> <이름> [stories] — stories 면 storybook:build 와 test:stories(진짜 브라우저)도 돈다
+    local dir="$1" name="$2" with_stories="${3:-}" started ended group step idle pids pid i broken times="" note=""
+    # 한 줄 = 나란히 도는 묶음(| 로 나눈다). 읽기만 하는 검사만 묶는다 — test 와 build 는 dist 와 임시 설정 파일을 쓰므로 혼자 돈다
+    local groups=("install --no-frozen-lockfile --prefer-offline" "format" "tokens:check|capabilities:check|format:check|lint|typecheck" "test" "build")
+    if [ -n "$with_stories" ]; then
+      groups+=("storybook:build")
+      if [ "$dir" != "$STORIES_BASE" ] && stories_covered "$dir"; then note=" · test:stories 는 $(basename "$STORIES_BASE") 가 대신한다(내용이 같다)"
+      else groups+=("exec playwright install ${CI:+--with-deps }chromium" "test:stories"); fi
+    fi
     started="$(date +%s)"
-    for step in "${steps[@]}"; do
-      # 워치독: rolldown(rc) 교착으로 멈추면 끊고 다시 돈다(README "알려진 함정"). 내려받기 단계는 CPU 를 안 써도 멀쩡해 시간 한도만 둔다
-      case "$step" in install*|exec\ playwright*) idle=100000 ;; *) idle=180 ;; esac
-      if ! (cd "$dir" && node "$SRC/scripts/with-watchdog.mjs" --wall 900 --idle "$idle" --retries 2 -- pnpm $step > "$TMP/$name-${step%% *}.log" 2>&1); then
-        ended="$(date +%s)"
-        fail "$name: pnpm ${step%% *} 실패 ($((ended - started))초) — 로그 마지막 줄:"
-        tail -25 "$TMP/$name-${step%% *}.log" | sed 's/^/      /'
-        return
-      fi
+    for group in "${groups[@]}"; do
+      local steps=(); IFS='|' read -r -a steps <<< "$group"
+      pids=()
+      for step in "${steps[@]}"; do
+        # 워치독: rolldown(rc) 교착으로 멈추면 끊고 다시 돈다(README "알려진 함정"). 내려받기 단계는 CPU 를 안 써도 멀쩡해 시간 한도만 둔다
+        case "$step" in install*|exec\ playwright*) idle=100000 ;; *) idle=180 ;; esac
+        (
+          cd "$dir"; step_started="$(date +%s)"; code=0
+          node "$SRC/scripts/with-watchdog.mjs" --wall 900 --idle "$idle" --retries 2 -- pnpm $step > "$TMP/$name-${step%% *}.log" 2>&1 || code=$?
+          echo "$(($(date +%s) - step_started))" > "$TMP/$name-${step%% *}.seconds"
+          exit "$code"
+        ) &
+        pids+=("$!")
+      done
+      broken=0; i=0
+      for pid in "${pids[@]}"; do # 하나가 실패해도 묶음을 끝까지 기다린다 — 남은 것이 도는 폴더를 다음 조합이 지우지 않게
+        step="${steps[$i]%% *}"; i=$((i + 1))
+        if wait "$pid"; then times="$times $step $(cat "$TMP/$name-$step.seconds")"; continue; fi
+        broken=1
+        fail "$name: pnpm $step 실패 ($(cat "$TMP/$name-$step.seconds")초) — 로그 마지막 줄:"
+        tail -25 "$TMP/$name-$step.log" | sed 's/^/      /'
+      done
+      [ "$broken" = 0 ] || return 0
     done
     ended="$(date +%s)"
-    pass "$name: ${steps[*]} 통과 ($((ended - started))초)"
+    pass "$name: 통과 ($((ended - started))초 —$times)$note"
   }
-  verify_composition "$A" "1-defaults"
-  verify_composition "$B" "2-packages" stories
-  # 3 · 5 · 6 · 7 은 레시피 예(saas ⊃ 3, community ⊃ 5 · 6 · 7)가 품는다 — --core 는 건너뛴다
-  [ "$MODE" = "--full" ] && verify_composition "$C" "3-scope-payment"
-  verify_composition "$SRS" "4-ssr-without-storybook"
-  [ "$MODE" = "--full" ] && verify_composition "$WS" "5-with-sample"
-  [ "$MODE" = "--full" ] && verify_composition "$BD" "6-board" stories
-  [ "$MODE" = "--full" ] && verify_composition "$MK" "7-seo-marketing" stories
-  first=1
-  for rid in $RECIPE_IDS; do # 레시피의 작업 예 — 적힌 그대로 찍은 것을 정말 돌려 본다(첫 예는 스토리까지)
-    if [ "$first" = 1 ]; then verify_composition "$TMP/recipe-$rid" "recipe-$rid" stories; else verify_composition "$TMP/recipe-$rid" "recipe-$rid"; fi
-    first=0
+  for name in $COMPOSITIONS; do
+    case "$name" in
+      1-defaults) verify_composition "$A" "$name" ;;
+      2-packages) verify_composition "$B" "$name" stories ;;
+      3-scope-payment) verify_composition "$C" "$name" ;;
+      4-ssr-without-storybook) verify_composition "$SRS" "$name" ;;
+      5-with-sample) verify_composition "$WS" "$name" ;;
+      6-board) verify_composition "$BD" "$name" stories ;;
+      7-seo-marketing) verify_composition "$MK" "$name" stories ;;
+      recipe-*) # 레시피의 작업 예 — 적힌 그대로 찍은 것을 정말 돌려 본다(첫 예는 스토리까지)
+        if [ "$TMP/$name" = "$STORIES_BASE" ]; then verify_composition "$TMP/$name" "$name" stories; else verify_composition "$TMP/$name" "$name"; fi ;;
+      *) fail "돌릴 줄 모르는 조합: $name" ;;
+    esac
   done
 fi
 

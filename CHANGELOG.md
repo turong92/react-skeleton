@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — 새 프로젝트 검사를 나눠 돌리고 샘플 e2e 의 실패 증거를 남긴다 (2026-12-25)
+
+- `scripts/test-new-project.sh` 에 `--list`(조합 이름) · `--only <조합>` 을 더했다. CI 의 `new-project.yml` · `nightly.yml` 은 조합마다 러너 하나로 나란히 돈다. 통과 줄에 단계마다 몇 초 걸렸는지 적는다.
+- 스토리집과 패키지가 레시피 첫 예와 바이트까지 같은 조합은 `pnpm test:stories` 를 다시 돌리지 않는다(다르면 스스로 돈다). `storybook:build` 는 그대로 돈다.
+- 읽기만 하는 검사(`tokens:check` · `capabilities:check` · `format:check` · `lint` · `typecheck`)는 한 조합 안에서 나란히 돈다.
+- 샘플 e2e 가 실패하면 화면 사진 · HTML · 콘솔 · 요청 목록(상태 코드 · 끝나지 않은 요청)과 개발 서버 로그를 `apps/sample/logs/e2e/` 에 남기고, 야간 CI 가 올린다. `emailRequired.e2e.ts` 는 앞 걸음이 실패하면 그 묶음의 남은 걸음을 건너뛴다.
+- 고침: 의존 검사(`tests/support/workspaceRules.ts`)가 토큰 생성기의 Dart import 문자열을 npm 의존으로 읽어 찍은 프로젝트의 `pnpm test` 가 실패하던 것.
+
 ### Added — 디자인 토큰의 Flutter 출력 (2026-12-25)
 
 - `pnpm tokens --dart <파일>` 이 `tokens.json` 의 의미 · 부품 토큰을 Flutter 용 Dart 파일로도 쓴다. `pnpm tokens:check --dart <파일>` 은 어긋남을 잡는다. 플래그를 주지 않으면 전과 같다. 나오지 않는 것과 까닭은 `packages/tokens/README.md`.

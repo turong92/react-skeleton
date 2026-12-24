@@ -81,8 +81,29 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
-  # scripts/new-project.sh 로 조합 열 개(일곱 조합 + 레시피 셋)를 찍어 각각 install → … → build (네트워크 필요, 순차)
+  # 조합 이름은 스크립트가 안다 — 레시피에 예를 더하면 아래 잡도 저절로 늘어난다
+  compositions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      names: ${{ steps.list.outputs.names }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - id: list
+        run: |
+          names="$(bash scripts/test-new-project.sh --full --list)"
+          echo "names=$(printf '%s' "$names" | jq -Rsc 'split("\n")')" >> "$GITHUB_OUTPUT"
+
+  # scripts/new-project.sh 로 조합 열 개(일곱 조합 + 레시피 셋)를 찍어 각각 install → … → build (네트워크 필요, 조합마다 러너 하나)
   new-project:
+    needs: compositions
+    strategy:
+      fail-fast: false # 한 조합이 깨져도 나머지가 어떤지 본다
+      matrix:
+        composition: ${{ fromJSON(needs.compositions.outputs.names) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -96,4 +117,4 @@ jobs:
           # cache: 'pnpm' 은 두지 않는다 - 이 잡은 저장소 루트에서 pnpm install 을 안 한다(찍은 프로젝트들이 임시 폴더에서 자기 install 을 한다).
           # setup-node 의 Post 단계는 `pnpm store path` 의 폴더를 저장하려 하는데, 찍은 프로젝트의 임시 폴더가 다른 파일시스템이면 pnpm 이 스토어를 기본 위치가 아닌
           # 그 파일시스템 쪽(.pnpm-store)에 만들어 기본 폴더가 없고, 검사는 통과해도 「Path Validation Error」로 잡이 실패한다
-      - run: bash scripts/test-new-project.sh --full
+      - run: bash scripts/test-new-project.sh --full --only '${{ matrix.composition }}'

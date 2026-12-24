@@ -40,6 +40,10 @@ export type { AuthPaths } from './pageContext'
 // 로그인 묶음(`signInPages`)은 서버가 내용을 그리고, 가드가 `/login` 으로 보내는 자리에서 빈 화면이 생기지 않게 첫 묶음에 둔다
 const accountChunk = createChunk(() => import('./accountPage'))
 const callbackChunk = createChunk(() => import('./callbackPages'))
+// 연결 콜백은 끝나면 곧장 설정으로 간다. 인가 코드를 쓰기 전에 설정 파일까지 받아 둔다 — 쓴 뒤에 못 받으면 본인 확인을 처음부터 다시 해야 한다
+const linkCallbackChunk = createChunk(() =>
+  Promise.all([callbackChunk.load(), accountChunk.load()]).then(([callbackPages]) => callbackPages),
+)
 
 function safeSessionStorage(): Storage | undefined {
   try {
@@ -312,7 +316,9 @@ export function createAuthRoutes(options: AuthRoutesOptions): RouteObject[] {
   if (options.socialLinkFlow || discoveryOn)
     guarded.push({
       path: paths.socialLinkCallback,
-      ...chunked(callbackChunk, callbackLoading, (m, c) => <m.SocialLinkCallbackPage ctx={c} />),
+      ...chunked(linkCallbackChunk, callbackLoading, (m, c) => (
+        <m.SocialLinkCallbackPage ctx={c} />
+      )),
       ...handle('socialLinkCallback'),
     })
   return [

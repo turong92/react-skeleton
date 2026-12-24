@@ -18,22 +18,24 @@ export type ChunkPageProps<T> = {
  */
 export function ChunkPage<T>({ chunk, loading, labels, children }: ChunkPageProps<T>) {
   const mounted = useMounted()
-  const [module, setModule] = useState(chunk.loaded)
-  const [failed, setFailed] = useState(false)
+  // 라우터는 이웃 라우트로 옮길 때 이 자리를 다시 쓴다 — 어느 묶음의 결과인지 함께 적어 앞 화면의 것을 그리지 않는다
+  const [settled, setSettled] = useState<{ chunk: Chunk<T>; failed: boolean }>()
+  const module = chunk.loaded()
+  const ready = module !== undefined
   useEffect(() => {
-    if (module) return
+    if (ready) return
     let active = true
     chunk.load().then(
-      (got) => active && setModule(() => got),
-      () => active && setFailed(true),
+      () => active && setSettled({ chunk, failed: false }),
+      () => active && setSettled({ chunk, failed: true }),
     )
     return () => {
       active = false
     }
-  }, [chunk, module])
+  }, [chunk, ready])
   if (!mounted) return null
-  if (module) return children(module)
-  if (!failed) return loading
+  if (module !== undefined) return children(module)
+  if (settled?.chunk !== chunk || !settled.failed) return loading
   // 브라우저는 실패한 import 를 기억할 수 있어 다시 부르는 대신 페이지를 다시 연다(콜백 화면의 인가 코드는 아직 주소에 있고 쓰이지 않았다)
   return (
     <LoadState

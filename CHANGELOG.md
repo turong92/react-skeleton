@@ -7,11 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — 나눠 받는 화면 부품 공용화 (2026-12-25)
+
+- `@skeleton/ui/router` 에 `createChunk` · `ChunkPage` · `useMounted` 를 더했다(auth 안쪽에 있던 것을 올림). 파일을 못 받은 화면은 `LoadState` 로 그려 「다시 시도」 단추가 알림 안에 놓인다.
+- 고침: 연결 콜백(`/account/link-callback`)에서 계정 설정으로 넘어갈 때 화면이 죽던 것. `ChunkPage` 가 묶음이 바뀌면 앞 묶음의 결과를 버린다.
+- 고침: 연결 콜백은 인가 코드를 쓰기 전에 설정 파일까지 받는다 — 못 받으면 코드가 남은 채로 다시 시도할 수 있다.
+- 패키지를 복사해 쓰는 서비스는 `ui` · `auth` 를 함께 올려야 한다.
+
 ### Changed — 로그인 화면 나눠 받기 · returnTo 강화 (2026-12-25)
 
 - `createAuthRoutes` 의 계정 설정과 소셜 콜백 둘은 열 때 받는다. 첫 JS(gzip)가 스타터 229.4 → 213.9 kB, SSR 스타터 213.2 → 197.6 kB. 인자 · 경로 · 화면 · 문구는 그대로다. 파일을 못 받으면 그 자리에 「다시 시도」가 나온다.
 - `@skeleton/auth` 의 `package.json` 에 `sideEffects`(CSS 만)를 선언했다 — 이것이 없으면 나눈 화면이 첫 묶음에 남는다.
-- 고침(보안): `safeReturnPath` 가 퍼센트로 숨긴 바깥 주소(`/%2f…` · `%5c`)를 거절한다. 쿼리 · 해시 · 한글 경로는 그대로 지나간다.
+- 고침(보안): `safeReturnPath` 가 퍼센트로 숨긴 바깥 주소(경로 맨 앞의 `%2f` · `%5c` · `%09` · `%0a` · `%0d`)를 거절한다. 쿼리 · 해시 · 한글 경로 · 경로 중간의 `%5C` 는 그대로 지나간다.
 - `useRestoreFocus` 를 `@skeleton/ui` 로 옮겼다(auth · legal 의 사본을 지움). 비밀번호 찾기 · 아이디 찾기 화면은 안쪽 틀 하나를 쓴다(공개 이름은 그대로).
 - 패키지를 복사해 쓰는 서비스는 `ui` 를 함께 올려야 한다.
 

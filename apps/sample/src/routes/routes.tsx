@@ -1,4 +1,5 @@
 import { RequireAuth } from '@skeleton/auth'
+import { createChunk } from '@skeleton/ui/router'
 import { accountRoutes } from '../auth/authRoutes'
 import { Navigate, type RouteObject } from 'react-router-dom'
 import { landingJsonLd } from '../landing/landingSeo'
@@ -10,31 +11,27 @@ import { NewWorkspacePage, WorkspacesHomePage } from '../workspace/WorkspacesHom
 import { hiddenSeo, privateSeo, publicSeo } from '../seo/routeSeo'
 import { adminRoutes } from './adminRoutes'
 import { BadgesPage } from './BadgesPage'
-import { BoardFormPage } from './BoardFormPage'
-import { BoardPage } from './BoardPage'
-import { BoardPostPage } from './BoardPostPage'
 import { BookingPage } from './BookingPage'
 import { BookingSeatsPage } from './BookingSeatsPage'
-import { CheerPage } from './CheerPage'
-import { CheersPage } from './CheersPage'
+import { chunkScreen } from './chunkScreen'
 import { CouponsPage } from './CouponsPage'
 import { HomeRoute } from './HomeRoute'
 import { LegalRoute } from './LegalRoute'
-import { NoteDetailPage } from './NoteDetailPage'
 import { NoteFormPage } from './NoteFormPage'
 import { NotesPage } from './NotesPage'
 import { NotFoundPage } from './NotFoundPage'
-import { PaymentDetailPage } from './PaymentDetailPage'
-import { PaymentReturnPage } from './PaymentReturnPage'
 import { ProductPage } from './ProductPage'
 import { ProfilePage } from './ProfilePage'
 import { RewardsPage } from './RewardsPage'
 import { HelpPage } from './HelpPage'
 import { SearchPage } from './SearchPage'
 import { SettingsPage } from './SettingsPage'
-import { SubscribePage } from './SubscribePage'
-import { SubscriptionPage } from './SubscriptionPage'
-import { SubscriptionReturnPage } from './SubscriptionReturnPage'
+
+// 열 때 받는 묶음 — 첫 JS 를 gzip 10 kB 넘게 줄이는 화면만 나눈다. 다 받을 때까지 지금 화면이 남는다
+const payment = createChunk(() => import('./paymentPages'))
+const board = createChunk(() => import('./boardPages'))
+/** 노트 상세는 영상 올리기 · 재생(`@skeleton/video`)을 데려온다 */
+const noteDetail = createChunk(() => import('./NoteDetailPage'))
 
 /**
  * 라우트 정의 — path → page 매핑은 여기(운영자 화면은 `adminRoutes.tsx`). 로그인해야 보이는 화면은 `RequireAuth` 아래(비로그인은 `/login`, 돌아올 위치를 기억한다).
@@ -75,10 +72,26 @@ export const routes: RouteObject[] = [
       // 팀 초대 수락 - 메일의 링크(`/invite?token=…`)는 로그인 없이 열린다(미리보기). 로그인 · 가입은 이 화면이 보내고, 돌아와 수락한다
       { path: '/invite', element: <InvitePage />, handle: privateSeo('workspace.tabsLabel') },
       // 게시판은 로그인하지 않아도 열린다(서버 `allow-anonymous-read`) - 읽기는 누구나, 쓰기는 로그인했거나 게시판이 비회원 쓰기를 허락할 때(화면이 가린다). 검색에는 노출하지 않는다
-      { path: '/board', element: <BoardPage />, handle: privateSeo('nav.board') },
-      { path: '/board/new', element: <BoardFormPage />, handle: privateSeo('nav.board') },
-      { path: '/board/:id', element: <BoardPostPage />, handle: privateSeo('nav.board') },
-      { path: '/board/:id/edit', element: <BoardFormPage />, handle: privateSeo('nav.board') },
+      {
+        path: '/board',
+        ...chunkScreen(board, (m) => <m.BoardPage />),
+        handle: privateSeo('nav.board'),
+      },
+      {
+        path: '/board/new',
+        ...chunkScreen(board, (m) => <m.BoardFormPage />),
+        handle: privateSeo('nav.board'),
+      },
+      {
+        path: '/board/:id',
+        ...chunkScreen(board, (m) => <m.BoardPostPage />),
+        handle: privateSeo('nav.board'),
+      },
+      {
+        path: '/board/:id/edit',
+        ...chunkScreen(board, (m) => <m.BoardFormPage />),
+        handle: privateSeo('nav.board'),
+      },
       // 프로필 배지 - 로그인 없이 읽는다(견본 앱이 서버 `skeleton.badge.http.allow-anonymous-read: true` 로 켠다). 주소에 계정 id 가 있어 검색에 내지 않고, 필명 화면에는 붙이지 않는다
       {
         path: '/profile/:accountId',
@@ -92,7 +105,11 @@ export const routes: RouteObject[] = [
         children: [
           { path: '/notes', element: <NotesPage />, handle: privateSeo('nav.notes') },
           { path: '/notes/new', element: <NoteFormPage />, handle: privateSeo('nav.notes') },
-          { path: '/notes/:id', element: <NoteDetailPage />, handle: privateSeo('nav.notes') },
+          {
+            path: '/notes/:id',
+            ...chunkScreen(noteDetail, (m) => <m.NoteDetailPage />),
+            handle: privateSeo('nav.notes'),
+          },
           {
             path: '/notes/:id/edit',
             element: <NoteFormPage />,
@@ -117,7 +134,11 @@ export const routes: RouteObject[] = [
               { index: true, element: <Navigate to="notes" replace /> },
               { path: 'notes', element: <NotesPage />, handle: privateSeo('nav.notes') },
               { path: 'notes/new', element: <NoteFormPage />, handle: privateSeo('nav.notes') },
-              { path: 'notes/:id', element: <NoteDetailPage />, handle: privateSeo('nav.notes') },
+              {
+                path: 'notes/:id',
+                ...chunkScreen(noteDetail, (m) => <m.NoteDetailPage />),
+                handle: privateSeo('nav.notes'),
+              },
               {
                 path: 'notes/:id/edit',
                 element: <NoteFormPage />,
@@ -131,16 +152,24 @@ export const routes: RouteObject[] = [
             ],
           },
           // 응원하기 — 결제는 `@skeleton/payment`. `/payments/return` 은 `/payments/:id` 보다 먼저 맞는다(정적 경로가 앞선다)
-          { path: '/cheer', element: <CheerPage />, handle: privateSeo('nav.cheer') },
+          {
+            path: '/cheer',
+            ...chunkScreen(payment, (m) => <m.CheerPage />),
+            handle: privateSeo('nav.cheer'),
+          },
           {
             path: '/payments/return',
-            element: <PaymentReturnPage />,
+            ...chunkScreen(payment, (m) => <m.PaymentReturnPage />),
             handle: privateSeo('cheer.return.title'),
           },
-          { path: '/cheers', element: <CheersPage />, handle: privateSeo('cheer.history.title') },
+          {
+            path: '/cheers',
+            ...chunkScreen(payment, (m) => <m.CheersPage />),
+            handle: privateSeo('cheer.history.title'),
+          },
           {
             path: '/payments/:id',
-            element: <PaymentDetailPage />,
+            ...chunkScreen(payment, (m) => <m.PaymentDetailPage />),
             handle: privateSeo('cheer.detail.title'),
           },
           // 예약 — 내 예약 · 자리 고르기(풀에 대기실이 달려 있으면 문 안에서). 결제는 `@skeleton/payment`, 백엔드 `booking` · `waiting-room` 을 붙인 만큼 열린다
@@ -153,17 +182,17 @@ export const routes: RouteObject[] = [
           // 구독 — 결제는 `@skeleton/payment`. 백엔드 `skeleton.payment.subscription.enabled=true` 가 있어야 열린다
           {
             path: '/subscribe',
-            element: <SubscribePage />,
+            ...chunkScreen(payment, (m) => <m.SubscribePage />),
             handle: privateSeo('nav.subscription'),
           },
           {
             path: '/subscriptions/return',
-            element: <SubscriptionReturnPage />,
+            ...chunkScreen(payment, (m) => <m.SubscriptionReturnPage />),
             handle: privateSeo('subscription.return.title'),
           },
           {
             path: '/subscription',
-            element: <SubscriptionPage />,
+            ...chunkScreen(payment, (m) => <m.SubscriptionPage />),
             handle: privateSeo('subscription.title'),
           },
           // 혜택 — 출석 · 친구 초대 · 쿠폰함 · 포인트(`@skeleton/rewards`). 백엔드 `campaign` · `coupon` · `point` 모듈을 붙인 만큼 열린다

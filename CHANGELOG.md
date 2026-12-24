@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — 샘플 앱 화면 나눠 받기 (2026-12-25)
+
+- `apps/sample` 의 첫 JS(gzip)가 497.4 → 378.0 kB, 첫 CSS 가 25.5 → 20.6 kB. 운영자 화면 · 결제(응원 · 구독) · 게시판 · 노트 상세(영상)를 열 때 받는다. 주소 · 문구 · 권한은 그대로다.
+- 운영자 화면 파일은 권한이 있는 사람만 받는다. 라우트는 `routes/adminRoutes.tsx`, 화면 묶음은 `routes/adminPages.ts`, 운영자 호출 · 문구는 영역마다 `admin.ts`(`rewards` · `booking` · `reviews` · `workspace` · `apiKeys`)로 옮겼다 — 사용자 화면이 부르는 `api.ts` · `labels.ts` 에 섞어 두면 첫 묶음에 남는다.
+- `@skeleton/payment` · `@skeleton/board` 의 `package.json` 에 `sideEffects`(CSS 만)를 선언했다.
+- 이 배선을 본떠 쓰는 서비스는 `ui` · `payment` · `board` 를 함께 올려야 한다.
+
 ### Changed — 나눠 받는 화면 부품 공용화 (2026-12-25)
 
 - `@skeleton/ui/router` 에 `createChunk` · `ChunkPage` · `useMounted` 를 더했다(auth 안쪽에 있던 것을 올림). 파일을 못 받은 화면은 `LoadState` 로 그려 「다시 시도」 단추가 알림 안에 놓인다.

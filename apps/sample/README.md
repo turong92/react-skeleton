@@ -130,7 +130,7 @@ src/
 ├── layouts/              # RootLayout(AppShell + 메뉴 + 알림 종 + 테마 토글 + 로그아웃 + 푸터 + 동의 배너) · AppFrame(화면마다 머리를 맞춘다 + RootLayout)
 ├── seo/                  # 라우트의 `handle.seo`(제목 · 설명 키 · indexable)를 머리로(`routeSeo.ts` 순수 · `PageSeo.tsx`) + 공개 주소 `VITE_SITE_URL`
 ├── landing/ legal/ consent/  # 랜딩의 가격 데이터 · 구조화 데이터 / 약관 · 방침 템플릿 파일과 사실(`facts.ts`) / 동의 저장소
-└── routes/               # 화면 = Pattern 조립 + 쿼리 훅 호출. routes.tsx 가 path → page
+└── routes/               # 화면 = Pattern 조립 + 쿼리 훅 호출. routes.tsx 가 path → page, 운영자 화면은 adminRoutes.tsx. 열 때 받는 화면은 묶음 파일(adminPages · paymentPages · boardPages)에 모아 chunkScreen 으로 단다(firstBundle.test.ts 가 첫 묶음을 지킨다)
 e2e/                      # Playwright(+vitest) — 진짜 백엔드 · 브라우저
 ```
 

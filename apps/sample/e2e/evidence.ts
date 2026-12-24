@@ -8,6 +8,7 @@ import { afterEach } from 'vitest'
  * 「단추가 없다」 같은 실패는 앱이 안 그려진 것인지, 그려졌는데 막힌 것인지가 로그만으로는 갈리지 않는다:
  * 모듈 하나가 504 로 오거나 요청이 취소돼도 Playwright 의 `requestfailed` 에는 안 보이거나 `ERR_ABORTED` 로 섞인다. 그래서 상태 코드와 끝나지 않은 요청까지 적는다.
  * `launch()` 를 쓰는 파일은 저절로 따라온다(`helpers.ts` 가 이 파일을 부른다). 요청 본문은 적지 않는다.
+ * 주소와 HTML 은 그대로 남아 공개 artifact 로 올라간다 — 이 e2e 에 진짜 키 · 외부 서버(`E2E_API_URL`)를 붙이려면 먼저 가린다.
  */
 const EVIDENCE_DIR = join(import.meta.dirname, '..', 'logs', 'e2e')
 const KEEP_LINES = 3000

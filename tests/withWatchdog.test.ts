@@ -1,5 +1,5 @@
 /// <reference types="node" />
-import { spawn } from 'node:child_process'
+import { spawn, type ChildProcess } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -21,19 +21,29 @@ let dir: string
 beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), 'watchdog-test-'))
 })
-afterAll(() => rmSync(dir, { recursive: true, force: true }))
+afterAll(() => {
+  running.forEach((child) => child.kill())
+  rmSync(dir, { recursive: true, force: true })
+})
 
 type Result = { status: number | null; stdout: string; stderr: string }
+
+/** 아직 도는 워치독 — 시험이 시간 초과로 끝나도 남기지 않는다(워치독은 SIGTERM 을 받으면 자식 묶음을 죽인다) */
+const running = new Set<ChildProcess>()
 
 function runScript(args: string[]): Promise<Result> {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [SCRIPT, ...args], { stdio: ['ignore', 'pipe', 'pipe'] })
+    running.add(child)
     let stdout = ''
     let stderr = ''
     child.stdout.on('data', (chunk) => (stdout += String(chunk)))
     child.stderr.on('data', (chunk) => (stderr += String(chunk)))
     child.once('error', reject)
-    child.once('close', (status) => resolve({ status, stdout, stderr }))
+    child.once('close', (status) => {
+      running.delete(child)
+      resolve({ status, stdout, stderr })
+    })
   })
 }
 
@@ -101,20 +111,20 @@ describe('with-watchdog', { timeout: LIMIT }, () => {
   )
 
   it.concurrent('does not kill a silent process that is busy on the CPU', async ({ expect }) => {
-    // Linux 의 ps 는 CPU 시간을 1초 단위로 보여 준다 — 창(4초)을 그 눈금보다 넉넉히 두고, 창보다 오래 조용히 CPU 를 쓴다
+    // Linux 의 ps 는 CPU 시간을 1초 단위로 보여 준다 — 창(8초)을 그 눈금보다 넉넉히 두고, 창보다 오래 조용히 CPU 를 쓴다
     const r = await run(
-      ['--wall', '50', '--idle', '4', '--poll', '500', '--retries', '0'],
-      `const end = Date.now() + 6000; while (Date.now() < end) {} console.log('busy done')`,
+      ['--wall', '50', '--idle', '8', '--poll', '500', '--retries', '0'],
+      `const end = Date.now() + 10000; while (Date.now() < end) {} console.log('busy done')`,
     )
     expect(r.status).toBe(0)
     expect(r.stdout).toContain('busy done')
   })
 
   it.concurrent('does not kill an idle process that keeps printing', async ({ expect }) => {
-    // 출력 간격(0.25초)은 창(2초)의 1/8, 출력하는 시간(3초)은 창보다 길다
+    // 출력 간격(0.5초)은 창(4초)의 1/8, 출력하는 시간(6초)은 창보다 길다
     const r = await run(
-      ['--wall', '50', '--idle', '2', '--retries', '0'],
-      `let n = 0; const t = setInterval(() => { console.log('tick'); if (++n === 12) { clearInterval(t) } }, 250)`,
+      ['--wall', '50', '--idle', '4', '--retries', '0'],
+      `let n = 0; const t = setInterval(() => { console.log('tick'); if (++n === 12) { clearInterval(t) } }, 500)`,
     )
     expect(r.status).toBe(0)
   })
@@ -133,6 +143,7 @@ describe('with-watchdog', { timeout: LIMIT }, () => {
     expect(r.status).toBe(0)
     expect(existsSync(pidFile)).toBe(true)
     const pid = Number(readFileSync(pidFile, 'utf8'))
+    expect(pid).toBeGreaterThan(1) // 빈 파일이면 0 — `kill(0)` 은 시험 러너의 묶음을 죽인다
     try {
       // 신호를 받은 프로세스가 표에서 사라지기를 기다린다
       await vi.waitFor(() => expect(() => process.kill(pid, 0)).toThrow(/ESRCH/), {

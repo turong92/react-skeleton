@@ -382,8 +382,8 @@ EOF2
 
 # 스토리의 기준 — 레시피 첫 예는 --core · --full 에서 늘 test:stories 까지 돈다
 STORIES_BASE="$TMP/recipe-$(printf '%s\n' "$RECIPES" | head -1 | cut -f1)"
-stories_covered() { # stories_covered <dir> [기준] — 스토리 시험이 읽는 것(스토리집 · 패키지 · 루트 설정 · 루트 의존)이 모두 기준에 바이트까지 같게 있나
-  local dir="$1" base="${2:-$STORIES_BASE}" part
+stories_covered() { # stories_covered <dir> — 스토리 시험이 읽는 것(스토리집 · 패키지 · 루트 설정 · 루트 의존)이 모두 기준에 바이트까지 같게 있나
+  local dir="$1" base="$STORIES_BASE" part
   for part in "$dir"/packages/* "$dir/apps/storybook" "$dir/pnpm-workspace.yaml" "$dir/tsconfig.base.json" "$dir/tsconfig.json"; do
     diff -rq "$part" "$base/${part#"$dir/"}" >/dev/null 2>&1 || return 1
   done
@@ -404,11 +404,11 @@ if [ "$MODE" != "--quick" ]; then
   echo "== 10. 조합마다 pnpm install · format · lint · typecheck · test · build ($COMPOSITIONS)"
   verify_composition() { # verify_composition <dir> <이름> [stories] — stories 면 storybook:build 와 test:stories(진짜 브라우저)도 돈다
     local dir="$1" name="$2" with_stories="${3:-}" started ended group step idle pids pid i broken times="" note=""
-    # 한 줄 = 나란히 도는 묶음(| 로 나눈다). 읽기만 하는 검사만 묶는다 — test 와 build 는 dist 와 임시 설정 파일을 쓰므로 혼자 돈다
-    local groups=("install --no-frozen-lockfile --prefer-offline" "format" "tokens:check|capabilities:check|format:check|lint|typecheck" "test" "build")
+    # 한 줄 = 나란히 도는 묶음(| 로 나눈다). 읽기만 하는 검사만 묶는다 — test 와 build 는 dist 와 임시 설정 파일을 쓰므로 혼자 돈다. format:check 는 test 뒤 — 시험이 파일을 고치면 잡는다
+    local groups=("install --no-frozen-lockfile --prefer-offline" "format" "tokens:check|capabilities:check|lint|typecheck" "test" "format:check" "build")
     if [ -n "$with_stories" ]; then
       groups+=("storybook:build")
-      if [ "$dir" != "$STORIES_BASE" ] && stories_covered "$dir"; then note=" · test:stories 는 $(basename "$STORIES_BASE") 가 대신한다(내용이 같다)"
+      if [ "$dir" != "$STORIES_BASE" ] && stories_covered "$dir"; then note=" · test:stories 는 여기서 안 돌았다 — 내용이 같은 $(basename "$STORIES_BASE") 가 대신한다(--only 로 하나만 돌렸으면 그것도 돌려야 한다)"
       else groups+=("exec playwright install ${CI:+--with-deps }chromium" "test:stories"); fi
     fi
     started="$(date +%s)"

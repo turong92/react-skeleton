@@ -80,6 +80,7 @@ const SKIP_NAMES = new Set([
   'dist',
   'dist-ssr',
   'storybook-static',
+  'logs',
   '.git',
   '.claude',
   '.superpowers',

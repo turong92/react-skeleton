@@ -160,7 +160,7 @@ React + TypeScript + Vite 프런트 스켈레톤(pnpm 워크스페이스) — �
 - 위치: `@skeleton/api-client` (`packages/api-client`)
 - 켜는 법: 모든 프로젝트에 들어간다
 - 백엔드: 모듈 `platform` · 있으면 더 켜지는 `alert` · 경로 `/api/v1` · `/api/v1/client-errors`
-- 주요 진입점: `createApiClient` · `apiConfigFromEnv` · `ApiRequestError` · `isErrorCode` · `ErrorCodes` · `newIdempotencyKey` · `createTraceContext` · `createErrorReporter` · `installGlobalErrorReporting`
+- 주요 진입점: `createApiClient` · `apiConfigFromEnv` · `ApiRequestError` · `isErrorCode` · `ErrorCodes` · `newIdempotencyKey` · `createTraceContext` · `createErrorReporter` · `installGlobalErrorReporting` · `@skeleton/api-client/testing#memoryStorage`
 - 문서: `packages/api-client/README.md`
 - 쓰지 않는 경우: 실시간 스트림(SSE · WebSocket) → realtime / 페이지 · 컴포넌트에서 fetch/axios 를 직접 부르지 않는다 — 앱의 api/client.ts 인스턴스를 훅(useQuery)으로 쓴다
 - 키워드: API 호출, 백엔드 연결, 에러 처리, 에러 코드, 멱등 키, traceId, 응답 형식, 화면 오류 보고, 프론트 에러 로그 / api client, rest, http client, error codes, idempotency key, trace id, axios, error reporting, client error report, sentry alternative
@@ -574,7 +574,7 @@ React + TypeScript + Vite 프런트 스켈레톤(pnpm 워크스페이스) — �
 - 켜는 법: 모든 프로젝트에 들어간다
 - 필요한 것: `api-client` · `time`
 - 백엔드: 없음(프런트만)
-- 주요 진입점: `Button` · `Input` · `Field` · `FormProblems` · `Select` · `Table` · `Pagination` · `Dialog` · `Drawer` · `Carousel` · `useReveal` · `useCountUp` · `startViewTransition` · `Tabs` · `AppShell` · `PageHeader` · `PageBack` · `EmptyState` · `LoadState` · `mergeLabels` · `formatMoney` · `showApiError` · `toastPromise` · `@skeleton/ui/router#useUnsavedGuard` · `@skeleton/ui#NumberStepper` · `@skeleton/ui#FilterChip` · `@skeleton/ui/router#LinkButton` · `@skeleton/ui/router#createChunk` · `@skeleton/ui/router#ChunkPage`
+- 주요 진입점: `Button` · `Input` · `Field` · `FormProblems` · `Select` · `Table` · `Pagination` · `Dialog` · `Drawer` · `Carousel` · `useReveal` · `useCountUp` · `startViewTransition` · `Tabs` · `AppShell` · `PageHeader` · `PageBack` · `EmptyState` · `LoadState` · `mergeLabels` · `formatMoney` · `showApiError` · `toastPromise` · `@skeleton/ui/router#useUnsavedGuard` · `@skeleton/ui#NumberStepper` · `@skeleton/ui#FilterChip` · `@skeleton/ui/router#LinkButton` · `@skeleton/ui/router#createChunk` · `@skeleton/ui/router#ChunkPage` · `@skeleton/ui/testing#WithQuery`
 - 보고 따라 할 스토리: `packages/ui/src/Button/Button.stories.tsx` · `packages/ui/src/Field/Field.stories.tsx` · `packages/ui/src/Table/Table.stories.tsx` · `packages/ui/src/Dialog/Dialog.stories.tsx` · `packages/ui/src/Drawer/Drawer.stories.tsx` · `packages/ui/src/Carousel/Carousel.stories.tsx` · `packages/ui/src/motion/Motion.stories.tsx` · `packages/ui/src/AppShell/AppShell.stories.tsx`
 - 복사해 시작할 Patterns: `apps/storybook/src/patterns/DashboardPage.stories.tsx` · `apps/storybook/src/patterns/ListPage.stories.tsx` · `apps/storybook/src/patterns/FormPage.stories.tsx` · `apps/storybook/src/patterns/DetailPage.stories.tsx` · `apps/storybook/src/patterns/LoginPage.stories.tsx` · `apps/storybook/src/patterns/SettingsPage.stories.tsx`
 - 문서: `packages/ui/README.md` · `docs/ui-catalog.md`

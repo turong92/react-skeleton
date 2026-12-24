@@ -82,7 +82,8 @@
         "newIdempotencyKey",
         "createTraceContext",
         "createErrorReporter",
-        "installGlobalErrorReporting"
+        "installGlobalErrorReporting",
+        "@skeleton/api-client/testing#memoryStorage"
       ],
       "needs": [],
       "backend": {
@@ -2860,7 +2861,8 @@
         "@skeleton/ui#FilterChip",
         "@skeleton/ui/router#LinkButton",
         "@skeleton/ui/router#createChunk",
-        "@skeleton/ui/router#ChunkPage"
+        "@skeleton/ui/router#ChunkPage",
+        "@skeleton/ui/testing#WithQuery"
       ],
       "needs": ["api-client", "time"],
       "backend": null,

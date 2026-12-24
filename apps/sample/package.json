@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@skeleton/api-client": "workspace:*",
+    "@skeleton/app-control": "workspace:*",
     "@skeleton/auth": "workspace:*",
     "@skeleton/author-profile": "workspace:*",
     "@skeleton/board": "workspace:*",

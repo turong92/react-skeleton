@@ -17,7 +17,7 @@ import styles from './AdminCatalogPage.module.css'
 
 /**
  * 운영 상품 · 가격(`/admin/catalog`) — 상품 목록(`AdminCatalogTable`)과 「상품 만들기」(`AdminProductEditor`). 한 건은 `/admin/catalog/:code`.
- * 백엔드 `skeleton.catalog.admin.enabled=true`(이 앱은 켠다) + 권한 `catalog.manage`. 필요 없는 프로젝트는 이 파일과 라우트 · 메뉴 한 줄을 지운다.
+ * 백엔드 `skeleton.catalog.admin.enabled=true`(이 앱은 켠다) + 권한 `catalog.manage`. 필요 없는 프로젝트는 이 파일과 `adminPages.ts` · 라우트 · 메뉴 한 줄을 지운다.
  */
 export function AdminCatalogPage() {
   const { t, locale } = useT()

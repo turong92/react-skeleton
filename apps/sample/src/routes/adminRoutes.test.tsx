@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { AuthProvider } from '@skeleton/auth'
+import { AuthProvider, koAuthLabels } from '@skeleton/auth'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router-dom'
@@ -62,7 +62,7 @@ describe('adminRoutes', () => {
     signIn(['account.read'])
     const direct = await open('/admin/payments')
     await settled()
-    expect(direct.text()).not.toBe('')
+    expect(direct.text()).toContain(koAuthLabels.blockedTitle)
     await act(async () => void direct.router.navigate('/'))
     await act(async () => void direct.router.navigate('/admin/payments'))
     await settled()
@@ -85,5 +85,8 @@ describe('adminRoutes', () => {
     await settled()
     expect(app.text()).toBe('결제 목록')
     expect(file.asked).toBe(1)
+    // 보고 있다가 권한을 잃으면 이미 받은 화면도 바로 사라진다
+    await act(async () => signIn(['account.read']))
+    expect(app.text()).not.toContain('결제 목록')
   })
 })

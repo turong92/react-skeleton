@@ -26,6 +26,8 @@ export function createChunk<T>(importer: () => Promise<T | undefined>): Chunk<T>
       },
       (error: unknown) => {
         pending = undefined
+        // 화면은 「다시 시도」만 보인다 — 망이 아니라 파일 안의 오류일 수 있어 원인을 남긴다
+        console.error('[chunk] 화면 파일을 열지 못했다', error)
         throw error
       },
     ))

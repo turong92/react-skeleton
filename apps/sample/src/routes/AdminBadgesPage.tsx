@@ -8,7 +8,7 @@ import { createAccountSearch } from '../rewards/searchAccounts'
 
 /**
  * 운영자 화면 - `@skeleton/rewards/admin` 의 `AdminBadges`. 백엔드 `skeleton.badge.admin.enabled=true`(이 앱은 켠다)와 `badge.manage` 권한이 필요하다.
- * 「수동 수여」의 계정 찾기는 계정 조회 권한(`account.read`)이 있을 때만 준다. 필요 없는 프로젝트는 이 파일과 라우트 · 메뉴 한 줄을 지운다.
+ * 「수동 수여」의 계정 찾기는 계정 조회 권한(`account.read`)이 있을 때만 준다. 필요 없는 프로젝트는 이 파일과 `adminPages.ts` · 라우트 · 메뉴 한 줄을 지운다.
  */
 export function AdminBadgesPage() {
   const { locale } = useT()

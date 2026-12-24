@@ -101,6 +101,9 @@ importers:
       '@skeleton/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@skeleton/app-control':
+        specifier: workspace:*
+        version: link:../../packages/app-control
       '@skeleton/auth':
         specifier: workspace:*
         version: link:../../packages/auth

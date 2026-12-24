@@ -12,7 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `apps/sample` 의 첫 JS(gzip)가 497.4 → 378.0 kB, 첫 CSS 가 25.5 → 20.6 kB. 운영자 화면 · 결제(응원 · 구독) · 게시판 · 노트 상세(영상)를 열 때 받는다. 주소 · 문구 · 권한은 그대로다.
 - 운영자 화면 파일은 권한이 있는 사람만 받는다. 라우트는 `routes/adminRoutes.tsx`, 화면 묶음은 `routes/adminPages.ts`, 운영자 호출 · 문구는 영역마다 `admin.ts`(`rewards` · `booking` · `reviews` · `workspace` · `apiKeys`)로 옮겼다 — 사용자 화면이 부르는 `api.ts` · `labels.ts` 에 섞어 두면 첫 묶음에 남는다.
 - `@skeleton/payment` · `@skeleton/board` 의 `package.json` 에 `sideEffects`(CSS 만)를 선언했다.
-- 이 배선을 본떠 쓰는 서비스는 `ui` · `payment` · `board` 를 함께 올려야 한다.
+- 배포 뒤 열려 있던 탭이 사라진 옛 화면 파일을 부르면 새 판으로 다시 연다 — `main.tsx` 의 `installStaleChunkReload` 에 가려던 주소(`app/intendedHref.ts`)를 넘긴다. 넘기지 않으면 떠나려던 폼이 다시 열린다. 화면을 나누는 서비스는 이 줄도 같이 가져간다.
+- `createChunk` 가 못 연 파일의 원인을 콘솔에 남긴다.
+- 이 배선을 본떠 쓰는 서비스는 `ui` · `payment` · `board` · `app-control` 을 함께 올려야 한다.
 
 ### Changed — 나눠 받는 화면 부품 공용화 (2026-12-25)
 

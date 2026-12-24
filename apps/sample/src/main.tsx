@@ -1,3 +1,4 @@
+import { installStaleChunkReload } from '@skeleton/app-control/deploy'
 import { AuthProvider } from '@skeleton/auth'
 import { initTheme, ThemedToaster } from '@skeleton/theme'
 import { ErrorBoundary } from '@skeleton/ui'
@@ -7,6 +8,7 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router-dom'
 import '@skeleton/tokens/tokens.css'
 import '@skeleton/ui/base.css'
+import { intendedHref } from './app/intendedHref'
 import { queryClient } from './app/queryClient'
 import { defaultAuthLabels, koAuthLabels } from '@skeleton/auth'
 import { toast } from 'sonner'
@@ -39,6 +41,9 @@ const analytics = createAnalyticsLoader({
 analytics.start()
 // 화면(라우트)이 바뀔 때마다 page_view - 인증 값을 뗀 주소로, 같은 주소는 한 번만
 router.subscribe(() => analytics.trackPageView())
+
+// 배포 뒤 열려 있던 탭이 사라진 옛 화면 파일을 부르면 새 판으로 다시 연다 — 가려던 주소로
+installStaleChunkReload(undefined, undefined, undefined, () => intendedHref(router))
 
 // 저장한 테마를 읽어 <html data-theme> 에 단다(@skeleton/theme 는 불러올 때 아무것도 하지 않는다)
 initTheme()

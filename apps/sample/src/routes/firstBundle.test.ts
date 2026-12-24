@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -50,5 +50,18 @@ describe('첫 묶음(main.tsx 가 정적으로 부르는 파일)', () => {
       ),
     ).toEqual([])
     expect(packages).not.toContain('@skeleton/video')
+  })
+
+  // 이 셋은 첫 묶음에서도 배럴로 부른다 — 선언이 없으면 화면을 나눠도 패키지 전체가 첫 묶음에 남는다
+  it.each(['auth', 'payment', 'board'])('@skeleton/%s 는 CSS 말고 부수효과가 없다', (name) => {
+    const root = join(__dirname, '../../../../packages', name)
+    const { sideEffects } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+    expect(sideEffects).toEqual(['**/*.css'])
+    const bare = readdirSync(join(root, 'src'), { recursive: true, encoding: 'utf8' })
+      .filter((file) => /\.tsx?$/.test(file) && !/\.(test|stories)\./.test(file))
+      .filter((file) =>
+        /^import\s+['"](?!.*\.css['"])/m.test(readFileSync(join(root, 'src', file), 'utf8')),
+      )
+    expect(bare).toEqual([])
   })
 })

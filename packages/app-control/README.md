@@ -32,7 +32,7 @@ import { installStaleChunkReload } from '@skeleton/app-control/deploy'
 installStaleChunkReload() // main.tsx 에서 한 번
 ```
 
-- `installStaleChunkReload(window?, storage?, now?, intended?)` — 배포로 사라진 옛 조각 파일을 불러 `vite:preloadError` 가 나면 새 판으로 다시 연다(1분에 한 번, 또 실패하면 원래 오류 화면). `intended()` 가 주소를 주면 그리로 연다. 저장소(sessionStorage)를 못 쓰면 새로고침하지 않는다
+- `installStaleChunkReload(window?, storage?, now?, intended?)` — 배포로 사라진 옛 조각 파일을 불러 `vite:preloadError` 가 나면 새 판으로 다시 연다(1분에 한 번, 또 실패하면 원래 오류 화면). `intended()` 가 주소를 주면 그리로 연다. 라우트를 `lazy` 로 나눈 앱은 꼭 준다(`apps/sample/src/app/intendedHref.ts`) — 파일을 받는 동안 주소는 아직 옛 화면이다. 저장소(sessionStorage)를 못 쓰면 새로고침하지 않는다
 - 돌려주는 값은 `{ quiet(task), uninstall() }` — `quiet` 는 실패해도 무시하는 미리 받기를 감싼다(그 동안의 조각 실패는 새로고침하지 않는다), `uninstall` 은 리스너를 거둔다
 - `reloadOnceForNewVersion(...)` · `isChunkLoadError(error)` — 라우터의 오류 화면에서 직접 쓸 때
 

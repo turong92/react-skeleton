@@ -24,6 +24,11 @@ const OTHER_PACKAGE_PATH = {
   group: ['**/packages/**'],
   message: 'Import another package by its name (`@skeleton/<name>`), not by relative path.',
 }
+const TESTING = {
+  group: ['@skeleton/*/testing'],
+  message: 'Test helpers stay out of product code: import them from tests and stories only.',
+}
+const TEST_FILES = ['**/*.test.{ts,tsx}', '**/*.stories.tsx', '**/src/stories/**', '**/src/test/**']
 const APP_NAMES = {
   group: [
     'workbench',
@@ -85,7 +90,10 @@ export default defineConfig([
   {
     files: ['apps/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-imports': ['error', { patterns: [DEEP_IMPORT, APP_CODE, OTHER_PACKAGE_PATH] }],
+      'no-restricted-imports': [
+        'error',
+        { patterns: [DEEP_IMPORT, APP_CODE, OTHER_PACKAGE_PATH, TESTING] },
+      ],
     },
   },
   {
@@ -95,6 +103,23 @@ export default defineConfig([
   },
   {
     files: ['packages/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [DEEP_IMPORT, APP_CODE, OTHER_PACKAGE_PATH, APP_NAMES, TESTING] },
+      ],
+    },
+  },
+  {
+    files: TEST_FILES,
+    ignores: ['packages/**'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [DEEP_IMPORT, APP_CODE, OTHER_PACKAGE_PATH] }],
+    },
+  },
+  {
+    files: TEST_FILES,
+    ignores: ['apps/**'],
     rules: {
       'no-restricted-imports': [
         'error',

@@ -297,6 +297,14 @@ describe('findProblems', () => {
     expect(findProblems(fine)).toEqual([])
   })
 
+  it('does not read a Dart import inside a generator string as a JavaScript import', () => {
+    const generator = ws({
+      name: '@skeleton/tokens',
+      files: { 'build.mjs': `const head = "import 'package:flutter/material.dart';"` },
+    })
+    expect(findProblems(generator)).toEqual([])
+  })
+
   it('treats subpath imports (react-dom/server, @scope/pkg/sub) as the package, and vitest as the toolchain for tests', () => {
     const fine = ws({
       name: '@skeleton/ui',

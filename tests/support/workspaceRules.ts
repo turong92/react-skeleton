@@ -70,6 +70,8 @@ const isExternal = (specifier: string) =>
   !specifier.startsWith('.') &&
   !specifier.startsWith('/') &&
   !specifier.startsWith('node:') &&
+  // 생성기가 문자열로 쓰는 Dart 의 import (packages/tokens/build.mjs) — npm 이름에는 콜론이 없다
+  !specifier.startsWith('package:') &&
   !BUILTINS.has(packageNameOf(specifier)) &&
   !specifier.startsWith(SCOPE)
 

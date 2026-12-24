@@ -1,4 +1,5 @@
 import { ApiRequestError } from '@skeleton/api-client'
+import { memoryStorage } from '@skeleton/api-client/testing'
 import { describe, expect, it, vi } from 'vitest'
 import type { PartPut } from './putPart'
 import type { CompletedPart, PartTarget, UploadedPart } from './types'
@@ -21,16 +22,6 @@ const target = (number: number): PartTarget => ({
   url: `https://store/part${number}`,
   headers: {},
 })
-
-function memoryStorage() {
-  const map = new Map<string, string>()
-  return {
-    map,
-    getItem: (k: string) => map.get(k) ?? null,
-    setItem: (k: string, v: string) => void map.set(k, v),
-    removeItem: (k: string) => void map.delete(k),
-  }
-}
 
 /** 호출 순서를 기록하는 가짜 서버 + 저장소 */
 function fakes(overrides: { listParts?: VideoApi['listParts'] } = {}) {
@@ -217,7 +208,7 @@ describe('uploadVideo resume', () => {
         sleep: first.sleep,
       }),
     ).rejects.toMatchObject({ name: 'AbortError' })
-    expect(storage.map.size).toBe(1)
+    expect(storage.data.size).toBe(1)
 
     const second = fakes({
       listParts: async () => [
@@ -235,7 +226,7 @@ describe('uploadVideo resume', () => {
     expect(second.api.start).not.toHaveBeenCalled()
     expect(second.calls.filter((c) => c.startsWith('put'))).toEqual([`put 3 ${2 * MB}`])
     expect(second.calls.at(-1)).toBe('complete 1:"e1",2:"e2",3:"e3"')
-    expect(storage.map.size).toBe(0)
+    expect(storage.data.size).toBe(0)
   })
 
   it('starts over when the server no longer knows the upload (404)', async () => {
@@ -312,8 +303,8 @@ describe('uploadVideo resume', () => {
       }),
       sleep: f.sleep,
     }).catch(() => {})
-    const [key] = [...storage.map.keys()]
-    storage.map.set(key, JSON.stringify({ id: 'v1' }))
+    const [key] = [...storage.data.keys()]
+    storage.data.set(key, JSON.stringify({ id: 'v1' }))
     const g = fakes()
     await uploadVideo(g.api, file(MB), {
       ...base,

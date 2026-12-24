@@ -1,23 +1,13 @@
 import type { PushApi } from '../pushApi'
-import type { PushEnv, PushStorage, PushSubscriptionLike } from '../pushClient'
+import type { PushEnv, PushSubscriptionLike } from '../pushClient'
 import type { PushAdvertising, PushConfig, PushDevice, PushPreference, PushSupport } from '../types'
+
+export { memoryStorage } from '@skeleton/api-client/testing'
 
 /** URL-safe base64 로 적은 65바이트(0x04 로 시작하는 P-256 점) — 시험용 VAPID 공개 키 */
 export const KEY_A = `BA${'A'.repeat(85)}`
 /** KEY_A 와 다른 키 */
 export const KEY_B = `BB${'A'.repeat(85)}`
-
-export function memoryStorage(initial: Record<string, string> = {}): PushStorage & {
-  data: Map<string, string>
-} {
-  const data = new Map(Object.entries(initial))
-  return {
-    data,
-    getItem: (key) => data.get(key) ?? null,
-    setItem: (key, value) => void data.set(key, value),
-    removeItem: (key) => void data.delete(key),
-  }
-}
 
 function bytesOf(base64url: string): ArrayBuffer {
   const padded = base64url.replace(/-/g, '+').replace(/_/g, '/')

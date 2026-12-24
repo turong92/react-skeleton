@@ -1,5 +1,4 @@
 import type { WaitingRoomApi } from '../waitingRoomApi'
-import type { WaitingRoomStorage } from '../waitingRoomQueue'
 import type { WaitingRoomStatus } from '../types'
 
 /** 스토리용 상태 - 필요한 것만 덮어쓴다 */
@@ -26,11 +25,4 @@ export function createFakeWaitingRoom(script: WaitingRoomStatus[]) {
 }
 
 /** 스토리가 브라우저의 저장소를 건드리지 않게 - 스토리마다 새것 */
-export function memoryStorage(): WaitingRoomStorage {
-  const data = new Map<string, string>()
-  return {
-    getItem: (key) => data.get(key) ?? null,
-    setItem: (key, value) => void data.set(key, value),
-    removeItem: (key) => void data.delete(key),
-  }
-}
+export { memoryStorage } from '@skeleton/api-client/testing'

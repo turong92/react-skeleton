@@ -1,14 +1,5 @@
+import { memoryStorage } from '@skeleton/api-client/testing'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-
-function fakeStorage() {
-  const data = new Map<string, string>()
-  return {
-    data,
-    getItem: (k: string) => data.get(k) ?? null,
-    setItem: (k: string, v: string) => void data.set(k, v),
-    removeItem: (k: string) => void data.delete(k),
-  }
-}
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -16,8 +7,8 @@ afterEach(() => {
 })
 
 async function withBrowser() {
-  const local = fakeStorage()
-  const session = fakeStorage()
+  const local = memoryStorage()
+  const session = memoryStorage()
   vi.stubGlobal('window', {
     localStorage: local,
     sessionStorage: session,

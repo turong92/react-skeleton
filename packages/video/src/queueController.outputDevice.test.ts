@@ -1,9 +1,9 @@
+import { memoryStorage } from '@skeleton/api-client/testing'
 import { describe, expect, it, vi } from 'vitest'
 import type { AudioEngine } from './audioEngine'
 import type { MediaOutput } from './mediaOutput'
 import type { QueueItem } from './playQueue'
 import { createQueueController } from './queueController'
-import type { QueueStorage } from './queueStorage'
 
 /** 소리 내보낼 장치 고르기: 대기열 `<audio>` · 화면 영상에 같이 걸리고, 장치 목록은 권한 · 장치 변화를 따른다 */
 
@@ -45,18 +45,8 @@ function fakeMedia(initial: ReturnType<typeof device>[]) {
   return media
 }
 
-function fakeStorage(): QueueStorage & { data: Map<string, string> } {
-  const data = new Map<string, string>()
-  return {
-    data,
-    getItem: (k) => data.get(k) ?? null,
-    setItem: (k, v) => void data.set(k, v),
-    removeItem: (k) => void data.delete(k),
-  }
-}
-
 function setup(options: { media?: ReturnType<typeof fakeMedia>; outputDeviceKey?: string } = {}) {
-  const storage = fakeStorage()
+  const storage = memoryStorage()
   const audio = {
     setSink: vi.fn(),
     setVolume: vi.fn(),

@@ -1,3 +1,4 @@
+import { memoryStorage as fakeStorage } from '@skeleton/api-client/testing'
 import { describe, expect, it } from 'vitest'
 import { createMeCache } from './meCache'
 
@@ -5,15 +6,6 @@ type Me = { email: string; apps: string[] }
 const isMe = (value: unknown): value is Me => {
   const me = value as Partial<Me> | null
   return !!me && typeof me.email === 'string' && Array.isArray(me.apps)
-}
-const fakeStorage = () => {
-  const map = new Map<string, string>()
-  return {
-    map,
-    getItem: (key: string) => map.get(key) ?? null,
-    setItem: (key: string, value: string) => void map.set(key, value),
-    removeItem: (key: string) => void map.delete(key),
-  }
 }
 const make = (storage = fakeStorage(), key = 'app.me') =>
   createMeCache<Me>({ storage, key, isValid: isMe, isEmpty: (me) => me.apps.length === 0 })
@@ -31,7 +23,7 @@ describe('createMeCache — last /me answer for the next first paint', () => {
     const cache = make(storage)
     cache.write('A', ann)
     expect(cache.read('B')).toBeUndefined()
-    expect(storage.map.size).toBe(0)
+    expect(storage.data.size).toBe(0)
     expect(cache.read(null)).toBeUndefined()
   })
 
@@ -40,13 +32,13 @@ describe('createMeCache — last /me answer for the next first paint', () => {
     const cache = make(storage)
     cache.write('A', ann)
     cache.write('A', { email: 'a@example.com', apps: [] })
-    expect(storage.map.size).toBe(0)
+    expect(storage.data.size).toBe(0)
     expect(cache.read('A')).toBeUndefined()
   })
 
   it('an empty value found in storage is dropped on read', () => {
     const storage = fakeStorage()
-    storage.map.set('app.me', JSON.stringify({ accountId: 'A', value: { email: 'e', apps: [] } }))
+    storage.data.set('app.me', JSON.stringify({ accountId: 'A', value: { email: 'e', apps: [] } }))
     expect(make(storage).read('A')).toBeUndefined()
   })
 
@@ -65,9 +57,9 @@ describe('createMeCache — last /me answer for the next first paint', () => {
 
   it('ignores corrupt or wrong-shaped values', () => {
     const storage = fakeStorage()
-    storage.map.set('app.me', '{nope')
+    storage.data.set('app.me', '{nope')
     expect(make(storage).read('A')).toBeUndefined()
-    storage.map.set('app.me', JSON.stringify({ accountId: 'A', value: { email: 1 } }))
+    storage.data.set('app.me', JSON.stringify({ accountId: 'A', value: { email: 1 } }))
     expect(make(storage).read('A')).toBeUndefined()
   })
 

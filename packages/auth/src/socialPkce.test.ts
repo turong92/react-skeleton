@@ -1,3 +1,4 @@
+import { memoryStorage } from '@skeleton/api-client/testing'
 import { describe, expect, it, vi } from 'vitest'
 import { methodsFromInfo, normalizeMethodsInfo } from './discovery'
 import { codeChallengeS256, PkceUnavailableError } from './pkce'
@@ -73,16 +74,6 @@ const token: AuthTokenResponse = {
   tokenType: 'Bearer',
   expiresAt: '2026-06-12T01:00:00Z',
   principal: { accountId: 'a1', roles: [] },
-}
-
-function memoryStorage() {
-  const data = new Map<string, string>()
-  return {
-    data,
-    getItem: (key: string) => data.get(key) ?? null,
-    setItem: (key: string, value: string) => void data.set(key, value),
-    removeItem: (key: string) => void data.delete(key),
-  }
 }
 
 function flowWith(providers: Record<string, SocialProviderConfig> = discovered()) {

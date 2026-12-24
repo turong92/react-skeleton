@@ -1,20 +1,11 @@
 import { ApiRequestError } from '@skeleton/api-client'
+import { memoryStorage } from '@skeleton/api-client/testing'
 import { describe, expect, it, vi } from 'vitest'
 import {
   claimPendingReferral,
   createReferralCapture,
   type ReferralStorage,
 } from './useReferralCapture'
-
-function memoryStorage(): ReferralStorage & { map: Map<string, string> } {
-  const map = new Map<string, string>()
-  return {
-    map,
-    getItem: (key) => map.get(key) ?? null,
-    setItem: (key, value) => void map.set(key, value),
-    removeItem: (key) => void map.delete(key),
-  }
-}
 
 const DAY = 24 * 60 * 60 * 1000
 const rejected = (status: number, code: string) =>
@@ -45,7 +36,7 @@ describe('createReferralCapture', () => {
     expect(capture.pending()).toBe('AB12CD34')
     now = 31 * DAY
     expect(capture.pending()).toBeNull()
-    expect(storage.map.size).toBe(0)
+    expect(storage.data.size).toBe(0)
   })
 
   it('survives a storage that throws', () => {

@@ -1,17 +1,8 @@
-import type { TokenStorage } from '@skeleton/auth'
+import { memoryStorage as memory } from '@skeleton/api-client/testing'
 import { describe, expect, it } from 'vitest'
 import { AUTH_NAMESPACE } from '../auth/authConfig'
 import { createClientRuntime } from './createClientApp'
 
-function memory(): TokenStorage & { data: Map<string, string> } {
-  const data = new Map<string, string>()
-  return {
-    data,
-    getItem: (k) => data.get(k) ?? null,
-    setItem: (k, v) => void data.set(k, v),
-    removeItem: (k) => void data.delete(k),
-  }
-}
 const login = (accountId: string) => ({
   accessToken: `token-${accountId}`,
   tokenType: 'Bearer',

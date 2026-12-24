@@ -1,13 +1,8 @@
+import { formatMoney as formatMoneyText } from '@skeleton/ui'
+
 /** 통화 최소 단위 정수 → 사람이 읽는 금액. 통화가 없으면(무료 풀) 숫자만 */
 export function formatMoney(amount: number, currency: string | undefined, locale?: string): string {
-  if (!currency) return String(amount)
-  try {
-    const formatter = new Intl.NumberFormat(locale, { style: 'currency', currency })
-    const digits = formatter.resolvedOptions().maximumFractionDigits ?? 0
-    return formatter.format(amount / 10 ** digits)
-  } catch {
-    return `${amount} ${currency}`
-  }
+  return currency ? formatMoneyText(amount, currency, { locale }) : String(amount)
 }
 
 /** `1:02:03` 꼴(분:초만 필요하면 `0:` 으로 시작) */

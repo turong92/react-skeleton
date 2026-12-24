@@ -1,38 +1,16 @@
+import { formatMoney as formatMoneyText, type FormatMoneyOptions } from '@skeleton/ui'
 import type { OrderCard } from './ledgerTypes'
 import type { PaymentLabels } from './labels'
 import type { PaymentAmount } from './types'
 
-export type FormatMoneyOptions = {
-  locale?: string
-  /** 통화 → 금액 뒤에 붙는 글자(`{ KRW: '원' }`). 없거나 빈 글자면 `Intl` 의 통화 표기 */
-  currencySuffix?: Readonly<Record<string, string>>
-}
+export type { FormatMoneyOptions } from '@skeleton/ui'
 
-/**
- * 금액(최소 단위 정수)을 통화에 맞게 쓴다. 원은 `3,000원`(문구 `currencySuffix`), 그 밖에는 `Intl.NumberFormat` 의 통화 표기.
- * 최소 단위의 자릿수는 `Intl` 이 통화별로 안다(KRW 0 · USD 2).
- */
+/** 금액(최소 단위 정수)을 통화에 맞게 쓴다. 원은 `3,000원`(문구 `currencySuffix`), 그 밖에는 `Intl.NumberFormat` 의 통화 표기 */
 export function formatMoney(
   { amount, currency }: PaymentAmount,
-  { locale, currencySuffix }: FormatMoneyOptions = {},
+  options?: FormatMoneyOptions,
 ): string {
-  try {
-    const money = new Intl.NumberFormat(locale, { style: 'currency', currency })
-    const digits = money.resolvedOptions().maximumFractionDigits ?? 0
-    const value = amount / 10 ** digits
-    const suffix = currencySuffix?.[currency]
-    if (suffix) {
-      return (
-        new Intl.NumberFormat(locale, {
-          minimumFractionDigits: digits,
-          maximumFractionDigits: digits,
-        }).format(value) + suffix
-      )
-    }
-    return money.format(value)
-  } catch {
-    return `${amount} ${currency}` // 모르는 통화 코드 — 숫자만이라도 보인다
-  }
+  return formatMoneyText(amount, currency, options)
 }
 
 /**

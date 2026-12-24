@@ -691,6 +691,11 @@ export const COMPONENT_PROPS: Record<string, (ctx: FixtureContext) => Record<str
     title: 'Check these',
     problems: [{ key: 'email', message: 'Enter your email', target: 'email' }],
   }),
+  'ui#LoadState': () => ({
+    loading: false,
+    onRetry: noop,
+    labels: { loading: 'Loading', failed: 'Could not load', retry: 'Try again', off: 'Off' },
+  }),
   'ui#Alert': () => ({ tone: 'warning', title: 'Heads up', children: 'Details' }),
   'ui#CopyButton': () => ({ value: 'abc', label: 'Copy' }),
   'ui#Stepper': () => ({

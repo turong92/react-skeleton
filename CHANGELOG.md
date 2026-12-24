@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — 되풀이되던 도우미를 하나로 (2026-12-25)
+
+- `@skeleton/ui` 에 `mergeLabels` · `formatMoney` · `LoadState`, `@skeleton/api-client` 에 `isToolOff` 를 더했다. 패키지마다 있던 사본은 이것을 부른다 — 공개 이름과 화면 글자는 그대로다.
+- 운영 화면 · API 키 화면에 문구를 `undefined` 로 주면 기본 문구가 지워지던 것을 고쳤다(기본 문구가 남는다).
+- 패키지를 복사해 쓰는 서비스는 `ui` · `api-client` 를 함께 올려야 한다.
+
 ### Added — 링크 모양 단추 (2026-12-22)
 
 - `@skeleton/ui/router` `LinkButton`: `Button` 모양의 라우터 링크(샘플 앱 안에 있던 것을 올렸다, `size` · `aria-label` 추가). Patterns 「Dashboard page」의 손볼 것 줄은 이 링크를 쓴다.

@@ -32,7 +32,13 @@ export type {
   FieldError,
   PaginationMeta,
 } from './types'
-export { ClientErrorCodes, ErrorCodes, isErrorCode, retryAfterSeconds } from './errorCodes'
+export {
+  ClientErrorCodes,
+  ErrorCodes,
+  isErrorCode,
+  isToolOff,
+  retryAfterSeconds,
+} from './errorCodes'
 export type { ErrorCodeValue } from './errorCodes'
 export { createTraceContext, createTraceId } from './traceContext'
 export type { TraceContext } from './traceContext'

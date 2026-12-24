@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ErrorCodes, isErrorCode } from './errorCodes'
+import { ErrorCodes, isErrorCode, isToolOff } from './errorCodes'
 import { ApiRequestError, type ApiError } from './types'
 
 function requestError(overrides: Partial<ApiError> = {}) {
@@ -12,6 +12,15 @@ function requestError(overrides: Partial<ApiError> = {}) {
   }
   return new ApiRequestError(apiError, 'trace', 'span', 'traceparent')
 }
+
+describe('isToolOff', () => {
+  it('is true only for a 404 answered by the API client', () => {
+    expect(isToolOff(requestError({ code: 'HTTP.404', status: 404 }))).toBe(true)
+    expect(isToolOff(requestError({ code: 'COMMON.FORBIDDEN', status: 403 }))).toBe(false)
+    expect(isToolOff({ apiError: { status: 404 } })).toBe(false)
+    expect(isToolOff(null)).toBe(false)
+  })
+})
 
 describe('isErrorCode', () => {
   it('matches the backend code carried by an ApiRequestError', () => {

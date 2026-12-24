@@ -263,6 +263,11 @@ export function isErrorCode(error: unknown, codes: string | readonly string[]): 
   return (Array.isArray(codes) ? codes : [codes]).includes(error.apiError.code)
 }
 
+/** 운영 화면 첫 조회의 404 — 그 모듈의 `admin.enabled` 가 꺼진 서버(경로가 없다). 한 건 조회의 404(없는 항목)에는 쓰지 않는다 */
+export function isToolOff(error: unknown): boolean {
+  return error instanceof ApiRequestError && error.apiError.status === 404
+}
+
 /**
  * 429 가 알려 준 기다릴 시간(초). 본문 `data.retryAfterSeconds`(계약 0절)가 우선이고, 없으면 `Retry-After` 헤더.
  * 429 가 아니거나 둘 다 없으면 undefined.

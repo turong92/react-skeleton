@@ -3,6 +3,9 @@
   "version": "1.1.0",
   "private": true,
   "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "description": "게시판 — 글 · 중첩 댓글(대댓글) · 타입이 있는 반응(좋아요 · 공감 …) 클라이언트 + TanStack Query 훅(반응은 낙관적 갱신) + PostList · PostDetail · PostEditor · CommentThread · ReactionBar. 반응 종류는 서버가 알려 주는 코드라 문구 · 아이콘은 prop 맵. 백엔드 modules/board 짝",
   "exports": {
     ".": {

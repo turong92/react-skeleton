@@ -1,5 +1,5 @@
 import { ApiRequestError, ErrorCodes } from '@skeleton/api-client'
-import type { MarkdownFacts } from '@skeleton/ui'
+import { useRestoreFocus, type MarkdownFacts } from '@skeleton/ui'
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { pickDocuments, rowsFromMissing, type ConsentRow } from './consentLogic'
 import { DocumentDialog } from './DocumentDialog'
@@ -9,7 +9,6 @@ import type { LegalApi } from './legalApi'
 import { ReconsentScreen } from './ReconsentScreen'
 import type { ReconsentController } from './reconsent'
 import type { ConsentRequest } from './types'
-import { useRestoreFocus } from './useRestoreFocus'
 
 export type ReconsentGateProps = {
   controller: ReconsentController

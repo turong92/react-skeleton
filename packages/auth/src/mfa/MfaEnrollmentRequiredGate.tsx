@@ -1,3 +1,4 @@
+import { useRestoreFocus } from '@skeleton/ui'
 import {
   useCallback,
   useEffect,
@@ -10,7 +11,6 @@ import type { AccountApi } from '../account/accountApi'
 import { CodeClockProvider } from '../codeClock'
 import { reauthSubjectOf, type ReauthSubject } from '../reauth/kind'
 import type { AuthLabels } from '../screens/labels'
-import { useRestoreFocus } from '../screens/useRestoreFocus'
 import type { MfaApi } from './mfaApi'
 import type { MfaEnrollmentRequiredController } from './mfaEnrollmentRequired'
 import { MfaEnrollmentRequiredScreen } from './MfaEnrollmentRequiredScreen'

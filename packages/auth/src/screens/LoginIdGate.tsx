@@ -1,3 +1,4 @@
+import { useRestoreFocus } from '@skeleton/ui'
 import {
   useCallback,
   useEffect,
@@ -14,7 +15,6 @@ import type { LoginIdRequiredController } from '../loginIdRequired'
 import { reauthSubjectOf } from '../reauth/kind'
 import { authErrorMessage } from './errors'
 import { LoginIdRequiredScreen } from './LoginIdRequiredScreen'
-import { useRestoreFocus } from './useRestoreFocus'
 import { mergeLabels, type AuthLabels } from './labels'
 
 /** `me` 에서 읽어 둔 것과 그것이 누구의 것인가(계정 id) */

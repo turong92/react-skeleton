@@ -1,3 +1,4 @@
+import { useRestoreFocus } from '@skeleton/ui'
 import {
   useCallback,
   useEffect,
@@ -14,7 +15,6 @@ import { codeWindowOf, type CodeWindow } from '../codeWindow'
 import { emailWhenOf, stillNeedsAddress, type EmailRequiredController } from '../emailRequired'
 import { reauthSubjectOf } from '../reauth/kind'
 import { EmailRequiredScreen } from './EmailRequiredScreen'
-import { useRestoreFocus } from './useRestoreFocus'
 import type { AuthLabels } from './labels'
 
 /** `me` 에서 읽어 둔 것과 그것이 누구의 것인가(계정 id) */

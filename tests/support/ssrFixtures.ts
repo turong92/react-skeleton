@@ -1491,6 +1491,7 @@ export const COMPONENT_PROPS: Record<string, (ctx: FixtureContext) => Record<str
 export const HOOK_ARGS: Record<string, (ctx: FixtureContext) => unknown[]> = {
   'theme#useTheme': () => [],
   'ui#useSubmitAttempt': () => [],
+  'ui#useRestoreFocus': () => [true],
   'ui#usePrefersReducedMotion': () => [],
   'ui#useReveal': () => [],
   'ui#useCountUp': () => [10],

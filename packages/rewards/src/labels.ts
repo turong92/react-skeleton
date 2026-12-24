@@ -1,3 +1,4 @@
+import { mergeLabels } from '@skeleton/ui'
 import type { CouponStatus, InviteeStatus, PointEntryKind, ReferralRejection } from './types'
 import { defaultRewardsLabels } from './labels.en'
 
@@ -141,17 +142,6 @@ export type RewardsLabelsInput = {
 export { defaultRewardsLabels } from './labels.en'
 export { koRewardsLabels } from './labels.ko'
 
-const isPlainObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-
-function merge<T>(base: T, over: unknown): T {
-  if (!isPlainObject(base) || !isPlainObject(over)) return (over === undefined ? base : over) as T
-  const out: Record<string, unknown> = { ...base }
-  for (const [key, value] of Object.entries(over))
-    if (value !== undefined) out[key] = merge(base[key], value)
-  return out as T
-}
-
 export function resolveRewardsLabels(input: RewardsLabelsInput = {}): RewardsLabels {
-  return merge<RewardsLabels>(defaultRewardsLabels, input)
+  return mergeLabels<RewardsLabels>(defaultRewardsLabels, input)
 }

@@ -1,3 +1,4 @@
+import { mergeLabels } from '@skeleton/ui'
 import type { ApiKeyStatus } from './types'
 
 /**
@@ -183,14 +184,5 @@ export const koApiKeysLabels: Partial<ApiKeysLabels> = {
 
 /** 기본 문구에 일부만 덮어쓴다(`errors` · `status` 같은 묶음도 한 칸만 바꿀 수 있다) */
 export function mergeApiKeysLabels(given?: Partial<ApiKeysLabels>): ApiKeysLabels {
-  if (!given) return defaultApiKeysLabels
-  const out: Record<string, unknown> = { ...defaultApiKeysLabels }
-  for (const [key, value] of Object.entries(given)) {
-    const original = (defaultApiKeysLabels as Record<string, unknown>)[key]
-    out[key] =
-      typeof original === 'object' && original !== null && typeof value === 'object'
-        ? { ...original, ...value }
-        : value
-  }
-  return out as ApiKeysLabels
+  return mergeLabels(defaultApiKeysLabels, given)
 }

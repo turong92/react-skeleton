@@ -11,6 +11,4 @@ export function adminErrorMessage(error: unknown, labels: ReviewsAdminLabels): s
   return labels.errors.generic
 }
 
-/** 목록 호출의 404 — 모듈의 `admin.enabled` 가 꺼진 서버 */
-export const isToolOff = (error: unknown) =>
-  error instanceof ApiRequestError && error.apiError.status === 404
+export { isToolOff } from '@skeleton/api-client'

@@ -1,3 +1,4 @@
+import { mergeLabels } from '@skeleton/ui'
 import type { WorkspaceRole } from './types'
 import { defaultWorkspaceLabels } from './labels.en'
 
@@ -154,17 +155,6 @@ export type WorkspaceLabelsInput = {
 export { defaultWorkspaceLabels } from './labels.en'
 export { koWorkspaceLabels } from './labels.ko'
 
-const isPlainObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-
-function merge<T>(base: T, over: unknown): T {
-  if (!isPlainObject(base) || !isPlainObject(over)) return (over === undefined ? base : over) as T
-  const out: Record<string, unknown> = { ...base }
-  for (const [key, value] of Object.entries(over))
-    if (value !== undefined) out[key] = merge(base[key], value)
-  return out as T
-}
-
 export function resolveWorkspaceLabels(input: WorkspaceLabelsInput = {}): WorkspaceLabels {
-  return merge<WorkspaceLabels>(defaultWorkspaceLabels, input)
+  return mergeLabels<WorkspaceLabels>(defaultWorkspaceLabels, input)
 }

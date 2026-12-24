@@ -1,3 +1,4 @@
+import { mergeLabels } from '@skeleton/ui'
 import type { ReportReason, ReviewSort, WriteBlockedReason } from './types'
 import { defaultReviewsLabels } from './labels.en'
 
@@ -106,17 +107,6 @@ export type ReviewsLabelsInput = {
 export { defaultReviewsLabels } from './labels.en'
 export { koReviewsLabels } from './labels.ko'
 
-const isPlainObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-
-function merge<T>(base: T, over: unknown): T {
-  if (!isPlainObject(base) || !isPlainObject(over)) return (over === undefined ? base : over) as T
-  const out: Record<string, unknown> = { ...base }
-  for (const [key, value] of Object.entries(over))
-    if (value !== undefined) out[key] = merge(base[key], value)
-  return out as T
-}
-
 export function resolveReviewsLabels(input: ReviewsLabelsInput = {}): ReviewsLabels {
-  return merge<ReviewsLabels>(defaultReviewsLabels, input)
+  return mergeLabels<ReviewsLabels>(defaultReviewsLabels, input)
 }

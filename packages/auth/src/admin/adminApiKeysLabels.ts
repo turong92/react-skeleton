@@ -1,3 +1,4 @@
+import { mergeLabels } from '@skeleton/ui'
 import type { ApiKeyStatus } from '../apiKeys/types'
 
 /** `AdminApiKeys` 의 문구. 기본은 영어, 앱이 `koAdminApiKeysLabels` 를 넘긴다 - 일부만 덮어써도 된다 */
@@ -132,14 +133,5 @@ export const koAdminApiKeysLabels: Partial<AdminApiKeysLabels> = {
 }
 
 export function mergeAdminApiKeysLabels(given?: Partial<AdminApiKeysLabels>): AdminApiKeysLabels {
-  if (!given) return defaultAdminApiKeysLabels
-  const out: Record<string, unknown> = { ...defaultAdminApiKeysLabels }
-  for (const [key, value] of Object.entries(given)) {
-    const original = (defaultAdminApiKeysLabels as Record<string, unknown>)[key]
-    out[key] =
-      typeof original === 'object' && original !== null && typeof value === 'object'
-        ? { ...original, ...value }
-        : value
-  }
-  return out as AdminApiKeysLabels
+  return mergeLabels(defaultAdminApiKeysLabels, given)
 }

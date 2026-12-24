@@ -1,19 +1,12 @@
 import { ApiRequestError, ErrorCodes } from '@skeleton/api-client'
+import { mergeLabels } from '@skeleton/ui'
 import type { ModerationLabels } from './labels'
 import { defaultModerationLabels } from './labels.en'
 
+export { isToolOff } from '@skeleton/api-client'
+
 export function mergeModerationLabels(given?: Partial<ModerationLabels>): ModerationLabels {
-  const base = defaultModerationLabels
-  if (!given) return base
-  const out: Record<string, unknown> = { ...base }
-  for (const [key, value] of Object.entries(given)) {
-    const original = (base as Record<string, unknown>)[key]
-    out[key] =
-      typeof original === 'object' && original !== null && typeof value === 'object'
-        ? { ...original, ...value }
-        : value
-  }
-  return out as ModerationLabels
+  return mergeLabels(defaultModerationLabels, given)
 }
 
 /** 처리 호출의 실패를 한 문장으로 - 409 는 「되살릴 수 없음」, 404 는 「이미 처리됨」(열린 신고가 없다) */
@@ -25,7 +18,3 @@ export function moderationErrorMessage(error: unknown, labels: ModerationLabels)
   if (status === 403) return labels.errors.forbidden
   return labels.errors.generic
 }
-
-/** 목록 조회의 404 - 모듈의 `admin.enabled` 가 꺼진 서버(경로가 없다) */
-export const isToolOff = (error: unknown) =>
-  error instanceof ApiRequestError && error.apiError.status === 404

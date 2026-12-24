@@ -1,4 +1,4 @@
-import { mergeLabels } from '../labels'
+import { mergeLabels } from '@skeleton/ui'
 
 export type AdvertisingLabels = {
   loading: string

@@ -1,4 +1,7 @@
 import { ApiRequestError } from '@skeleton/api-client'
+import { mergeLabels } from '@skeleton/ui'
+
+export { isToolOff } from '@skeleton/api-client'
 
 /** 운영 화면의 모든 문구 — 기본 영어(`defaultAppControlAdminLabels`), 한국어는 `koAppControlAdminLabels`. 일부만 넘기면 나머지는 기본값 */
 export type AppControlAdminLabels = {
@@ -132,17 +135,7 @@ export const koAppControlAdminLabels: AppControlAdminLabels = {
 export function mergeAppControlAdminLabels(
   given?: Partial<AppControlAdminLabels>,
 ): AppControlAdminLabels {
-  const base = defaultAppControlAdminLabels
-  if (!given) return base
-  const out: Record<string, unknown> = { ...base }
-  for (const [key, value] of Object.entries(given)) {
-    const original = (base as Record<string, unknown>)[key]
-    out[key] =
-      typeof original === 'object' && original !== null && typeof value === 'object'
-        ? { ...original, ...value }
-        : value
-  }
-  return out as AppControlAdminLabels
+  return mergeLabels(defaultAppControlAdminLabels, given)
 }
 
 /** 바꾸기 호출의 실패를 한 문장으로 — 403 권한 · 400 값 · 나머지 */
@@ -153,7 +146,3 @@ export function appControlAdminErrorMessage(error: unknown, labels: AppControlAd
   if (status === 400) return labels.errors.invalid
   return labels.errors.generic
 }
-
-/** 조회의 404 — 모듈의 `admin.enabled` 가 꺼진 서버(경로가 없다) */
-export const isToolOff = (error: unknown) =>
-  error instanceof ApiRequestError && error.apiError.status === 404

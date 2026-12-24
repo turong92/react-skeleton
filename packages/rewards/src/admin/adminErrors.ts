@@ -1,19 +1,12 @@
 import { ApiRequestError, ErrorCodes } from '@skeleton/api-client'
+import { mergeLabels } from '@skeleton/ui'
 import type { RewardsAdminLabels } from './labels'
 import { defaultRewardsAdminLabels } from './labels.admin.en'
 
+export { isToolOff } from '@skeleton/api-client'
+
 export function mergeAdminLabels(given?: Partial<RewardsAdminLabels>): RewardsAdminLabels {
-  const base = defaultRewardsAdminLabels
-  if (!given) return base
-  const out: Record<string, unknown> = { ...base }
-  for (const [key, value] of Object.entries(given)) {
-    const original = (base as Record<string, unknown>)[key]
-    out[key] =
-      typeof original === 'object' && original !== null && typeof value === 'object'
-        ? { ...original, ...value }
-        : value
-  }
-  return out as RewardsAdminLabels
+  return mergeLabels(defaultRewardsAdminLabels, given)
 }
 
 /** 운영 호출의 실패를 한 문장으로 - `POINT.INSUFFICIENT` 는 잔액 문구, 404 는 꺼진 도구(또는 없는 항목) */
@@ -33,7 +26,3 @@ export function adminErrorMessage(error: unknown, labels: RewardsAdminLabels): s
   if (status === 404) return labels.errors.notFound
   return labels.errors.generic
 }
-
-/** 이 오류가 「도구가 꺼졌다」(목록 호출의 404) - 모듈의 `admin.enabled` 가 꺼진 서버 */
-export const isToolOff = (error: unknown) =>
-  error instanceof ApiRequestError && error.apiError.status === 404

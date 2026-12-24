@@ -12,7 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 고침: `apps/starter` · `apps/starter-ssr` 의 `createQueryClient` 가 뮤테이션의 `meta.quietStatuses` 를 읽지 않아, 화면이 제자리에서 말하는 오류(API 키 발급의 409 등)가 전역 토스트로도 뜨던 것. 샘플과 같아졌다. 적지 않은 상태 코드는 전처럼 토스트가 뜬다.
 - `@skeleton/api-client` 에 그 판정 `isQuietError(error, meta)` 를 더했다. 이미 찍어 간 서비스는 `api-client` 를 올리고 앱의 `createQueryClient.ts` 를 스타터의 것으로 바꾸면 된다.
 - 테스트 · 스토리 전용 입구를 더했다: `@skeleton/api-client/testing` 의 `memoryStorage`, `@skeleton/ui/testing` 의 `WithQuery`(`@tanstack/react-query` 는 선택 peer). 패키지마다 있던 사본은 이것을 부른다.
-- 패키지를 복사해 쓰는 서비스는 `ui` · `api-client` 를 함께 올려야 한다(테스트 · 스토리가 새 입구를 부른다).
+- 바꾸기 전에 확인할 것: `quietStatuses` 를 적은 뮤테이션과 `useCreateApiKey` · `useRevokeApiKey` · `useRevokeAdminApiKey` 를 쓰는 **앱의 자기 화면**이 그 오류를 직접 그리는가. 토스트에 기대고 있었으면 이제 아무 말도 안 나온다.
+- 패키지를 복사해 쓰는 서비스는 `ui` · `api-client` 를 함께 올리고 `pnpm install` 로 lockfile 을 맞춘다(테스트 · 스토리가 새 입구를 부르고 `ui` 의 peer 가 바뀌었다).
+- `@skeleton/*/testing` 은 테스트 · 스토리 파일에서만 부를 수 있다(ESLint). API 키 만들기 창은 보내는 동안 Esc · × 로 닫히지 않는다 — 한 번만 보이는 토큰을 잃지 않게.
 
 ### Changed — 새 프로젝트 검사를 나눠 돌리고 샘플 e2e 의 실패 증거를 남긴다 (2026-12-25)
 

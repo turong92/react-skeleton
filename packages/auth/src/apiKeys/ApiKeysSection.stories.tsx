@@ -119,6 +119,32 @@ export const LimitReached: Story = {
   },
 }
 
+/** 보내는 동안은 Esc · × 로 닫히지 않는다 - 닫으면 한 번만 보이는 토큰을 잃는다 */
+export const SendingKeepsTheDialog: Story = {
+  render: (args) => (
+    <ApiKeysSection
+      {...args}
+      api={{ ...createFakeApiKeysApi().api, create: () => new Promise(() => {}) }}
+    />
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByText('CI 서버')
+    await userEvent.click(canvas.getByRole('button', { name: '키 만들기' }))
+    const element = await screen.findByRole('dialog', { name: 'API 키 만들기' })
+    const dialog = within(element)
+    const closeButton = { name: koApiKeysLabels.close }
+    await expect(dialog.getByRole('button', closeButton)).toBeVisible()
+    await userEvent.type(dialog.getByLabelText(/^이름/), '봇')
+    await userEvent.click(await dialog.findByRole('checkbox', { name: /노트 읽기/ }))
+    await userEvent.type(dialog.getByLabelText(/^현재 비밀번호/), FAKE_KEY_PASSWORD)
+    await userEvent.click(dialog.getByRole('button', { name: '키 만들기' }))
+    await waitFor(() => expect(dialog.queryByRole('button', closeButton)).toBeNull())
+    // 브라우저의 Esc 는 dialog 에 cancel 을 보낸다
+    element.dispatchEvent(new Event('cancel', { cancelable: true }))
+    await expect(element).toBeVisible()
+  },
+}
+
 export const ExpiryHidesNeverUnderACap: Story = {
   render: (args) => (
     <ApiKeysSection {...args} api={createFakeApiKeysApi().api} maxLifetimeDays={365} />

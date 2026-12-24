@@ -306,6 +306,8 @@ function CreateKeyDialog({
       onClose={close}
       title={created ? t.tokenTitle : t.createTitle}
       closeLabel={t.close}
+      // 보내는 중에 닫으면 한 번만 보이는 토큰도, 창 안에서만 말하는 실패도 잃는다
+      dismissible={!create.isPending}
       footer={
         created ? (
           <Button onClick={close}>{t.tokenDone}</Button>

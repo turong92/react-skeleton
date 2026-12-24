@@ -1,5 +1,5 @@
 import { ErrorCodes, isErrorCode } from '@skeleton/api-client'
-import { Alert, Button, Spinner } from '@skeleton/ui'
+import { Alert, Button } from '@skeleton/ui'
 import { Link, useNavigate } from 'react-router-dom'
 import { MfaHandoff } from '../mfa/MfaHandoff'
 import { mfaRequiredOf } from '../mfa/mfaRequired'
@@ -8,6 +8,7 @@ import { deletionPendingOf } from '../pendingDeletion'
 import { SocialLoginCallbackError } from '../social'
 import type { SocialCallbackState } from '../useSocialLoginCallback'
 import { AuthLayout } from './AuthLayout'
+import { CallbackPending } from './CallbackPending'
 import { DeletionPendingScreen } from './DeletionPendingScreen'
 import styles from './auth.module.css'
 import { authErrorMessage } from './errors'
@@ -140,12 +141,5 @@ export function SocialCallbackScreen({
       </AuthLayout>
     )
   }
-  return (
-    <AuthLayout title={labels.signInTitle}>
-      <div className={styles.row} aria-live="polite">
-        <Spinner label={labels.callbackChecking} />
-        <span>{labels.callbackChecking}</span>
-      </div>
-    </AuthLayout>
-  )
+  return <CallbackPending labels={given} />
 }

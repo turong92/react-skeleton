@@ -17,9 +17,13 @@ import { onAccountChange } from '../accountChange'
 import { authStorageKeys } from '../storageKeys'
 import { createOnceRunner } from '../screens/runOnce'
 import { createSignUpPending } from '../signUpPending'
+import { Skeleton } from '@skeleton/ui'
+import { CallbackPending } from '../screens/CallbackPending'
+import { createChunk, type Chunk } from './chunk'
+import { ChunkPage } from './ChunkPage'
+import type { AuthPaths, PageContext, SettingsExtras } from './pageContext'
 import {
   AccountDeletedPage,
-  AccountPage,
   ForgotLoginIdPage,
   ForgotPage,
   LegacyLinkPage,
@@ -27,16 +31,16 @@ import {
   ResetPage,
   SignInPage,
   SignUpPage,
-  SocialCallbackPage,
-  SocialLinkCallbackPage,
   TwoFactorPage,
-  WithLabels,
-  type AuthPaths,
-  type PageContext,
-  type SettingsExtras,
-} from './pages'
+} from './signInPages'
+import { WithLabels } from './WithLabels'
 
-export type { AuthPaths } from './pages'
+export type { AuthPaths } from './pageContext'
+
+// 열 때 받는 묶음은 둘뿐 — 서버가 원래 비워 두던 화면(`useMounted`)이라 나눠도 서버 HTML 이 그대로다.
+// 로그인 묶음(`signInPages`)은 서버가 내용을 그리고, 가드가 `/login` 으로 보내는 자리에서 빈 화면이 생기지 않게 첫 묶음에 둔다
+const accountChunk = createChunk(() => import('./accountPage'))
+const callbackChunk = createChunk(() => import('./callbackPages'))
 
 function safeSessionStorage(): Storage | undefined {
   try {
@@ -206,6 +210,28 @@ export function createAuthRoutes(options: AuthRoutesOptions): RouteObject[] {
   const page = (render: (c: PageContext) => ReactNode) => (
     <WithLabels ctx={ctx} useLabels={options.useLabels} useApis={options.useApis} render={render} />
   )
+  /**
+   * 나눠 받는 화면. `lazy` 는 데이터 라우터가 이동을 끝내기 전에 파일을 받게 할 뿐(그동안 지금 화면이 남는다) 그리는 것은 늘 `element` 다 —
+   * 못 받아도 라우터 오류로 만들지 않고 화면이 「다시 시도」를 보인다
+   */
+  const chunked = <T,>(
+    chunk: Chunk<T>,
+    loading: (c: PageContext) => ReactNode,
+    render: (module: T, c: PageContext) => ReactNode,
+  ) => ({
+    lazy: () =>
+      chunk.load().then(
+        () => ({}),
+        () => ({}),
+      ),
+    hydrateFallbackElement: page(loading),
+    element: page((c) => (
+      <ChunkPage chunk={chunk} loading={loading(c)} labels={c.labels}>
+        {(module) => render(module, c)}
+      </ChunkPage>
+    )),
+  })
+  const callbackLoading = (c: PageContext) => <CallbackPending labels={c.labels} />
   const handle = (name: AuthPageName) => (options.handle ? { handle: options.handle(name) } : {})
   const open: RouteObject[] = [
     {
@@ -256,7 +282,7 @@ export function createAuthRoutes(options: AuthRoutesOptions): RouteObject[] {
   if (options.socialFlow || discoveryOn)
     open.push({
       path: paths.socialCallback,
-      element: page((c) => <SocialCallbackPage ctx={c} />),
+      ...chunked(callbackChunk, callbackLoading, (m, c) => <m.SocialCallbackPage ctx={c} />),
       ...handle('socialCallback'),
     })
   for (const path of options.legacyLinks === false
@@ -276,14 +302,18 @@ export function createAuthRoutes(options: AuthRoutesOptions): RouteObject[] {
   const guarded: RouteObject[] = [
     {
       path: paths.account,
-      element: page((c) => <AccountPage ctx={c} settings={settings} />),
+      ...chunked(
+        accountChunk,
+        () => <Skeleton />,
+        (m, c) => <m.AccountPage ctx={c} settings={settings} />,
+      ),
       ...handle('account'),
     },
   ]
   if (options.socialLinkFlow || discoveryOn)
     guarded.push({
       path: paths.socialLinkCallback,
-      element: page((c) => <SocialLinkCallbackPage ctx={c} />),
+      ...chunked(callbackChunk, callbackLoading, (m, c) => <m.SocialLinkCallbackPage ctx={c} />),
       ...handle('socialLinkCallback'),
     })
   return [

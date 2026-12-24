@@ -1,7 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { createOnceRunner } from '../screens/runOnce'
 import { StrictMode, useMemo, type ReactNode } from 'react'
-import { MemoryRouter, Route, Routes, useLocation, useRoutes } from 'react-router-dom'
+import {
+  createMemoryRouter,
+  MemoryRouter,
+  Outlet,
+  Route,
+  RouterProvider,
+  Routes,
+  useLocation,
+  useRoutes,
+} from 'react-router-dom'
 import { expect, fn } from 'storybook/test'
 import { AuthProvider } from '../AuthProvider'
 import { useAuth } from '../useAuth'
@@ -16,16 +25,12 @@ import { createAuthRoutes, DEFAULT_AUTH_PATHS } from './createAuthRoutes'
 import { createFakeAuthApi, FAKE_ACCESS_TOKEN, type FakeAuthOptions } from '../stories/fakeAuthApi'
 import { FAKE_RECOVERY_CODE, FAKE_TOTP_CODE } from '../stories/fakeMfaApi'
 import { PkceUnavailableError } from '../pkce'
-import {
-  AccountPage,
-  MagicLinkPage,
-  ResetPage,
-  SignInPage,
-  SocialCallbackPage,
-  SocialLinkCallbackPage,
-  TwoFactorPage,
-  type PageContext,
-} from './pages'
+import { AccountPage } from './accountPage'
+import { SocialCallbackPage, SocialLinkCallbackPage } from './callbackPages'
+import { createChunk } from './chunk'
+import { ChunkPage } from './ChunkPage'
+import type { PageContext } from './pageContext'
+import { MagicLinkPage, ResetPage, SignInPage, TwoFactorPage } from './signInPages'
 
 /**
  * 라우트 페이지의 동작(렌더 밖의 일) — 소셜 콜백이 방법을 못 받았을 때의 오류 · 다시 시도, StrictMode 에서도 「가려던 곳」이 남는 이동,
@@ -251,6 +256,87 @@ export const SocialLoginSurvivesTheCallbackPageRemountingAfterSuccess: Story = {
     // 로그인은 성공했다 — 오류 화면이 아니라 가려던 곳(기본 `/`)으로 간다
     await expect(await canvas.findByTestId('here')).toHaveTextContent('/')
     await expect(canvas.queryByRole('heading', { name: 'Sign-in did not finish' })).toBeNull()
+  },
+}
+
+/* 콜백 화면은 열 때 받는다 — 데이터 라우터(스타터)가 첫 방문에 로딩을 그렸다가 화면으로 바꿔도 인가 코드는 서버로 한 번만 간다 */
+const codeSent = fn()
+export const SocialCallbackFetchedOnOpenSendsTheCodeOnce: Story = {
+  beforeEach: () => {
+    codeSent.mockClear()
+    startedGoogleLogin()
+  },
+  render: () => <DataRouterCallback />,
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByTestId('here')).toHaveTextContent('/')
+    await expect(canvas.queryByRole('heading', { name: 'Sign-in did not finish' })).toBeNull()
+    await expect(codeSent).toHaveBeenCalledTimes(1)
+  },
+}
+function DataRouterCallback() {
+  const setup = useMemo(() => {
+    const fake = createFakeAuthApi()
+    const api = {
+      ...fake,
+      socialLogin: async (...args: Parameters<typeof fake.socialLogin>) => {
+        codeSent()
+        return fake.socialLogin(...args)
+      },
+    }
+    const session = createAuthSession({ api, store: createTokenStore() })
+    const socialFlow = createSocialLoginFlow({
+      providers: { google: { clientId: 'c', redirectUri: `${location.origin}/auth/callback` } },
+      session,
+      storage: window.sessionStorage,
+      storagePrefix: keys.social,
+    })
+    const router = createMemoryRouter(
+      [
+        {
+          element: (
+            <SignedInShell>
+              <Outlet />
+            </SignedInShell>
+          ),
+          children: [
+            ...createAuthRoutes({
+              session,
+              namespace: 'stories',
+              authApi: api,
+              accountApi: createFakeAccountApi(),
+              socialFlow,
+            }),
+            { path: '*', element: <Here /> },
+          ],
+        },
+      ],
+      { initialEntries: ['/auth/callback?code=c&state=st'] },
+    )
+    return { session, router }
+  }, [])
+  return (
+    <StrictMode>
+      <AuthProvider session={setup.session}>
+        <RouterProvider router={setup.router} />
+      </AuthProvider>
+    </StrictMode>
+  )
+}
+
+/* 화면 파일을 못 받았다(망 끊김 · 새로고침해도 없는 파일) — 백지나 끝없는 로딩이 아니라 다시 시도 */
+export const PageFileThatCannotBeFetchedOffersARetry: Story = {
+  render: () => (
+    <ChunkPage
+      chunk={createChunk<object>(() => Promise.reject(new TypeError('Failed to fetch')))}
+      loading={<p>loading</p>}
+    >
+      {() => <p>page</p>}
+    </ChunkPage>
+  ),
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('button', { name: 'Try again' })).toBeVisible()
+    await expect(canvas.getByText('Something went wrong. Try again.')).toBeVisible()
+    await expect(canvas.queryByText('loading')).toBeNull()
   },
 }
 

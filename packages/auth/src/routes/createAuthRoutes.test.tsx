@@ -6,6 +6,7 @@ import type { AccountApi } from '../account/accountApi'
 import type { AuthApi } from '../authApi'
 import { createAuthSession } from '../session'
 import type { SocialLoginFlow } from '../social'
+import type { SocialLinkFlow } from '../socialLink'
 import { createTokenStore } from '../tokenStore'
 import { createAuthRoutes, DEFAULT_AUTH_PATHS } from './createAuthRoutes'
 
@@ -42,6 +43,37 @@ describe('createAuthRoutes — account deleted', () => {
     expect(routes.find((r) => r.children)?.children?.map((c) => c.path)).not.toContain(
       '/account-deleted',
     )
+  })
+})
+
+describe('createAuthRoutes - pages fetched when they are opened', () => {
+  const all = () => {
+    const routes = createAuthRoutes({
+      ...base,
+      methods: { magicLink: true },
+      socialFlow: {} as SocialLoginFlow,
+      socialLinkFlow: {} as SocialLinkFlow,
+    })
+    return routes.flatMap((r) => (r.path ? [r] : (r.children ?? [])))
+  }
+  it('only the account settings and the two callbacks - every page the server draws stays in the first bundle', () => {
+    expect(
+      all()
+        .filter((r) => r.lazy)
+        .map((r) => r.path),
+    ).toEqual(['/auth/callback', '/account', '/account/link-callback'])
+  })
+  it('they keep an element (apps on useRoutes ignore lazy) and have something to show on a first visit', () => {
+    for (const route of all().filter((r) => r.lazy)) {
+      expect(route.element).toBeTruthy()
+      expect(route.hydrateFallbackElement).toBeTruthy()
+    }
+  })
+  it('lazy only waits for the file: it returns nothing that would replace the element', async () => {
+    for (const { lazy } of all().filter((r) => r.lazy)) {
+      expect(typeof lazy).toBe('function')
+      if (typeof lazy === 'function') await expect(lazy()).resolves.toEqual({})
+    }
   })
 })
 

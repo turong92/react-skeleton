@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — 로그인 화면 나눠 받기 · returnTo 강화 (2026-12-25)
+
+- `createAuthRoutes` 의 계정 설정과 소셜 콜백 둘은 열 때 받는다. 첫 JS(gzip)가 스타터 229.4 → 213.9 kB, SSR 스타터 213.2 → 197.6 kB. 인자 · 경로 · 화면 · 문구는 그대로다. 파일을 못 받으면 그 자리에 「다시 시도」가 나온다.
+- `@skeleton/auth` 의 `package.json` 에 `sideEffects`(CSS 만)를 선언했다 — 이것이 없으면 나눈 화면이 첫 묶음에 남는다.
+- 고침(보안): `safeReturnPath` 가 퍼센트로 숨긴 바깥 주소(`/%2f…` · `%5c`)를 거절한다. 쿼리 · 해시 · 한글 경로는 그대로 지나간다.
+- `useRestoreFocus` 를 `@skeleton/ui` 로 옮겼다(auth · legal 의 사본을 지움). 비밀번호 찾기 · 아이디 찾기 화면은 안쪽 틀 하나를 쓴다(공개 이름은 그대로).
+- 패키지를 복사해 쓰는 서비스는 `ui` 를 함께 올려야 한다.
+
 ### Changed — 되풀이되던 도우미를 하나로 (2026-12-25)
 
 - `@skeleton/ui` 에 `mergeLabels` · `formatMoney` · `LoadState`, `@skeleton/api-client` 에 `isToolOff` 를 더했다. 패키지마다 있던 사본은 이것을 부른다 — 공개 이름과 화면 글자는 그대로다.

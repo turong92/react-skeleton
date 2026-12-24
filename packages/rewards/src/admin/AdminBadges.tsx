@@ -8,7 +8,7 @@ import {
   Field,
   Input,
   PageHeader,
-  Skeleton,
+  LoadState,
   Table,
   Textarea,
 } from '@skeleton/ui'
@@ -92,21 +92,18 @@ export function AdminBadges({
       {mutations.setStatus.isError && (
         <Alert tone="danger">{adminErrorMessage(mutations.setStatus.error, labels)}</Alert>
       )}
-      {list.isPending ? (
-        <Skeleton label={labels.loading} />
-      ) : list.isError ? (
-        <Alert
-          tone="danger"
-          action={
-            isToolOff(list.error) ? undefined : (
-              <Button variant="secondary" size="sm" onClick={() => void list.refetch()}>
-                {labels.retry}
-              </Button>
-            )
-          }
-        >
-          {isToolOff(list.error) ? labels.errors.notEnabled : labels.loadFailed}
-        </Alert>
+      {list.isPending || list.isError ? (
+        <LoadState
+          loading={list.isPending}
+          off={isToolOff(list.error)}
+          onRetry={() => void list.refetch()}
+          labels={{
+            loading: labels.loading,
+            failed: labels.loadFailed,
+            retry: labels.retry,
+            off: labels.errors.notEnabled,
+          }}
+        />
       ) : (
         <Table
           caption={t.caption}

@@ -7,7 +7,7 @@ import {
   Field,
   FilterBar,
   Select,
-  Skeleton,
+  LoadState,
   Table,
 } from '@skeleton/ui'
 import { useId, useState } from 'react'
@@ -84,21 +84,18 @@ export function AdminModerationTargets({
         </Field>
       </FilterBar>
       {failure !== null && <Alert tone="danger">{moderationErrorMessage(failure, labels)}</Alert>}
-      {list.isPending ? (
-        <Skeleton label={labels.loading} />
-      ) : list.isError && rows.length === 0 ? (
-        <Alert
-          tone="danger"
-          action={
-            isToolOff(list.error) ? undefined : (
-              <Button variant="secondary" size="sm" onClick={() => void list.refetch()}>
-                {labels.retry}
-              </Button>
-            )
-          }
-        >
-          {isToolOff(list.error) ? labels.errors.notEnabled : labels.loadFailed}
-        </Alert>
+      {list.isPending || (list.isError && rows.length === 0) ? (
+        <LoadState
+          loading={list.isPending}
+          off={isToolOff(list.error)}
+          onRetry={() => void list.refetch()}
+          labels={{
+            loading: labels.loading,
+            failed: labels.loadFailed,
+            retry: labels.retry,
+            off: labels.errors.notEnabled,
+          }}
+        />
       ) : (
         <>
           <Table<ModerationTarget>

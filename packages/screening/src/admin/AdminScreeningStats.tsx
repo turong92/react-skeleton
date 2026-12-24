@@ -1,4 +1,4 @@
-import { Alert, Button, EmptyState, Field, FilterBar, Select, Skeleton, Table } from '@skeleton/ui'
+import { EmptyState, Field, FilterBar, LoadState, Select, Table } from '@skeleton/ui'
 import { useState } from 'react'
 import type { ScreeningAdminApi } from '../screeningApi'
 import type { ScreeningStat } from '../types'
@@ -38,21 +38,18 @@ export function AdminScreeningStats({ api, labels: given }: AdminScreeningStatsP
           )}
         </Field>
       </FilterBar>
-      {list.isPending ? (
-        <Skeleton label={labels.loading} />
-      ) : list.isError ? (
-        <Alert
-          tone="danger"
-          action={
-            isToolOff(list.error) ? undefined : (
-              <Button variant="secondary" size="sm" onClick={() => void list.refetch()}>
-                {labels.retry}
-              </Button>
-            )
-          }
-        >
-          {isToolOff(list.error) ? labels.errors.notEnabled : labels.loadFailed}
-        </Alert>
+      {list.isPending || list.isError ? (
+        <LoadState
+          loading={list.isPending}
+          off={isToolOff(list.error)}
+          onRetry={() => void list.refetch()}
+          labels={{
+            loading: labels.loading,
+            failed: labels.loadFailed,
+            retry: labels.retry,
+            off: labels.errors.notEnabled,
+          }}
+        />
       ) : (
         <Table<ScreeningStat>
           caption={t.caption}

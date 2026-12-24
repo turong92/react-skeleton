@@ -8,7 +8,7 @@ import {
   Input,
   PageHeader,
   Select,
-  Skeleton,
+  LoadState,
   Switch,
   Table,
   Checkbox,
@@ -128,21 +128,18 @@ export function AdminCampaigns({
       {mutations.setEnabled.isError && (
         <Alert tone="danger">{adminErrorMessage(mutations.setEnabled.error, labels)}</Alert>
       )}
-      {list.isPending ? (
-        <Skeleton label={labels.loading} />
-      ) : list.isError ? (
-        <Alert
-          tone="danger"
-          action={
-            isToolOff(list.error) ? undefined : (
-              <Button variant="secondary" size="sm" onClick={() => void list.refetch()}>
-                {labels.retry}
-              </Button>
-            )
-          }
-        >
-          {isToolOff(list.error) ? labels.errors.notEnabled : labels.loadFailed}
-        </Alert>
+      {list.isPending || list.isError ? (
+        <LoadState
+          loading={list.isPending}
+          off={isToolOff(list.error)}
+          onRetry={() => void list.refetch()}
+          labels={{
+            loading: labels.loading,
+            failed: labels.loadFailed,
+            retry: labels.retry,
+            off: labels.errors.notEnabled,
+          }}
+        />
       ) : (
         <Table
           caption={t.caption}

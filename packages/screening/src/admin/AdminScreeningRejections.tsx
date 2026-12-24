@@ -1,5 +1,5 @@
 import { formatInstant } from '@skeleton/time'
-import { Alert, Button, EmptyState, Skeleton, Table } from '@skeleton/ui'
+import { Alert, Button, EmptyState, LoadState, Table } from '@skeleton/ui'
 import type { ScreeningAdminApi } from '../screeningApi'
 import type { ScreeningRejection } from '../types'
 import { isToolOff, mergeScreeningLabels } from './errors'
@@ -28,21 +28,18 @@ export function AdminScreeningRejections({
 
   return (
     <div className={styles.page}>
-      {list.isPending ? (
-        <Skeleton label={labels.loading} />
-      ) : list.isError && rows.length === 0 ? (
-        <Alert
-          tone="danger"
-          action={
-            isToolOff(list.error) ? undefined : (
-              <Button variant="secondary" size="sm" onClick={() => void list.refetch()}>
-                {labels.retry}
-              </Button>
-            )
-          }
-        >
-          {isToolOff(list.error) ? labels.errors.notEnabled : labels.loadFailed}
-        </Alert>
+      {list.isPending || (list.isError && rows.length === 0) ? (
+        <LoadState
+          loading={list.isPending}
+          off={isToolOff(list.error)}
+          onRetry={() => void list.refetch()}
+          labels={{
+            loading: labels.loading,
+            failed: labels.loadFailed,
+            retry: labels.retry,
+            off: labels.errors.notEnabled,
+          }}
+        />
       ) : (
         <>
           <Table<ScreeningRejection>

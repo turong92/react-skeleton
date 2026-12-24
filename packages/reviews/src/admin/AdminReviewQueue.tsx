@@ -1,4 +1,4 @@
-import { Alert, Button, Dialog, PageHeader, Skeleton } from '@skeleton/ui'
+import { Alert, Button, Dialog, LoadState, PageHeader } from '@skeleton/ui'
 import { useMemo, useState, type ReactNode } from 'react'
 import type { ReviewsAdminApi } from './adminApi'
 import { AdminReviewQueueView } from './AdminReviewQueueView'
@@ -73,21 +73,18 @@ export function AdminReviewQueue({
     <div className={styles.page}>
       <PageHeader title={t.title} />
       {rowAction && <Alert tone="danger">{adminErrorMessage(rowAction, labels)}</Alert>}
-      {list.isPending ? (
-        <Skeleton label={labels.loading} />
-      ) : list.isError ? (
-        <Alert
-          tone="danger"
-          action={
-            isToolOff(list.error) ? undefined : (
-              <Button variant="secondary" size="sm" onClick={() => void list.refetch()}>
-                {labels.retry}
-              </Button>
-            )
-          }
-        >
-          {isToolOff(list.error) ? labels.notEnabled : labels.loadFailed}
-        </Alert>
+      {list.isPending || list.isError ? (
+        <LoadState
+          loading={list.isPending}
+          off={isToolOff(list.error)}
+          onRetry={() => void list.refetch()}
+          labels={{
+            loading: labels.loading,
+            failed: labels.loadFailed,
+            retry: labels.retry,
+            off: labels.notEnabled,
+          }}
+        />
       ) : (
         <>
           <AdminReviewQueueView

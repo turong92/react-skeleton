@@ -10,6 +10,7 @@ import {
   Input,
   PageHeader,
   Select,
+  LoadState,
   Skeleton,
   Table,
   RowMenu,
@@ -175,21 +176,18 @@ export function AdminCouponDefinitions({
           {adminErrorMessage(mutations.setStatus.error ?? mutations.revoke.error, labels)}
         </Alert>
       )}
-      {query.isPending ? (
-        <Skeleton label={labels.loading} />
-      ) : query.isError ? (
-        <Alert
-          tone="danger"
-          action={
-            isToolOff(query.error) ? undefined : (
-              <Button variant="secondary" size="sm" onClick={() => void query.refetch()}>
-                {labels.retry}
-              </Button>
-            )
-          }
-        >
-          {isToolOff(query.error) ? labels.errors.notEnabled : labels.loadFailed}
-        </Alert>
+      {query.isPending || query.isError ? (
+        <LoadState
+          loading={query.isPending}
+          off={isToolOff(query.error)}
+          onRetry={() => void query.refetch()}
+          labels={{
+            loading: labels.loading,
+            failed: labels.loadFailed,
+            retry: labels.retry,
+            off: labels.errors.notEnabled,
+          }}
+        />
       ) : (
         <Table
           caption={t.caption}

@@ -1,15 +1,14 @@
 import { formatInstant } from '@skeleton/time'
 import {
-  Alert,
   Badge,
   Button,
   EmptyState,
   Field,
   FilterBar,
+  LoadState,
   PageHeader,
   Progress,
   Select,
-  Skeleton,
   Table,
 } from '@skeleton/ui'
 import { useState } from 'react'
@@ -91,25 +90,18 @@ export function AdminBroadcasts({
           )}
         </Field>
       </FilterBar>
-      {list.isPending ? (
-        <Skeleton label={labels.loading} />
-      ) : list.isError ? (
-        <Alert
-          tone="danger"
-          action={
-            isToolOff(list.error) ? undefined : (
-              <Button variant="secondary" size="sm" onClick={() => void list.refetch()}>
-                {labels.retry}
-              </Button>
-            )
-          }
-        >
-          {isToolOff(list.error)
-            ? labels.errors.notEnabled
-            : list.error
-              ? broadcastErrorMessage(list.error, labels)
-              : labels.loadFailed}
-        </Alert>
+      {list.isPending || list.isError ? (
+        <LoadState
+          loading={list.isPending}
+          off={isToolOff(list.error)}
+          onRetry={() => void list.refetch()}
+          labels={{
+            loading: labels.loading,
+            failed: list.error ? broadcastErrorMessage(list.error, labels) : labels.loadFailed,
+            retry: labels.retry,
+            off: labels.errors.notEnabled,
+          }}
+        />
       ) : (
         <>
           <Table

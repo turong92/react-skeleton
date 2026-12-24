@@ -11,7 +11,7 @@ import {
   PageHeader,
   RowMenu,
   Select,
-  Skeleton,
+  LoadState,
   Table,
 } from '@skeleton/ui'
 import { useId, useMemo, useState, type FormEvent, type ReactNode } from 'react'
@@ -104,21 +104,18 @@ export function AdminBadgeAwards({
             <AccountSearch search={searchAccounts} onPick={setAccount} labels={labels} />
           ))}
       </div>
-      {awards.isPending ? (
-        <Skeleton label={labels.loading} />
-      ) : awards.isError ? (
-        <Alert
-          tone="danger"
-          action={
-            isToolOff(awards.error) ? undefined : (
-              <Button variant="secondary" size="sm" onClick={() => void awards.refetch()}>
-                {labels.retry}
-              </Button>
-            )
-          }
-        >
-          {isToolOff(awards.error) ? labels.errors.notEnabled : labels.loadFailed}
-        </Alert>
+      {awards.isPending || awards.isError ? (
+        <LoadState
+          loading={awards.isPending}
+          off={isToolOff(awards.error)}
+          onRetry={() => void awards.refetch()}
+          labels={{
+            loading: labels.loading,
+            failed: labels.loadFailed,
+            retry: labels.retry,
+            off: labels.errors.notEnabled,
+          }}
+        />
       ) : (
         <>
           <div

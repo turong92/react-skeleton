@@ -1,4 +1,4 @@
-import { ApiRequestError } from '@skeleton/api-client'
+import { isToolOff } from '@skeleton/api-client'
 import { formatInstant } from '@skeleton/time'
 import {
   Alert,
@@ -7,6 +7,7 @@ import {
   Dialog,
   EmptyState,
   FilterBar,
+  LoadState,
   PageHeader,
   Skeleton,
   Table,
@@ -28,9 +29,6 @@ export type AdminWorkspacesProps = {
   locale?: string
   formatTime?: (iso: string) => string
 }
-
-const isToolOff = (error: unknown) =>
-  error instanceof ApiRequestError && error.apiError.status === 404
 
 /**
  * 운영자의 워크스페이스 목록 - 이름 · 주소 이름 검색, 커서(「더 보기」), 한 건의 상세(멤버 표 · 기다리는 초대 수). **읽기만** 한다.
@@ -137,21 +135,18 @@ function List({
           {labels.searchAction}
         </Button>
       </FilterBar>
-      {list.isPending ? (
-        <Skeleton label={labels.loading} />
-      ) : list.isError ? (
-        <Alert
-          tone="danger"
-          action={
-            isToolOff(list.error) ? undefined : (
-              <Button variant="secondary" size="sm" onClick={() => void list.refetch()}>
-                {labels.retry}
-              </Button>
-            )
-          }
-        >
-          {isToolOff(list.error) ? labels.notEnabled : labels.loadFailed}
-        </Alert>
+      {list.isPending || list.isError ? (
+        <LoadState
+          loading={list.isPending}
+          off={isToolOff(list.error)}
+          onRetry={() => void list.refetch()}
+          labels={{
+            loading: labels.loading,
+            failed: labels.loadFailed,
+            retry: labels.retry,
+            off: labels.notEnabled,
+          }}
+        />
       ) : (
         <>
           <div

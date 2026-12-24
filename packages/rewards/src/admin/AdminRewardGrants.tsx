@@ -7,7 +7,7 @@ import {
   Field,
   PageHeader,
   Select,
-  Skeleton,
+  LoadState,
   Table,
 } from '@skeleton/ui'
 import { useState } from 'react'
@@ -70,21 +70,18 @@ export function AdminRewardGrants({
         )}
       </Field>
       {failure && <Alert tone="danger">{adminErrorMessage(failure, labels)}</Alert>}
-      {query.isPending ? (
-        <Skeleton label={labels.loading} />
-      ) : query.isError ? (
-        <Alert
-          tone="danger"
-          action={
-            isToolOff(query.error) ? undefined : (
-              <Button variant="secondary" size="sm" onClick={() => void query.refetch()}>
-                {labels.retry}
-              </Button>
-            )
-          }
-        >
-          {isToolOff(query.error) ? labels.errors.notEnabled : labels.loadFailed}
-        </Alert>
+      {query.isPending || query.isError ? (
+        <LoadState
+          loading={query.isPending}
+          off={isToolOff(query.error)}
+          onRetry={() => void query.refetch()}
+          labels={{
+            loading: labels.loading,
+            failed: labels.loadFailed,
+            retry: labels.retry,
+            off: labels.errors.notEnabled,
+          }}
+        />
       ) : (
         <Table
           caption={t.caption}

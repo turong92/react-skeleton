@@ -1,4 +1,4 @@
-import { Alert, Button, Skeleton } from '@skeleton/ui'
+import { LoadState } from '@skeleton/ui'
 import { FlagsSection } from './FlagsSection'
 import { MaintenanceSection } from './MaintenanceSection'
 import { PlatformsSection } from './PlatformsSection'
@@ -32,21 +32,19 @@ export function AppControlAdmin({
   const state = useAppControlState(api)
   const writable = can(APP_CONTROL_PERMISSIONS.write)
 
-  if (state.isPending) return <Skeleton label={labels.loading} />
-  if (state.isError)
+  if (state.isPending || state.isError)
     return (
-      <Alert
-        tone="danger"
-        action={
-          isToolOff(state.error) ? undefined : (
-            <Button variant="secondary" size="sm" onClick={() => void state.refetch()}>
-              {labels.retry}
-            </Button>
-          )
-        }
-      >
-        {isToolOff(state.error) ? labels.notEnabled : labels.loadFailed}
-      </Alert>
+      <LoadState
+        loading={state.isPending}
+        off={isToolOff(state.error)}
+        onRetry={() => void state.refetch()}
+        labels={{
+          loading: labels.loading,
+          failed: labels.loadFailed,
+          retry: labels.retry,
+          off: labels.notEnabled,
+        }}
+      />
     )
   return (
     <div className={styles.page}>

@@ -1,5 +1,5 @@
 import { formatInstant } from '@skeleton/time'
-import { Alert, Badge, Button, EmptyState, Skeleton, Table } from '@skeleton/ui'
+import { Alert, Badge, Button, EmptyState, LoadState, Table } from '@skeleton/ui'
 import { useState } from 'react'
 import type { ModerationAdminApi } from '../moderationApi'
 import { allowAll, MODERATION_PERMISSIONS, type CanFn } from '../permissions'
@@ -58,21 +58,18 @@ export function AdminModerationQueue({
   return (
     <div className={styles.page}>
       {failure !== null && <Alert tone="danger">{moderationErrorMessage(failure, labels)}</Alert>}
-      {list.isPending ? (
-        <Skeleton label={labels.loading} />
-      ) : list.isError && rows.length === 0 ? (
-        <Alert
-          tone="danger"
-          action={
-            isToolOff(list.error) ? undefined : (
-              <Button variant="secondary" size="sm" onClick={() => void list.refetch()}>
-                {labels.retry}
-              </Button>
-            )
-          }
-        >
-          {isToolOff(list.error) ? labels.errors.notEnabled : labels.loadFailed}
-        </Alert>
+      {list.isPending || (list.isError && rows.length === 0) ? (
+        <LoadState
+          loading={list.isPending}
+          off={isToolOff(list.error)}
+          onRetry={() => void list.refetch()}
+          labels={{
+            loading: labels.loading,
+            failed: labels.loadFailed,
+            retry: labels.retry,
+            off: labels.errors.notEnabled,
+          }}
+        />
       ) : (
         <>
           <Table<QueueItem>

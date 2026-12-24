@@ -1,14 +1,13 @@
 import { formatInstant } from '@skeleton/time'
 import {
-  Alert,
   Badge,
   Button,
   EmptyState,
   Field,
   FilterBar,
+  LoadState,
   Pagination,
   Select,
-  Skeleton,
   Table,
 } from '@skeleton/ui'
 import { useState } from 'react'
@@ -66,21 +65,18 @@ export function AdminInquiries({
           )}
         </Field>
       </FilterBar>
-      {list.isPending ? (
-        <Skeleton label={labels.loading} />
-      ) : list.isError ? (
-        <Alert
-          tone="danger"
-          action={
-            isToolOff(list.error) ? undefined : (
-              <Button variant="secondary" size="sm" onClick={() => void list.refetch()}>
-                {labels.retry}
-              </Button>
-            )
-          }
-        >
-          {isToolOff(list.error) ? labels.errors.notEnabled : labels.loadFailed}
-        </Alert>
+      {list.isPending || list.isError ? (
+        <LoadState
+          loading={list.isPending}
+          off={isToolOff(list.error)}
+          onRetry={() => void list.refetch()}
+          labels={{
+            loading: labels.loading,
+            failed: labels.loadFailed,
+            retry: labels.retry,
+            off: labels.errors.notEnabled,
+          }}
+        />
       ) : (
         <>
           <Table<AdminInquiry>

@@ -11,7 +11,7 @@ import {
   PageHeader,
   RowMenu,
   Select,
-  Skeleton,
+  LoadState,
   Table,
 } from '@skeleton/ui'
 import { useId, useMemo, useState, type FormEvent } from 'react'
@@ -124,21 +124,18 @@ export function AdminReferrals({
       {mutations.approve.isError && (
         <Alert tone="danger">{adminErrorMessage(mutations.approve.error, labels)}</Alert>
       )}
-      {list.isPending ? (
-        <Skeleton label={labels.loading} />
-      ) : list.isError ? (
-        <Alert
-          tone="danger"
-          action={
-            isToolOff(list.error) ? undefined : (
-              <Button variant="secondary" size="sm" onClick={() => void list.refetch()}>
-                {labels.retry}
-              </Button>
-            )
-          }
-        >
-          {isToolOff(list.error) ? labels.errors.notEnabled : labels.loadFailed}
-        </Alert>
+      {list.isPending || list.isError ? (
+        <LoadState
+          loading={list.isPending}
+          off={isToolOff(list.error)}
+          onRetry={() => void list.refetch()}
+          labels={{
+            loading: labels.loading,
+            failed: labels.loadFailed,
+            retry: labels.retry,
+            off: labels.errors.notEnabled,
+          }}
+        />
       ) : (
         <>
           <div

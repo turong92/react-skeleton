@@ -15,16 +15,33 @@ describe('M5 — safeReturnPath only ever returns a same-origin path', () => {
     ['https://evil.example/', 'absolute'],
     ['javascript:alert(1)', 'script scheme'],
     ['', 'empty'],
+    ['/\\\\evil.com', 'two backslashes'],
+    ['/%2F%2Fevil.com', 'encoded double slash'],
+    ['/%2f%2fevil.com', 'encoded double slash, lower case'],
+    ['/%2Fevil.com', 'one encoded slash is // once decoded'],
+    ['/%5Cevil.com', 'encoded backslash'],
+    ['/%5c%5cevil.com', 'encoded backslashes, lower case'],
+    ['/notes/%5Cevil.com', 'encoded backslash further in'],
+    ['/a/%2e%2e/%2Fevil.com', 'encoded slash left in front once dots are resolved'],
+    ['/.//evil.com', 'double slash left in front once dots are resolved'],
   ])('rejects %j (%s)', (value) => {
     expect(safeReturnPath(value, '/home')).toBe('/home')
   })
 
-  it.each(['/', '/notes', '/notes?page=2#top', '/a%2Fb', '/%09/not-a-control-char', '/ünï/日本'])(
-    'keeps the ordinary path %j',
-    (value) => {
-      expect(safeReturnPath(value, '/home')).toBe(value)
-    },
-  )
+  it.each([
+    '/',
+    '/notes',
+    '/notes?page=2#top',
+    '/a%2Fb',
+    '/%09/not-a-control-char',
+    '/ünï/日本',
+    '/검색/%ED%95%9C%EA%B8%80?q=한글#맨위',
+    '/search?q=100%',
+    '/search?q=a%5Cb',
+    '/go?next=%2F%2Fexample.com#%2F%2Fx',
+  ])('keeps the ordinary path %j', (value) => {
+    expect(safeReturnPath(value, '/home')).toBe(value)
+  })
 
   it('non-strings fall back', () => {
     expect(safeReturnPath(undefined, '/home')).toBe('/home')

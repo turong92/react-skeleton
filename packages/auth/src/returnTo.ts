@@ -21,6 +21,8 @@ export function locationPath(location: {
 /**
  * 같은 출처의 경로만 통과(아니면 `fallback`). 제어 문자(탭 · 줄바꿈 · NUL …)와 역슬래시는 URL 파서가 지우거나 `/` 로 바꿔
  * `/\t/evil.example` 이 `//evil.example` 이 되므로 처음부터 거절하고, 그 뒤에도 실제로 URL 로 풀어 출처가 같은지 확인한다.
+ * 퍼센트로 숨긴 것(`/%2F%2Fevil.example` · `/%5Cevil.example`)도 어디선가 한 번 풀리면 같은 주소가 되므로 거절한다 — `..` 을 정리한
+ * **경로만** 본다(쿼리 · 해시의 `%5C` · `100%` 는 정상 주소다).
  */
 export function safeReturnPath(value: unknown, fallback = '/'): string {
   if (typeof value !== 'string' || value === '') return fallback
@@ -29,7 +31,9 @@ export function safeReturnPath(value: unknown, fallback = '/'): string {
   if (/[\u0000-\u001f\u007f\\]/.test(value)) return fallback
   try {
     const base = 'https://same-origin.invalid'
-    if (new URL(value, base).origin !== base) return fallback
+    const url = new URL(value, base)
+    if (url.origin !== base) return fallback
+    if (/^\/(?:\/|%2f)|%5c/i.test(url.pathname)) return fallback
   } catch {
     return fallback
   }

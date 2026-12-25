@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, StrictMode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { authSession } from '../auth/session'
 import { paymentApi } from '../cheer/api'
 import { routes } from './routes'
@@ -15,6 +15,11 @@ vi.mock('./paymentPages', async (original) => {
   file.asked = true
   await new Promise<void>((resolve) => (file.arrive = resolve))
   return original()
+})
+
+// 진짜 화면 파일을 처음 읽는 시간은 부하에 따라 1초를 넘는다 — 승인을 기다리는 `waitFor` 가 떠안지 않게 먼저 다 읽는다
+beforeAll(async () => {
+  await vi.importActual('./paymentPages')
 })
 
 let root: Root | undefined

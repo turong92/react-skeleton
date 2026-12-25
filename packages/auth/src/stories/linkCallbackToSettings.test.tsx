@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, MemoryRouter, RouterProvider, useRoutes } from 'react-router-dom'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { AuthProvider } from '../AuthProvider'
 import { createAuthSession } from '../session'
 import { createSocialLinkFlow } from '../socialLink'
@@ -72,6 +72,13 @@ function setup() {
   return { keys, session, routes, host, root }
 }
 const settled = () => act(async () => void (await new Promise((r) => setTimeout(r, 50))))
+
+// 진짜 화면 파일을 처음 읽는 시간은 부하에 따라 1초를 넘는다 — 화면을 기다리는 `waitFor` 가 떠안지 않게 먼저 다 읽는다.
+// 원본만 읽으므로 가짜(`vi.mock`)와 라우트의 묶음은 아직 받지 않은 상태다
+beforeAll(async () => {
+  await vi.importActual('../routes/callbackPages')
+  await vi.importActual('../routes/accountPage')
+})
 
 afterEach(() => {
   file.accountFails = false

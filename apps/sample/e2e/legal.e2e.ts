@@ -201,11 +201,10 @@ describe('re-consent filter (backend started with skeleton.legal.reconsent.enabl
   it('a call the server blocks with 403 LEGAL.RECONSENT_REQUIRED resumes after the agreement — the user is not signed out', async (ctx) => {
     if (!on || !withFilter) return ctx.skip()
     await page.evaluate(() => window.localStorage.clear())
-    // 로그인 직후 확인(`/consents/me`)이 「문제없음」이라고 하게 가려서, 서버가 막는 쪽(403)만 시험한다
+    // 로그인 직후 확인(`/consents/me`)을 실패시켜 서버가 막는 쪽(403)만 시험한다. 「막힘 없음」으로 답하면 안 된다 —
+    // 그 답이 403 보다 늦게 오면 다른 탭에서 동의한 것으로 읽혀 막이 걷힌다(진짜 서버는 두 답이 어긋나지 않는다)
     await page.route('**/api/v1/legal/consents/me', (route) =>
-      route.fulfill({
-        json: { value: { blocked: false, items: [], missing: [] }, meta: { timestamp: 't' } },
-      }),
+      route.fulfill({ status: 404, json: {} }),
     )
     await page.goto(`${baseUrl}/login`)
     await page.getByRole('button', { name: auth.signInMagicLink }).click()

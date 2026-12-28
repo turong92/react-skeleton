@@ -47,6 +47,13 @@ export const defaultPaymentAdminLabels: PaymentAdminLabels = {
     CHARGEBACK_WARNING:
       'From the warning of a card dispute - a chargeback of the same amount counts as the same dispute',
     PROVIDER_REJECTED: 'The provider turned this refund down. You can refund it again',
+    LANDED_UNSEEN:
+      'A refund made at the provider was seen late. Check it against the refunds in the provider dashboard',
+    REFUNDED_TWICE:
+      'The customer may have been refunded twice. Check the refunds in the provider dashboard',
+    REFUNDED_TWICE_REVIEWED: 'This line may have refunded twice - an operator checked it',
+    CHARGEBACK_WARNING_UNSEEN:
+      'A card dispute warning was seen late. New refunds are held until it is checked',
   },
   refundBlock: {
     UNSUPPORTED:
@@ -160,6 +167,66 @@ export const defaultPaymentAdminLabels: PaymentAdminLabels = {
     rejectFor: (amount, orderId) => `Decline request: ${amount} (payment ${orderId})`,
     events: 'History',
     noEvents: 'No history yet',
+  },
+  manual: {
+    actions: {
+      paid: {
+        button: 'Close as paid',
+        title: 'Close this payment as paid?',
+        body: 'This provider cannot be asked about the payment. Check in the provider dashboard that it was paid, and enter the amount shown there. Nothing is sent to the provider.',
+        confirm: 'Close as paid',
+      },
+      unpaid: {
+        button: 'Mark as not paid',
+        title: 'Mark this payment as not paid?',
+        body: 'Mark it only after you checked in the provider dashboard that this payment does not exist. Nothing is sent to the provider.',
+        confirm: 'Mark as not paid',
+      },
+      clearReview: {
+        button: 'Clear the refund check',
+        title: 'Clear the refund check mark?',
+        body: 'Every refund line has ended. Check that the refunds in the provider dashboard match this ledger before you clear it.',
+        confirm: 'Clear the mark',
+      },
+      record: {
+        button: 'Record a provider refund',
+        title: 'Record a refund made in the provider dashboard?',
+        body: 'Writes a refund you made in the provider dashboard into the ledger. No money is sent again.',
+        confirm: 'Record the refund',
+      },
+      refundLanded: {
+        button: 'Close as refunded',
+        title: 'Close this refund as refunded?',
+        body: 'Check in the provider dashboard that this refund went through, and enter the refund number shown there.',
+        confirm: 'Close as refunded',
+      },
+      refundNotApplied: {
+        button: 'Close as not refunded',
+        title: 'Close this refund as not refunded?',
+        body: 'Close it only after you checked that the provider dashboard has no such refund. You can refund again afterwards.',
+        confirm: 'Close as not refunded',
+      },
+    },
+    paidAmount: 'Amount paid at the provider',
+    paidAmountHint: (amount) => `The amount due is ${amount}`,
+    providerPaymentId: 'Provider payment number',
+    refundAmount: 'Amount refunded',
+    refundAmountHint: (amount) => `${amount} is left`,
+    providerRefundId: 'Provider refund number',
+    confirmedAtProvider: 'I checked this in the provider dashboard',
+    invalidAmount: 'Enter the amount as a number',
+    loading: 'Saving',
+    dismiss: 'Back',
+    close: 'Close',
+    errors: {
+      amountMismatch:
+        'The amount does not match the ledger. Check the amount in the provider dashboard again',
+      notAllowed:
+        'This payment cannot be closed by hand now. It has been settled already, or the provider can be asked about it - use "Match with the provider"',
+      inProgress: 'A refund is in progress. Settle that refund first',
+      invalid: 'A field is missing. Enter the provider number',
+      other: 'Could not save it. Try again in a moment',
+    },
   },
   closeChargeDialog: {
     title: 'Close this payment as not paid?',

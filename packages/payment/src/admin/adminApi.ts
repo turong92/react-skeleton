@@ -7,6 +7,9 @@ import type {
   AdminRefund,
   AdminRefundListParams,
   OperatorRefundInput,
+  RecordRefundInput,
+  ResolvePaidInput,
+  ResolveRefundInput,
   WebhookEvent,
   WebhookEventListParams,
 } from './types'
@@ -42,6 +45,24 @@ export type PaymentAdminApi = {
     orderId: string,
     options?: { confirmedAtProvider?: boolean },
   ): Promise<AdminOrder>
+  /*
+   * 아래 다섯은 조회 없는 결제사(주문 번호로 결제를 물을 수 없는 곳)의 손 마감 - 결제사 화면에서 직접 본 것을 적고, 서버는 결제사를 부르지 않는다.
+   * 모두 본문에 `confirmedAtProvider: true` 를 싣는다. 조회되는 결제사 · 이미 닫힌 줄은 409(`ORDER_NOT_CLOSABLE` · `REFUND_NOT_ALLOWED`)
+   */
+  /** `POST {basePath}/orders/{id}/resolve-paid` — 확인 중(`CONFIRMING`)인 주문을 「결제됨」으로. 금액이 다르면 409 `MANUAL_AMOUNT_MISMATCH` */
+  resolvePaid(orderId: string, input: ResolvePaidInput): Promise<AdminOrder>
+  /** `POST {basePath}/orders/{id}/resolve-unpaid` — 확인 중인 주문을 「결제 안 됨」(`FAILED`)으로 */
+  resolveUnpaid(orderId: string): Promise<AdminOrder>
+  /** `POST {basePath}/orders/{id}/clear-refund-review` — 환불 줄이 모두 닫혔는데 남은 「환불 금액 확인」 표시를 지운다 */
+  clearRefundReview(orderId: string): Promise<AdminOrder>
+  /** `POST {basePath}/refunds/{id}/resolve` — 결과를 모르는 환불 줄을 결제사에서 본 대로 닫는다 */
+  resolveRefund(refundId: string, input: ResolveRefundInput): Promise<AdminRefund>
+  /** `POST {basePath}/orders/{id}/record-refund` + `Idempotency-Key` — 결제사 화면에서 직접 한 환불을 장부에 적는다 */
+  recordRefund(
+    orderId: string,
+    input: RecordRefundInput,
+    options?: IdempotentCall,
+  ): Promise<AdminRefund>
   /** `GET {basePath}/webhook-events?status&cursor&size` — 수신함 */
   listWebhookEvents(params?: WebhookEventListParams): Promise<ApiCursorResponse<WebhookEvent>>
   /** `POST {basePath}/webhook-events/{id}/retry` — 다시 처리 */
@@ -90,6 +111,13 @@ export function createPaymentAdminApi(
   const base = basePath.replace(/\/+$/, '')
   const enc = (id: string | number) => encodeURIComponent(String(id))
   const post = <T>(path: string) => client.value<T>(path, { method: 'POST' })
+  /** 손 마감: 운영자가 결제사 화면에서 확인했다는 표시를 본문에 붙인다 */
+  const confirmed = <T>(path: string, body: object, idempotencyKey?: string) =>
+    client.value<T>(path, {
+      method: 'POST',
+      json: { ...body, confirmedAtProvider: true },
+      ...(idempotencyKey !== undefined ? { idempotencyKey } : {}),
+    })
   return {
     listOrders: (params = {}) =>
       client.cursor<AdminOrder>(`${base}/orders`, { params: present(params) }),
@@ -125,6 +153,16 @@ export function createPaymentAdminApi(
             json: { confirmedAtProvider: true },
           })
         : post<AdminOrder>(`${base}/orders/${enc(orderId)}/close`),
+    resolvePaid: (orderId, input) =>
+      confirmed<AdminOrder>(`${base}/orders/${enc(orderId)}/resolve-paid`, input),
+    resolveUnpaid: (orderId) =>
+      confirmed<AdminOrder>(`${base}/orders/${enc(orderId)}/resolve-unpaid`, {}),
+    clearRefundReview: (orderId) =>
+      confirmed<AdminOrder>(`${base}/orders/${enc(orderId)}/clear-refund-review`, {}),
+    resolveRefund: (refundId, input) =>
+      confirmed<AdminRefund>(`${base}/refunds/${enc(refundId)}/resolve`, input),
+    recordRefund: (orderId, input, { idempotencyKey = newIdempotencyKey() } = {}) =>
+      confirmed<AdminRefund>(`${base}/orders/${enc(orderId)}/record-refund`, input, idempotencyKey),
     listWebhookEvents: (params = {}) =>
       client.cursor<WebhookEvent>(`${base}/webhook-events`, { params: present(params) }),
     retryWebhookEvent: (id) => post<WebhookEvent>(`${base}/webhook-events/${enc(id)}/retry`),

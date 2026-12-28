@@ -41,6 +41,12 @@ export const koPaymentAdminLabels: PaymentAdminLabels = {
     CHARGEBACK_WARNING:
       '카드사 이의 제기의 경고에서 온 줄이에요 — 같은 금액의 차지백은 같은 이의로 한 번만 세요',
     PROVIDER_REJECTED: '결제사가 이 환불을 거절했어요. 다시 환불할 수 있어요',
+    LANDED_UNSEEN:
+      '결제사에서 된 환불이 늦게 확인됐어요. 결제사 화면의 환불 내역과 맞는지 봐 주세요',
+    REFUNDED_TWICE: '고객에게 두 번 환불됐을 수 있어요. 결제사 화면에서 환불 내역을 확인해 주세요',
+    REFUNDED_TWICE_REVIEWED: '두 번 환불됐을 수 있던 줄이에요 — 운영자가 확인했어요',
+    CHARGEBACK_WARNING_UNSEEN:
+      '카드사 이의 제기 경고가 늦게 확인됐어요. 확인하기 전까지 새 환불을 막아요',
   },
   refundBlock: {
     UNSUPPORTED:
@@ -145,6 +151,65 @@ export const koPaymentAdminLabels: PaymentAdminLabels = {
     rejectFor: (amount, orderId) => `요청 거절하기: ${amount} (결제 ${orderId})`,
     events: '이력',
     noEvents: '아직 이력이 없어요',
+  },
+  manual: {
+    actions: {
+      paid: {
+        button: '결제됨으로 마감',
+        title: '이 결제를 「결제됨」으로 마감할까요?',
+        body: '결제사에 물어볼 수 없는 결제예요. 결제사 화면에서 결제된 것을 직접 확인하고, 거기 보이는 금액을 적어 주세요. 결제사에는 아무것도 보내지 않아요.',
+        confirm: '결제됨으로 마감',
+      },
+      unpaid: {
+        button: '결제 안 됨으로 마감',
+        title: '이 결제를 「결제 안 됨」으로 마감할까요?',
+        body: '결제사 화면에서 이 결제가 없는 것을 직접 확인한 뒤에만 마감해 주세요. 결제사에는 아무것도 보내지 않아요.',
+        confirm: '결제 안 됨으로 마감',
+      },
+      clearReview: {
+        button: '환불 확인 표시 지우기',
+        title: '「환불 금액 확인」 표시를 지울까요?',
+        body: '환불 줄은 모두 끝났어요. 결제사 화면의 환불 내역이 이 장부와 같은지 직접 확인한 뒤에 지워 주세요.',
+        confirm: '표시 지우기',
+      },
+      record: {
+        button: '결제사에서 한 환불 적기',
+        title: '결제사 화면에서 한 환불을 적을까요?',
+        body: '결제사 화면에서 직접 한 환불을 장부에 적어요. 돈은 다시 나가지 않아요.',
+        confirm: '환불 적기',
+      },
+      refundLanded: {
+        button: '환불됨으로 닫기',
+        title: '이 환불을 「환불됨」으로 닫을까요?',
+        body: '결제사 화면에서 이 환불이 된 것을 직접 확인하고, 거기 보이는 환불 번호를 적어 주세요.',
+        confirm: '환불됨으로 닫기',
+      },
+      refundNotApplied: {
+        button: '안 됨으로 닫기',
+        title: '이 환불을 「환불 안 됨」으로 닫을까요?',
+        body: '결제사 화면에 이 환불이 없는 것을 직접 확인한 뒤에만 닫아 주세요. 닫으면 다시 환불할 수 있어요.',
+        confirm: '안 됨으로 닫기',
+      },
+    },
+    paidAmount: '결제사에서 본 결제 금액',
+    paidAmountHint: (amount) => `결제할 금액은 ${amount}이에요`,
+    providerPaymentId: '결제사 결제 번호',
+    refundAmount: '환불한 금액',
+    refundAmountHint: (amount) => `남은 금액은 ${amount}이에요`,
+    providerRefundId: '결제사 환불 번호',
+    confirmedAtProvider: '결제사 화면에서 직접 확인했어요',
+    invalidAmount: '금액을 숫자로 적어 주세요',
+    loading: '적는 중',
+    dismiss: '닫기',
+    close: '창 닫기',
+    errors: {
+      amountMismatch: '적은 금액이 장부와 맞지 않아요. 결제사 화면의 금액을 다시 확인해 주세요',
+      notAllowed:
+        '이 결제는 지금 손으로 마감할 수 없어요. 이미 정리됐거나, 결제사에 물어볼 수 있는 결제예요. 「결제사와 맞추기」로 확인해 주세요',
+      inProgress: '진행 중인 환불이 있어요. 그 환불을 먼저 정리해 주세요',
+      invalid: '빠진 칸이 있어요. 결제사 번호를 적어 주세요',
+      other: '적지 못했어요. 잠시 뒤에 다시 해 보세요',
+    },
   },
   closeChargeDialog: {
     title: '이 결제를 「결제 안 됨」으로 닫을까요?',

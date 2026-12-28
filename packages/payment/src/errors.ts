@@ -67,6 +67,10 @@ export const PaymentLedgerErrorCodes = {
   OPEN_ORDER_EXISTS: 'PAYMENT.OPEN_ORDER_EXISTS',
   /** 주문 만들기: 같은 품목의 결제를 결제사에 확인하는 중이다(`CONFIRMING`) → 409, `data.orderId` 가 그 주문. 다시 결제하지 않고 그 주문을 보여 준다 */
   ORDER_CONFIRMING: 'PAYMENT.ORDER_CONFIRMING',
+  /** 운영자 손 마감: 적은 금액이 장부와 맞지 않는다(결제 금액 ≠ 주문 금액 · 환불 금액 > 남은 금액) → 409 */
+  MANUAL_AMOUNT_MISMATCH: 'PAYMENT.MANUAL_AMOUNT_MISMATCH',
+  /** 운영자 환불: 화면에 보인 환불 가능액(`expectedRefundable`)이 장부와 다르다 - 그 사이 누가 환불했다 → 409. 새로 불러 다시 본다 */
+  REFUND_STALE_VIEW: 'PAYMENT.REFUND_STALE_VIEW',
 } as const
 
 export type PaymentLedgerErrorCode =

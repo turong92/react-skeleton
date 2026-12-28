@@ -134,7 +134,53 @@ export type OperatorRefundInput = {
   reasonCode: OperatorRefundReason
   amount?: number
   endSubscription?: boolean
+  /**
+   * 화면에 보인 환불 가능액(이 환불 전 = 결제액 − 환불된 금액, 최소 단위). 주면 서버가 장부와 다를 때 결제사를 부르지 않고
+   * 409 `PAYMENT.REFUND_STALE_VIEW` - 다른 운영자가 먼저 환불한 화면으로 또 보내지 않게 한다
+   */
+  expectedRefundable?: number
 }
+
+/**
+ * 조회 없는 결제사의 손 마감 - 결제사 화면에서 직접 본 결과를 적는다(서버는 결제사를 부르지 않는다).
+ * 본문의 `confirmedAtProvider: true` 는 호출이 붙인다
+ */
+export type ResolvePaidInput = {
+  /** 결제사 화면에서 본 결제 금액(최소 단위). 주문 금액과 다르면 409 `PAYMENT.MANUAL_AMOUNT_MISMATCH` */
+  paidAmount: number
+  /** 결제사의 결제 번호. 장부에 결제 키가 없으면 필수(없으면 400) */
+  providerPaymentId?: string
+}
+
+/** 결과를 모르는 환불 줄(`PENDING`)을 결제사 화면에서 본 대로 닫는다. `succeeded: true` 면 `providerRefundId` 필수 */
+export type ResolveRefundInput = {
+  succeeded: boolean
+  providerRefundId?: string
+}
+
+/** 결제사 화면에서 직접 한 환불을 장부에 적는다(`origin: PROVIDER` 줄) */
+export type RecordRefundInput = {
+  reasonCode: OperatorRefundReason
+  amount: number
+  providerRefundId: string
+}
+
+/** 손 마감의 종류 - 주문에 붙는 넷과 결과를 모르는 환불 줄(`PENDING`)에 붙는 둘 */
+export type ManualOrderAction = 'paid' | 'unpaid' | 'clearReview' | 'record'
+export type ManualRefundAction = 'refundLanded' | 'refundNotApplied'
+export type ManualAction =
+  | { kind: ManualOrderAction }
+  | { kind: ManualRefundAction; refundId: string }
+
+/** 손 마감 한 번(`useManualResolve` 의 변수) - 확인 창이 채워 넘긴다 */
+export type ManualResolveInput = { orderId: string } & (
+  | ({ kind: 'paid' } & ResolvePaidInput)
+  | { kind: 'unpaid' }
+  | { kind: 'clearReview' }
+  | ({ kind: 'record' } & RecordRefundInput)
+  | { kind: 'refundLanded'; refundId: string; providerRefundId: string }
+  | { kind: 'refundNotApplied'; refundId: string }
+)
 
 /** 수신함 줄의 상태 — 계약 3 「수신함」 */
 export type WebhookEventStatus = 'RECEIVED' | 'PROCESSED' | 'IGNORED' | 'FAILED' | 'DEAD'

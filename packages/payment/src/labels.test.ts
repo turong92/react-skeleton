@@ -280,11 +280,15 @@ describe('the operator words (spec 11.2: 「결제사와 맞추기」, 「확인
     // 줄에 찍히는 코드 - 백엔드 `RefundSettlement` · `RefundLines` · 결제사 코드 없는 확정 거절(`REFUND_DECLINED`)
     expect(Object.keys(a.refundFailure).sort()).toEqual([
       'CHARGEBACK_WARNING',
+      'CHARGEBACK_WARNING_UNSEEN',
+      'LANDED_UNSEEN',
       'LATE_RESULT',
       'NOT_APPLIED',
       'ORDER_REFUNDED',
       'PROVIDER_PENDING',
       'PROVIDER_REJECTED',
+      'REFUNDED_TWICE',
+      'REFUNDED_TWICE_REVIEWED',
       'REFUND_DECLINED',
       'RESULT_MISMATCH',
     ])

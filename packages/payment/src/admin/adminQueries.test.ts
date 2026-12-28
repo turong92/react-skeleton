@@ -13,6 +13,7 @@ import {
   adminRefundRequestsQuery,
   adminWebhookEventsQuery,
   approveRefundMutation,
+  manualResolveMutation,
   refundOrderMutation,
   rejectRefundMutation,
   retryWebhookEventMutation,
@@ -44,6 +45,11 @@ function fakeApi() {
     rejectRefund: record('rejectRefund'),
     syncOrder: record('syncOrder'),
     closeSubscriptionCharge: record('closeSubscriptionCharge'),
+    resolvePaid: record('resolvePaid'),
+    resolveUnpaid: record('resolveUnpaid'),
+    clearRefundReview: record('clearRefundReview'),
+    resolveRefund: record('resolveRefund'),
+    recordRefund: record('recordRefund'),
     listWebhookEvents: record('listWebhookEvents', page),
     retryWebhookEvent: record('retryWebhookEvent'),
   }
@@ -136,6 +142,58 @@ describe('mutations change the ledger, so they refresh the whole payment root (t
     ])
     expect(spy).toHaveBeenCalledTimes(5)
     for (const call of spy.mock.calls) expect(call[0]).toEqual({ queryKey: paymentKeys.all })
+  })
+
+  it('a manual close picks its route by kind and refreshes the root even when it fails (409: another path closed it first)', async () => {
+    const { api, calls } = fakeApi()
+    const client = new QueryClient()
+    const spy = vi.spyOn(client, 'invalidateQueries')
+    const m = manualResolveMutation(api, client)
+    await run(m, client, {
+      orderId: 'ord_1',
+      kind: 'paid',
+      paidAmount: 1000,
+      providerPaymentId: '',
+    })
+    await run(m, client, {
+      orderId: 'ord_1',
+      kind: 'paid',
+      paidAmount: 1000,
+      providerPaymentId: 'p',
+    })
+    await run(m, client, { orderId: 'ord_1', kind: 'unpaid' })
+    await run(m, client, { orderId: 'ord_1', kind: 'clearReview' })
+    await run(m, client, {
+      orderId: 'ord_1',
+      kind: 'record',
+      reasonCode: 'OPERATOR',
+      amount: 300,
+      providerRefundId: 'r_1',
+    })
+    await run(m, client, {
+      orderId: 'ord_1',
+      kind: 'refundLanded',
+      refundId: 'rfd_1',
+      providerRefundId: 'r_2',
+    })
+    await run(m, client, { orderId: 'ord_1', kind: 'refundNotApplied', refundId: 'rfd_1' })
+    expect(calls).toEqual([
+      ['resolvePaid', 'ord_1', { paidAmount: 1000 }],
+      ['resolvePaid', 'ord_1', { paidAmount: 1000, providerPaymentId: 'p' }],
+      ['resolveUnpaid', 'ord_1'],
+      ['clearRefundReview', 'ord_1'],
+      ['recordRefund', 'ord_1', { reasonCode: 'OPERATOR', amount: 300, providerRefundId: 'r_1' }],
+      ['resolveRefund', 'rfd_1', { succeeded: true, providerRefundId: 'r_2' }],
+      ['resolveRefund', 'rfd_1', { succeeded: false }],
+    ])
+    api.resolveUnpaid = async () => {
+      throw new Error('409')
+    }
+    await run(manualResolveMutation(api, client), client, {
+      orderId: 'ord_1',
+      kind: 'unpaid',
+    }).catch(() => undefined)
+    expect(spy).toHaveBeenCalledTimes(8)
   })
 
   it('an approval that fails still refreshes (a 402 or a lost answer may have moved the refund)', async () => {

@@ -17,6 +17,8 @@ describe('refundProblemOf - what a failed refund call tells us about the money',
     expect(refundProblemOf(answered(409, 'PAYMENT.REFUND_IN_PROGRESS'))).toBe('inProgress')
     expect(refundProblemOf(answered(409, 'PAYMENT.REFUND_NOT_ALLOWED'))).toBe('notAllowed')
     expect(refundProblemOf(answered(400, 'PAYMENT.REFUND_AMOUNT_EXCEEDED'))).toBe('amountExceeded')
+    // 화면이 낡았다(그 사이 다른 환불) - 결제사를 부르지 않은 확정 답이라 키를 놓는다
+    expect(refundProblemOf(answered(409, 'PAYMENT.REFUND_STALE_VIEW'))).toBe('amountExceeded')
     expect(refundProblemOf(answered(404, 'PAYMENT.ORDER_NOT_FOUND'))).toBe('otherConfirmed')
   })
 

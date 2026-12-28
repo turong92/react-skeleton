@@ -103,7 +103,8 @@ export function useDirectRefund(
       onConfirm={(input) => {
         onSend?.()
         refund.mutate(
-          { orderId: order.id, ...input },
+          // 화면에 보인 환불 가능액을 함께 - 그 사이 누가 환불했으면 서버가 결제사를 부르지 않고 409 `REFUND_STALE_VIEW`
+          { orderId: order.id, ...input, expectedRefundable: order.refundableAmount },
           {
             onSuccess: () => setOpen(false),
             onError: () => setOpen(true),

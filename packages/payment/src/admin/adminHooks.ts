@@ -12,6 +12,7 @@ import {
   rejectRefundMutation,
   retryWebhookEventMutation,
   closeSubscriptionChargeMutation,
+  manualResolveMutation,
   syncOrderMutation,
 } from './adminQueries'
 import type { AdminOrderListParams, AdminRefundListParams, WebhookEventListParams } from './types'
@@ -82,6 +83,12 @@ export function useSyncOrder(api: PaymentAdminApi) {
 export function useCloseSubscriptionCharge(api: PaymentAdminApi) {
   const client = useQueryClient()
   return useMutation(closeSubscriptionChargeMutation(api, client))
+}
+
+/** 조회 없는 결제사의 손 마감(결제됨 · 결제 안 됨 · 환불 확인 표시 지우기 · 결제사에서 한 환불 적기 · 환불 줄 닫기). 변수는 `ManualResolveDialog` 가 넘기는 `ManualResolveInput` */
+export function useManualResolve(api: PaymentAdminApi) {
+  const client = useQueryClient()
+  return useMutation(manualResolveMutation(api, client))
 }
 
 /** 수신함의 한 줄을 다시 처리한다 */

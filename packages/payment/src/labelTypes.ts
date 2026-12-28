@@ -147,6 +147,37 @@ export type PaymentAdminLabels = {
     events: string
     noEvents: string
   }
+  /** 조회 없는 결제사의 손 마감(결제사 화면에서 본 것을 적는다) - 단추와 확인 창(`ManualResolveDialog`) */
+  manual: {
+    /** 단추 이름 = 창 제목 · 본문 · 확인 단추. 종류는 `ManualOrderAction` · `ManualRefundAction` */
+    actions: Record<
+      'paid' | 'unpaid' | 'clearReview' | 'record' | 'refundLanded' | 'refundNotApplied',
+      { button: string; title: string; body: string; confirm: string }
+    >
+    paidAmount: string
+    /** 칸 아래 - 주문 금액(맞춰 보라고) */
+    paidAmountHint: (amount: string) => string
+    providerPaymentId: string
+    refundAmount: string
+    refundAmountHint: (amount: string) => string
+    providerRefundId: string
+    confirmedAtProvider: string
+    invalidAmount: string
+    loading: string
+    dismiss: string
+    close: string
+    errors: {
+      /** 409 `MANUAL_AMOUNT_MISMATCH` - 적은 금액이 장부와 다르다 */
+      amountMismatch: string
+      /** 409 `ORDER_NOT_CLOSABLE` · `REFUND_NOT_ALLOWED` - 조회되는 결제사 · 이미 닫힘 · 아직 기다릴 때 */
+      notAllowed: string
+      /** 409 `REFUND_IN_PROGRESS` - 열린 환불이 있다 */
+      inProgress: string
+      /** 400 - 빠진 칸(결제 번호 등) */
+      invalid: string
+      other: string
+    }
+  }
   /** 막힌 구독 결제를 「결제 안 됨」으로 닫는 확인 창 */
   closeChargeDialog: {
     title: string

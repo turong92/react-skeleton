@@ -65,7 +65,12 @@ export function refundProblemOf(error: unknown): RefundProblem {
   if (is(PaymentLedgerErrorCodes.REFUND_IN_PROGRESS)) return 'inProgress'
   if (is(PaymentLedgerErrorCodes.REFUND_NOT_ALLOWED)) return 'notAllowed'
   if (is(PaymentLedgerErrorCodes.REFUND_UNSUPPORTED)) return 'unsupported'
-  if (is(PaymentLedgerErrorCodes.REFUND_AMOUNT_EXCEEDED)) return 'amountExceeded'
+  // 화면에 보인 환불 가능액이 장부와 다르다(그 사이 누가 환불했다) - 결제사를 부르지 않았다. 말은 「금액이 바뀌었어요」와 같다
+  if (
+    is(PaymentLedgerErrorCodes.REFUND_AMOUNT_EXCEEDED) ||
+    is(PaymentLedgerErrorCodes.REFUND_STALE_VIEW)
+  )
+    return 'amountExceeded'
   if (is(PaymentLedgerErrorCodes.UNAVAILABLE)) return 'unavailable'
   // 선점 전의 확정 거절 - 이 셋만이다. 그 밖의 `COMMON.*`(429 · 401 · 403 · 5xx …)와 코드 없는 4xx 는 서버가 요청을 보고 답했다는 증거가 아니다(모름)
   if (isErrorCode(error, REJECTED_BEFORE_CLAIM)) return 'invalid'

@@ -11,6 +11,13 @@ export type {
   AdminRefund,
   AdminRefundListParams,
   OperatorRefundInput,
+  ManualAction,
+  ManualOrderAction,
+  ManualRefundAction,
+  ManualResolveInput,
+  RecordRefundInput,
+  ResolvePaidInput,
+  ResolveRefundInput,
   OperatorRefundReason,
   PaymentEvent,
   ReviewReason,
@@ -30,8 +37,10 @@ export {
   useRejectRefund,
   useRetryWebhookEvent,
   useCloseSubscriptionCharge,
+  useManualResolve,
   useSyncOrder,
 } from './adminHooks'
+export { orderManualActions, refundManualActions } from './manualResolve'
 
 // 화면 부품 — 문구는 `labels` prop(`@skeleton/payment` 의 `koPaymentLabels` 의 `admin` 가지 포함 — 한 벌이다)
 export { AdminOrderTable } from './AdminOrderTable'

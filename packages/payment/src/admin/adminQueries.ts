@@ -9,6 +9,7 @@ import type {
   AdminOrderListParams,
   AdminRefundListParams,
   OperatorRefundInput,
+  ManualResolveInput,
   WebhookEventListParams,
 } from './types'
 
@@ -107,6 +108,8 @@ export function refundOrderMutation(api: PaymentAdminApi, client: QueryClient, k
           input.reasonCode,
           input.amount ?? null,
           input.endSubscription ?? true,
+          // 화면에 보인 환불 가능액도 본문이다 - 새로 불러 값이 바뀌면 다른 의도(같은 키로 다른 본문을 보내지 않는다)
+          input.expectedRefundable ?? null,
         ]),
         idempotencyKey,
       )
@@ -174,6 +177,42 @@ export function closeSubscriptionChargeMutation(api: PaymentAdminApi, client: Qu
             confirmedAtProvider: variables.confirmedAtProvider ?? false,
           }),
     // 409 도 다시 읽는다: 그 사이 결제사가 답했거나 다른 길이 끝냈다
+    onSettled: () => invalidateRoot(client),
+  }
+}
+
+/**
+ * 조회 없는 결제사의 손 마감(다섯 경로를 하나로) - 결제사 화면에서 본 것을 적는다. 어느 답이든 뿌리를 새로 읽는다(409 면 그 사이 다른 길이 닫았다).
+ * 「결제사에서 한 환불 적기」는 부를 때마다 새 키다: 같은 결제사 환불 번호를 두 번 적으면 서버가 409 `REFUND_NOT_ALLOWED` 로 막는다
+ */
+export function manualResolveMutation(api: PaymentAdminApi, client: QueryClient) {
+  return {
+    mutationFn: (input: ManualResolveInput): Promise<unknown> => {
+      switch (input.kind) {
+        case 'paid':
+          return api.resolvePaid(input.orderId, {
+            paidAmount: input.paidAmount,
+            ...(input.providerPaymentId ? { providerPaymentId: input.providerPaymentId } : {}),
+          })
+        case 'unpaid':
+          return api.resolveUnpaid(input.orderId)
+        case 'clearReview':
+          return api.clearRefundReview(input.orderId)
+        case 'record':
+          return api.recordRefund(input.orderId, {
+            reasonCode: input.reasonCode,
+            amount: input.amount,
+            providerRefundId: input.providerRefundId,
+          })
+        case 'refundLanded':
+          return api.resolveRefund(input.refundId, {
+            succeeded: true,
+            providerRefundId: input.providerRefundId,
+          })
+        case 'refundNotApplied':
+          return api.resolveRefund(input.refundId, { succeeded: false })
+      }
+    },
     onSettled: () => invalidateRoot(client),
   }
 }

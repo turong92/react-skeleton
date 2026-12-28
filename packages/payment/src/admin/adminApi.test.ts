@@ -93,6 +93,69 @@ describe('createPaymentAdminApi (paths and bodies mirror spec 7, operator routes
     expect(calls[2]?.request?.idempotencyKey).not.toBe(calls[1]?.request?.idempotencyKey)
   })
 
+  it('refundOrder carries expectedRefundable when given (the amount the operator saw as refundable) and never the old name', async () => {
+    const { client, calls } = fakeClient()
+    await createPaymentAdminApi(client).refundOrder(
+      'ord_1',
+      { reasonCode: 'OPERATOR', amount: 500, expectedRefundable: 1000 },
+      { idempotencyKey: 'k-1' },
+    )
+    expect(calls[0]?.request?.json).toEqual({
+      reasonCode: 'OPERATOR',
+      amount: 500,
+      expectedRefundable: 1000,
+    })
+    expect(JSON.stringify(calls[0]?.request?.json)).not.toContain('expectedRemaining')
+  })
+
+  it('manual closes (provider with no lookup) → POST with confirmedAtProvider: true, nothing else invented', async () => {
+    const { client, calls } = fakeClient()
+    const api = createPaymentAdminApi(client)
+    await api.resolvePaid('ord_1', { paidAmount: 1000, providerPaymentId: 'pay_1' })
+    await api.resolvePaid('ord_1', { paidAmount: 1000 })
+    await api.resolveUnpaid('ord_1')
+    await api.clearRefundReview('ord_1')
+    await api.resolveRefund('rfd_1', { succeeded: true, providerRefundId: 'r_1' })
+    await api.resolveRefund('rfd_1', { succeeded: false })
+    await api.recordRefund(
+      'ord_1',
+      { reasonCode: 'OPERATOR', amount: 300, providerRefundId: 'r_2' },
+      { idempotencyKey: 'k-9' },
+    )
+    expect(calls.map((c) => [c.path, c.request?.method, c.request?.json])).toEqual([
+      [
+        '/admin/payments/orders/ord_1/resolve-paid',
+        'POST',
+        { paidAmount: 1000, providerPaymentId: 'pay_1', confirmedAtProvider: true },
+      ],
+      [
+        '/admin/payments/orders/ord_1/resolve-paid',
+        'POST',
+        { paidAmount: 1000, confirmedAtProvider: true },
+      ],
+      ['/admin/payments/orders/ord_1/resolve-unpaid', 'POST', { confirmedAtProvider: true }],
+      ['/admin/payments/orders/ord_1/clear-refund-review', 'POST', { confirmedAtProvider: true }],
+      [
+        '/admin/payments/refunds/rfd_1/resolve',
+        'POST',
+        { succeeded: true, providerRefundId: 'r_1', confirmedAtProvider: true },
+      ],
+      [
+        '/admin/payments/refunds/rfd_1/resolve',
+        'POST',
+        { succeeded: false, confirmedAtProvider: true },
+      ],
+      [
+        '/admin/payments/orders/ord_1/record-refund',
+        'POST',
+        { reasonCode: 'OPERATOR', amount: 300, providerRefundId: 'r_2', confirmedAtProvider: true },
+      ],
+    ])
+    expect(calls[6]?.request?.idempotencyKey).toBe('k-9')
+    await api.recordRefund('ord_1', { reasonCode: 'OPERATOR', amount: 1, providerRefundId: 'r_3' })
+    expect(calls[7]?.request?.idempotencyKey).toMatch(/^fe-/)
+  })
+
   it('a refund and an approval wait 45 s, not the client default 15 s: the server looks the payment up and then refunds (contract 6); a custom wait wins', async () => {
     expect(OPERATOR_REFUND_TIMEOUT_MS).toBe(45_000)
     const { client, calls } = fakeClient()

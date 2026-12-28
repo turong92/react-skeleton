@@ -66,6 +66,8 @@ describe('ledger error codes (HTTP contract, the list of user and operator error
         'ORDER_CLOSE_NEEDS_CONFIRMATION',
         'OPEN_ORDER_EXISTS',
         'ORDER_CONFIRMING',
+        'MANUAL_AMOUNT_MISMATCH',
+        'REFUND_STALE_VIEW',
       ]
         .map((name) => `PAYMENT.${name}`)
         .sort(),

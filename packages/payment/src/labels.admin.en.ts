@@ -226,12 +226,13 @@ export const defaultPaymentAdminLabels: PaymentAdminLabels = {
         'The amount does not match the ledger. Check the amount in the provider dashboard again',
       notAllowed: {
         paid: 'It cannot be closed by hand now. It may be settled already, or the payment number belongs to another payment',
-        unpaid: 'It cannot be closed by hand now. It may be settled already - reload to check',
+        unpaid:
+          'It cannot be closed by hand now. It may be settled already, or the checkout grace time has not passed yet - reload to check',
         clearReview: 'The mark cannot be cleared now. It may be cleared already - reload to check',
         record:
-          'That provider number is already in the ledger. Check the refunds to see whether it was recorded',
+          'That provider number is already in the ledger. Reload and check whether it was recorded or the payment changed meanwhile',
         refundLanded:
-          'It cannot be closed now. The provider answer may still be on its way, or that provider number is already in the ledger',
+          'It cannot be closed now. The provider answer may still be on its way, or that provider number is already in the ledger or this line carries another number - reload to check',
         refundNotApplied: 'It cannot be closed now. The provider answer may still be on its way',
       },
       inProgress: 'A refund is in progress. Settle that refund first',

@@ -5,7 +5,7 @@ import type { DashboardApi } from './api'
 import { cardBody, cardName, isWideCard } from './cards'
 import { EditableCard, EditControls } from './DashboardEditor'
 import { DashboardHeader } from './DashboardHeader'
-import { useDashboard, useDashboardLayout, useDashboardZone } from './hooks'
+import { useDashboard, useDashboardLayout, useDashboardZone, useTargetActions } from './hooks'
 import {
   availableCards,
   dropCard,
@@ -20,7 +20,8 @@ import { MetricTiles, type MetricTilesProps } from './MetricTiles'
 import { RealtimeBadge } from './RealtimeBadge'
 import { RankingDialog } from './RankingDialog'
 import { spanOf, spanProblem, type DashboardPeriod } from './range'
-import type { DashboardRanking, DateSpan } from './types'
+import { TargetDialog } from './TargetDialog'
+import type { DashboardMetric, DashboardRanking, DateSpan } from './types'
 import { readViewMode, writeViewMode, type DashboardViewMode } from './viewMode'
 import styles from './DashboardView.module.css'
 
@@ -41,6 +42,8 @@ export type DashboardViewProps = {
   headerTrailing?: ReactNode
   /** 타일의 `metric.link` 를 그리는 법(라우터 `Link`) */
   renderLink?: MetricTilesProps['renderLink']
+  /** 보는 사람에게 `dashboard.manage` 가 있다(앱이 `/me` 의 권한으로 정한다) - 타일에 「목표」 단추 */
+  canManageTargets?: boolean
 }
 
 const RETURNING_KEY = 'ga.returning'
@@ -83,7 +86,10 @@ function DashboardBody({
   realtime = true,
   layoutKey,
   renderLink,
+  canManageTargets = false,
 }: DashboardViewProps & { zone: string }) {
+  const [targeting, setTargeting] = useState<DashboardMetric | null>(null)
+  const targetActions = useTargetActions(api)
   const [period, setPeriod] = useState<DashboardPeriod>(initialPeriod)
   const [compare, setCompare] = useState(true)
   const today = todayInZone(zone)
@@ -274,6 +280,8 @@ function DashboardBody({
           hiddenKeys={hiddenKeys}
           onToggle={(key) => setDraftHidden((list) => toggleHidden(list, key))}
           renderLink={renderLink}
+          canManageTargets={canManageTargets}
+          onEditTarget={setTargeting}
         />
         {detail && metric && (
           <MetricChart
@@ -327,6 +335,13 @@ function DashboardBody({
         locale={locale}
         labels={labels}
         onClose={() => setOpened(null)}
+      />
+      <TargetDialog
+        metric={targeting}
+        onClose={() => setTargeting(null)}
+        onSave={(metricKey, input) => targetActions.save({ metricKey, input })}
+        onRemove={targetActions.remove}
+        labels={labels}
       />
     </div>
   )

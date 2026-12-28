@@ -78,7 +78,9 @@ export const WithTarget: Story = {
     await expect(
       canvas.getByRole('button', { name: 'Change the target for Signed up' }),
     ).toBeInTheDocument()
-    await expect(canvas.getByRole('button', { name: 'Set a target for Visits' })).toBeInTheDocument()
+    await expect(
+      canvas.getByRole('button', { name: 'Set a target for Visits' }),
+    ).toBeInTheDocument()
     await expect(canvas.queryByRole('button', { name: /target for Active users/ })).toBeNull()
   },
 }

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — 대시보드 목표선 (2026-12-29)
+
+- `@skeleton/dashboard`: 타일의 `target`(하루 목표 × 기간 일수)으로 「목표 대비 n%」 진도 막대와 추이의 점선 계단 목표선(범례 · 툴팁). `DashboardView` 새 prop `canManageTargets`(앱이 `/me` 의 `dashboard.manage` 로) → `canSetTarget` 타일에 「목표」 단추 → 하루 목표 대화상자(돈은 큰 단위로 받아 최소 단위로, 「지우기」). API `targets` · `saveTarget` · `deleteTarget`, 훅 `useTargetActions`(성공하면 개요 무효화). 400 `DASHBOARD.TARGET_INVALID` 는 칸 오류, 그 밖은 위쪽 안내.
+- `@skeleton/api-client` `ErrorCodes`: `DASHBOARD_TARGETS_UNAVAILABLE` · `DASHBOARD_TARGET_INVALID`.
+- **새 필수 문구 키**: `DashboardLabels.target`(문구를 통째로 만드는 앱은 채워야 한다).
+- `@skeleton/ui`: 금액 입력 도우미 `fractionDigits` · `minorToInput` · `parseAmountInput`(`@skeleton/payment/admin` 안에 있던 것을 옮김 - payment 와 dashboard 가 같이 쓴다).
+
 ### Added — 대시보드 요약 / 상세 보기 · 인쇄 (2026-12-29)
 
 - `@skeleton/dashboard`: 헤더에 「요약」(헤더 + 타일 줄만) · 「상세」(기본) 고르기 - 브라우저에 `layoutKey` 별로 남는다. 「인쇄」 단추(`window.print()`, 「PDF 로 저장」)와 `@media print`(단추 · 탭 숨김, 기간 · 기준 시각 한 줄, 카드 안 자름, 타일 3열, 인쇄하는 동안 대시보드만 밝은 테마). `@skeleton/ui` `AdminShell` 은 종이에서 메뉴 · 윗줄을 뺀다. **새 필수 문구 키**: `view` · `print`(`DashboardLabels` 를 통째로 만든 앱).

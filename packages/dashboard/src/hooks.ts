@@ -2,7 +2,7 @@ import { ApiRequestError, ErrorCodes } from '@skeleton/api-client'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { DashboardApi } from './api'
 import { DEFAULT_LAYOUT, parseLayout } from './layout'
-import type { DashboardLayout, DateSpan } from './types'
+import type { DashboardLayout, DashboardTargetInput, DateSpan } from './types'
 
 /** 개요를 다시 가져오는 간격(밀리초) */
 export const DASHBOARD_REFRESH_MS = 60_000
@@ -79,6 +79,24 @@ export function useRealtime(api: DashboardApi, { enabled = true }: { enabled?: b
     retry: false,
     enabled,
   })
+}
+
+/**
+ * 목표 넣기 · 지우기(`dashboard.manage`) - 성공하면 개요를 모두 무효화해 진도 · 목표선이 바로 바뀐다(목표는 모두의 값이라 기간 · 비교와 상관없이).
+ */
+export function useTargetActions(api: DashboardApi) {
+  const client = useQueryClient()
+  const refresh = () => client.invalidateQueries({ queryKey: [...dashboardKeys.all, 'overview'] })
+  const save = useMutation({
+    mutationFn: ({ metricKey, input }: { metricKey: string; input: DashboardTargetInput }) =>
+      api.saveTarget(metricKey, input),
+    onSuccess: refresh,
+  })
+  const remove = useMutation({
+    mutationFn: (metricKey: string) => api.deleteTarget(metricKey),
+    onSuccess: refresh,
+  })
+  return { save: save.mutateAsync, remove: remove.mutateAsync }
 }
 
 /** 화면 설정을 둘 서버 저장소가 없다(`DASHBOARD.LAYOUT_UNAVAILABLE`, 경로 자체가 없어도 404) */

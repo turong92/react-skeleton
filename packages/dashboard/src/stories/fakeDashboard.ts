@@ -434,15 +434,17 @@ export function createFakeDashboardApi(options: FakeDashboardOptions = {}) {
       if (options.targetStore === 'unavailable')
         throw apiError('DASHBOARD.TARGETS_UNAVAILABLE', 404)
       if (options.targetStore === 'rejects') throw apiError('DASHBOARD.TARGET_INVALID', 400)
-      targets = { ...targets, [metricKey]: { perDay: input.perDay, currency: input.currency ?? null } }
+      targets = {
+        ...targets,
+        [metricKey]: { perDay: input.perDay, currency: input.currency ?? null },
+      }
       return line(metricKey, input.perDay, input.currency ?? null)
     },
     deleteTarget: async (metricKey) => {
       calls.targetDeleted.push(metricKey)
       if (options.targetStore === 'unavailable')
         throw apiError('DASHBOARD.TARGETS_UNAVAILABLE', 404)
-      const { [metricKey]: _gone, ...rest } = targets
-      targets = rest
+      targets = Object.fromEntries(Object.entries(targets).filter(([key]) => key !== metricKey))
     },
   }
   return { api, calls }

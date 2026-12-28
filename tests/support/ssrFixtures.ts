@@ -1531,6 +1531,7 @@ export const HOOK_ARGS: Record<string, (ctx: FixtureContext) => unknown[]> = {
   'dashboard#useDashboardLayout': () => [fakeDashboardApi()],
   'dashboard#useDashboardZone': () => [fakeDashboardApi()],
   'dashboard#useRealtime': () => [fakeDashboardApi()],
+  'dashboard#useTargetActions': () => [fakeDashboardApi()],
   'dashboard#useRanking': () => [
     fakeDashboardApi(),
     'cloudflare.paths',

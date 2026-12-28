@@ -143,6 +143,27 @@ export const ResetToTheDefaultLayout: Story = {
   },
 }
 
+/** 매출 계단 · 유입 흐름도 · 히트맵을 다 켜면 기본 순서는 계단 → 흐름도 → 순위 → 재방문 → 퍼널 → 히트맵 → 앱 통계 */
+export const AllCardsInTheDefaultOrder: Story = {
+  render: () => <Reopenable options={{ waterfall: true, flow: true }} />,
+  play: async ({ canvas, canvasElement }) => {
+    await canvas.findByRole('heading', { name: 'Visits over time' })
+    await waitFor(() =>
+      expect(cardNames(canvasElement)).toEqual([
+        'Revenue bridge',
+        'Where sign-ups came from',
+        'Traffic',
+        'Pages',
+        'Places and devices',
+        'Returning visitors',
+        'Funnel',
+        'By weekday and hour',
+        'App stats',
+      ]),
+    )
+  },
+}
+
 export const CancelDiscardsTheChanges: Story = {
   render: () => <Reopenable />,
   play: async ({ canvas, canvasElement, userEvent }) => {

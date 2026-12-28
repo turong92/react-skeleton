@@ -76,9 +76,10 @@ describe('layout', () => {
     })
   })
 
-  it('saves only the card keys the contract names: tiles, chart, funnel, app, returning, waterfall, flow, rankings.<group>', () => {
+  it('saves only the card keys the contract names: tiles, chart, funnel, app, returning, waterfall, flow, heatmap, rankings.<group>', () => {
     const available = availableCards(
       ['traffic', 'pages', 'geo', 'sales', 'app'],
+      true,
       true,
       true,
       true,
@@ -87,7 +88,7 @@ describe('layout', () => {
     const { order } = layoutToSave(orderedCards(available, []), [])
     expect(
       order.every((key) =>
-        /^(tiles|chart|funnel|app|returning|waterfall|flow|rankings\.[^.]+)$/.test(key),
+        /^(tiles|chart|funnel|app|returning|waterfall|flow|heatmap|rankings\.[^.]+)$/.test(key),
       ),
     ).toBe(true)
     expect(order).toEqual([
@@ -101,6 +102,7 @@ describe('layout', () => {
       'rankings.sales',
       'returning',
       'funnel',
+      'heatmap',
       'app',
     ])
   })

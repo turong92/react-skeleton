@@ -1,6 +1,6 @@
 import type { DashboardLayout } from './types'
 
-/** 화면 설정의 카드 키: `waterfall`(매출 계단) · `flow`(유입 흐름도) · 묶음 순위 `rankings.<group>` · `returning`(재방문율) · `funnel` · `app`(앱 통계). 맨 위 타일 줄 `tiles` 와 그래프 `chart` 는 늘 맨 앞에 있고 옮기지 않는다 */
+/** 화면 설정의 카드 키: `waterfall`(매출 계단) · `flow`(유입 흐름도) · 묶음 순위 `rankings.<group>` · `returning`(재방문율) · `funnel` · `heatmap`(요일 × 시간) · `app`(앱 통계). 맨 위 타일 줄 `tiles` 와 그래프 `chart` 는 늘 맨 앞에 있고 옮기지 않는다 */
 export const FIXED_CARDS = ['tiles', 'chart'] as const
 
 export const DEFAULT_LAYOUT: DashboardLayout = { hidden: [], order: [] }

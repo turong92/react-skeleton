@@ -4,6 +4,7 @@ import type { DashboardLabels } from '../labels'
 import type { DashboardFlow, DashboardFlowNode } from '../types'
 import { bandPath, flowLayout, spreadLabels } from './flow'
 import styles from './FlowDiagram.module.css'
+import { TableView } from './TableView'
 
 export type FlowDiagramProps = {
   flow: DashboardFlow
@@ -117,30 +118,26 @@ export function FlowDiagram({ flow, labels, locale }: FlowDiagramProps) {
         </div>
         {side(right, styles.right)}
       </div>
-      <details className={styles.table}>
-        <summary>{labels.flow.table}</summary>
-        <table>
-          <caption className={styles.caption}>{labels.flow.chart}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{labels.flow.source}</th>
-              <th scope="col">{labels.flow.reached}</th>
-              <th scope="col">{labels.flow.people}</th>
-              <th scope="col">{labels.flow.share}</th>
+      <TableView summary={labels.flow.table} caption={labels.flow.chart}>
+        <thead>
+          <tr>
+            <th scope="col">{labels.flow.source}</th>
+            <th scope="col">{labels.flow.reached}</th>
+            <th scope="col">{labels.flow.people}</th>
+            <th scope="col">{labels.flow.share}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ band, from, to, count, rate }) => (
+            <tr key={`${band.from}>${band.to}`}>
+              <td>{from}</td>
+              <td>{to}</td>
+              <td>{count}</td>
+              <td>{rate}</td>
             </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ band, from, to, count, rate }) => (
-              <tr key={`${band.from}>${band.to}`}>
-                <td>{from}</td>
-                <td>{to}</td>
-                <td>{count}</td>
-                <td>{rate}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
+          ))}
+        </tbody>
+      </TableView>
     </figure>
   )
 }

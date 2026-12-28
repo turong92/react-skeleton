@@ -101,41 +101,6 @@
   outline-offset: 2px;
 }
 
-.table summary {
-  cursor: pointer;
-  color: var(--text);
-  font-size: var(--font-size-small);
-}
-
-.table table {
-  width: 100%;
-  margin-top: var(--space-sm);
-  border-collapse: collapse;
-  font-size: var(--font-size-small);
-}
-
-.table th,
-.table td {
-  padding: var(--space-xs) 0;
-  border-top: 1px solid var(--border);
-  text-align: left;
-  font-weight: inherit;
-}
-
-.table thead th {
-  color: var(--text-muted);
-  font-size: var(--font-size-caption);
-  font-weight: 700;
-}
-
-.caption {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-}
-
 @media (max-width: 699px) {
   .body {
     grid-template-columns: minmax(4rem, 6rem) 1fr minmax(4rem, 6rem);

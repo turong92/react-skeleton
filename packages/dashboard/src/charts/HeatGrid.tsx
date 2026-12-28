@@ -3,6 +3,7 @@ import { formatCount } from '../format'
 import type { DashboardLabels } from '../labels'
 import { HEAT_LEVELS, heatAverages, heatLevel, weekdayNames } from './heat'
 import styles from './HeatGrid.module.css'
+import { TableView } from './TableView'
 
 export type HeatGridProps = {
   /** 7 × 24 합(행 0 = 월요일) - 없으면(받는 중) 툴팁 · 표 없이 빈 틀만 */
@@ -91,32 +92,28 @@ export function HeatGrid({ totals, hours, caption, locale, labels }: HeatGridPro
         <span>{labels.heatmap.more}</span>
       </div>
       {filled && (
-        <details className={styles.table}>
-          <summary>{labels.heatmap.table}</summary>
-          <table>
-            <caption className={styles.srOnly}>{caption}</caption>
-            <thead>
-              <tr>
-                <td />
-                {days.map((day) => (
-                  <th key={day} scope="col">
-                    {day}
-                  </th>
+        <TableView summary={labels.heatmap.table} caption={caption}>
+          <thead>
+            <tr>
+              <td />
+              {days.map((day) => (
+                <th key={day} scope="col">
+                  {day}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {HOURS.map((h) => (
+              <tr key={h}>
+                <th scope="row">{labels.heatmap.hour(h)}</th>
+                {averages.map((row, d) => (
+                  <td key={d}>{text(row[h])}</td>
                 ))}
               </tr>
-            </thead>
-            <tbody>
-              {HOURS.map((h) => (
-                <tr key={h}>
-                  <th scope="row">{labels.heatmap.hour(h)}</th>
-                  {averages.map((row, d) => (
-                    <td key={d}>{text(row[h])}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
+            ))}
+          </tbody>
+        </TableView>
       )}
     </div>
   )

@@ -1,0 +1,38 @@
+/* 「표로 보기」 - 히트맵 · 흐름도 카드가 같이 쓴다 */
+.table summary {
+  cursor: pointer;
+  color: var(--text);
+  font-size: var(--font-size-small);
+}
+
+.table table {
+  width: 100%;
+  margin-top: var(--space-sm);
+  border-collapse: collapse;
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--space-xs) 0;
+  border-top: 1px solid var(--border);
+  text-align: left;
+  font-weight: inherit;
+}
+
+.table thead th {
+  color: var(--text-muted);
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+}
+
+/* 눈에는 숨기고 화면 읽기에는 남긴다 */
+.caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,7 +1,8 @@
-import { Button, DateRangePicker, type DateRange } from '@skeleton/ui'
+import { Button, ChoiceGroup, DateRangePicker, type DateRange } from '@skeleton/ui'
 import type { ReactNode } from 'react'
 import type { DashboardLabels } from './labels'
 import { DASHBOARD_PERIODS, type DashboardPeriod } from './range'
+import { DASHBOARD_VIEW_MODES, parseViewMode, type DashboardViewMode } from './viewMode'
 import styles from './DashboardHeader.module.css'
 
 export type DashboardHeaderProps = {
@@ -21,6 +22,11 @@ export type DashboardHeaderProps = {
   zone: string
   locale?: string
   labels: DashboardLabels
+  /** 요약 / 상세 고르기 - 둘 다 주면 보인다 */
+  viewMode?: DashboardViewMode
+  onViewMode?: (mode: DashboardViewMode) => void
+  /** 「인쇄」 단추 - 주면 보인다(보통 `window.print()`) */
+  onPrint?: () => void
   /** 오른쪽 끝 자리 - 지금 N명, 편집 단추 같은 것이 들어온다 */
   trailing?: ReactNode
 }
@@ -40,6 +46,9 @@ export function DashboardHeader({
   zone,
   locale,
   labels,
+  viewMode,
+  onViewMode,
+  onPrint,
   trailing,
 }: DashboardHeaderProps) {
   const complete = customDraft.start !== '' && customDraft.end !== ''
@@ -73,6 +82,20 @@ export function DashboardHeader({
             <span aria-hidden="true">{compare ? '✓' : '+'}</span>
             {labels.compare}
           </Button>
+          {viewMode && onViewMode && (
+            <ChoiceGroup
+              variant="segmented"
+              aria-label={labels.view.group}
+              options={DASHBOARD_VIEW_MODES.map((value) => ({ value, label: labels.view[value] }))}
+              value={viewMode}
+              onChange={(value) => onViewMode(parseViewMode(value))}
+            />
+          )}
+          {onPrint && (
+            <Button size="sm" variant="secondary" onClick={onPrint}>
+              {labels.print.button}
+            </Button>
+          )}
           {trailing}
         </div>
       </div>

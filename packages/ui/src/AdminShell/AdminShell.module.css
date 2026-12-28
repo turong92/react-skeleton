@@ -173,3 +173,22 @@
     padding: var(--space-lg);
   }
 }
+
+/* 종이(인쇄 · PDF 로 저장): 메뉴 · 윗줄을 빼고 본문만 */
+@media print {
+  .shell {
+    display: block;
+    min-height: auto;
+  }
+
+  .rail,
+  .head,
+  .head[data-empty],
+  .drawerMenu {
+    display: none;
+  }
+
+  .content {
+    padding: 0;
+  }
+}

@@ -68,6 +68,13 @@ export type DashboardLabels = {
     tooLarge: string
   }
   app: { title: string; badge: string }
+  /** 요약(헤더 + 타일 줄만) / 상세(전부) 고르기 */
+  view: { group: string; summary: string; detail: string }
+  print: {
+    button: string
+    /** 종이에만 나오는 한 줄 - 기간 글자 · 기준 시각 */
+    asOf: (period: string, at: string) => string
+  }
   returning: { title: string; caption: string; returning: string; first: string }
   edit: {
     edit: string
@@ -172,6 +179,8 @@ export const defaultDashboardLabels: DashboardLabels = {
     tooLarge: 'The period is too long to count the funnel - shorten the period',
   },
   app: { title: 'App stats', badge: 'Added by the app' },
+  view: { group: 'View', summary: 'Summary', detail: 'Detail' },
+  print: { button: 'Print', asOf: (period, at) => `${period} · as of ${at}` },
   returning: {
     title: 'Returning visitors',
     caption: 'Share of people who came back in this period',
@@ -270,6 +279,8 @@ export const koDashboardLabels: DashboardLabels = {
     tooLarge: '기간이 너무 길어 퍼널을 셀 수 없습니다 - 기간을 줄여 주세요',
   },
   app: { title: '앱 통계', badge: '앱이 붙임' },
+  view: { group: '보기', summary: '요약', detail: '상세' },
+  print: { button: '인쇄', asOf: (period, at) => `${period} · ${at} 기준` },
   returning: {
     title: '재방문율',
     caption: '기간 내 다시 찾아온 비율',

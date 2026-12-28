@@ -17,3 +17,10 @@
 .action {
   margin-left: auto;
 }
+
+/* 종이에서는 누르는 자리(전체 보기)가 쓸모없다 */
+@media print {
+  .action {
+    display: none;
+  }
+}

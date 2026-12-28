@@ -31,5 +31,7 @@ const api = createDashboardApi(apiClient) // 기본 경로 /admin/dashboard
 - 출처 상태: `OK` 외(`NOT_CONNECTED` · `NO_HISTORY` · `ERROR`)는 그 타일 · 탭만 안내로 바뀐다. 직전 값이 없는 지표(활성 이용자)는 「비교 불가」.
 - 돈은 통화의 최소 단위 정수, `PERCENT` 는 100분의 1 퍼센트로 가정(`format.ts`).
 - **편집 모드**: 헤더 「편집」 → 타일 · 카드를 스위치로 끄고, 카드는 ▲▼(폰에서도) 또는 끌어서(넓은 화면) 순서를 바꾸고, 「완료」로 저장한다(`useDashboardLayout`). 서버(`GET/PUT /admin/dashboard/layout`, 계정별)에 저장하고, 저장소가 없으면(404 `DASHBOARD.LAYOUT_UNAVAILABLE`) 브라우저 `localStorage` 에 둔다 - `layoutKey`(보통 계정 id)가 키에 들어간다. 저장 모양 `{ hidden: [타일 키 · 카드 키], order: ['tiles', 'chart', 'rankings.traffic', …, 'funnel', 'app'] }`.
+- **요약 / 상세**: 헤더의 「보기」에서 「요약」(헤더 + 타일 줄만) · 「상세」(전부, 기본)를 고른다. 고른 값은 브라우저 `localStorage`(`dashboard-view:<layoutKey>`)에만 - 기기마다 다르고 서버 화면 설정은 그대로다. 개요 질의는 그대로이고 그리지만 않는다.
+- **인쇄 · PDF**: 헤더 「인쇄」는 `window.print()`(브라우저 인쇄 창의 「PDF 로 저장」). Ctrl+P 도 같다. 종이에서는 단추 · 탭 줄 · 「자세히」 · 「전체 보기」를 숨기고 기간 · 기준 시각 한 줄을 남기며, 카드를 쪽 사이에서 자르지 않고 타일은 3열이다. 지금 보기(요약/상세)를 그대로 찍는다. 인쇄하는 동안만 대시보드 뿌리에 `data-theme="light"`(다크에서도 종이는 밝게, `<html>` · 사용자 설정은 그대로). `@skeleton/ui` `AdminShell` 도 종이에서 메뉴 · 윗줄을 뺀다.
 - 앱 통계: 묶음 `app` 의 순위는 `AppStatsCard`(「앱이 붙임」 배지)로 그려진다.
 - 스토리: `DashboardView.stories.tsx`(정본 사용법 + 키 없음 · 로딩 · 실패 · 폰 너비).

@@ -175,3 +175,19 @@
   font-weight: 650;
   background: var(--surface-alt);
 }
+
+/* 종이: 타일 3열(종이 폭이 좁아 위의 폭 규칙이 걸려도 이기게 맨 뒤에), 「자세히」 링크는 숨김 */
+@media print {
+  .tiles,
+  .tiles[data-count] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cell:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  .link {
+    display: none;
+  }
+}

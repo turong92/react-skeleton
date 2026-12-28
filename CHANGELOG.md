@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — 대시보드 요약 / 상세 보기 · 인쇄 (2026-12-29)
+
+- `@skeleton/dashboard`: 헤더에 「요약」(헤더 + 타일 줄만) · 「상세」(기본) 고르기 - 브라우저에 `layoutKey` 별로 남는다. 「인쇄」 단추(`window.print()`, 「PDF 로 저장」)와 `@media print`(단추 · 탭 숨김, 기간 · 기준 시각 한 줄, 카드 안 자름, 타일 3열, 인쇄하는 동안 대시보드만 밝은 테마). `@skeleton/ui` `AdminShell` 은 종이에서 메뉴 · 윗줄을 뺀다. **새 필수 문구 키**: `view` · `print`(`DashboardLabels` 를 통째로 만든 앱).
+
 ### Added — 운영자 손 마감 (2026-12-28)
 
 - `@skeleton/payment/admin`: 결제사에 물어볼 수 없는 결제를 결제사 화면에서 본 대로 마감하는 다섯 경로(`resolvePaid` · `resolveUnpaid` · `clearRefundReview` · `recordRefund` · `resolveRefund`, 본문에 늘 `confirmedAtProvider: true`)와 `useManualResolve`, 단추 규칙 `orderManualActions` · `refundManualActions`.

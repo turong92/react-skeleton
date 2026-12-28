@@ -2,6 +2,7 @@ import type { DashboardApi } from '../api'
 import { ApiRequestError } from '@skeleton/api-client'
 import type {
   DashboardAmount,
+  DashboardHeatmap,
   DashboardLayout,
   DashboardMetric,
   DashboardOverview,
@@ -13,6 +14,7 @@ import type {
   DashboardWaterfallCurrency,
   DashboardWaterfallPart,
   DashboardWaterfallStep,
+  DashboardTargetInput,
 } from '../types'
 
 /** 스토리 · 시험용 가짜 대시보드 API - 메모리 안의 숫자(7일, 서울 시간대, 일 단위) */
@@ -56,6 +58,14 @@ export type FakeDashboardOptions = {
   waterfall?: boolean
   /** true 면 개요에 유입 흐름도가 있다(`fakeFlow()`) */
   flow?: boolean
+  /** 처음부터 들어 있는 목표(기본 없음) */
+  targets?: FakeTargets
+  /** `unavailable` 이면 목표 저장소가 없다(404), `rejects` 면 저장이 400 `DASHBOARD.TARGET_INVALID` */
+  targetStore?: 'server' | 'unavailable' | 'rejects'
+  /** true 면 매출 타일이 `value: []`(설정 통화 없음 · 결제 0건 · 목표 없음 - 서버도 통화를 모른다) */
+  noRevenue?: boolean
+  /** 히트맵 판의 상태(기본 `OK`, 아니면 0 판) */
+  heatmapStatus?: DashboardStatus
 }
 
 const bridge = (
@@ -124,6 +134,46 @@ export function fakeWaterfall(
   }
 }
 
+/** 히트맵을 내는(`hourly`) 타일 → 한 시간 평균의 크기 */
+const HEAT_BASE: Record<string, number> = {
+  'cloudflare.visits': 70,
+  'cloudflare.pageviews': 180,
+  'account.signed-up': 1,
+  'payment.paid-count': 0.6,
+}
+
+/** 서버처럼 기간의 날마다 그 요일 행에 시간 칸 하나씩 - 낮 · 저녁에 많고 주말엔 적다 */
+export function fakeHeatmap(
+  key: string,
+  span: { from: string; to: string },
+  status: DashboardStatus = 'OK',
+): DashboardHeatmap {
+  const zeros = () => Array.from({ length: 7 }, () => Array<number>(24).fill(0))
+  const totals = zeros()
+  const hours = zeros()
+  if (status === 'OK') {
+    const [fy, fm, fd] = span.from.split('-').map(Number)
+    const [ty, tm, td] = span.to.split('-').map(Number)
+    const base = HEAT_BASE[key] ?? 1
+    for (let t = Date.UTC(fy, fm - 1, fd); t <= Date.UTC(ty, tm - 1, td); t += 86_400_000) {
+      const d = (new Date(t).getUTCDay() + 6) % 7 // 월요일 = 0
+      for (let h = 0; h < 24; h++) {
+        const shape = Math.max(0, Math.sin(((h - 6) / 24) * 2 * Math.PI)) + (h === 21 ? 0.6 : 0)
+        totals[d][h] += Math.round(base * shape * (d >= 5 ? 0.6 : 1) * 10) / 10
+        hours[d][h] += 1
+      }
+    }
+  }
+  return {
+    metric: key,
+    zone: 'Asia/Seoul',
+    status,
+    freshness: status === 'OK' ? { kind: 'LIVE', asOf: ASOF } : null,
+    totals,
+    hours,
+  }
+}
+
 function metric(
   over: Partial<DashboardMetric> & Pick<DashboardMetric, 'key' | 'label' | 'unit' | 'source'>,
 ): DashboardMetric {
@@ -135,7 +185,29 @@ function metric(
     series: null,
     previousSeries: null,
     link: null,
+    // 칸 합 = 기간 값인 타일만 목표를 넣는다(서버 `additive`) - 서로 다른 사람 수(활성 이용자)는 아니다
+    canSetTarget: over.key !== 'auth-session.active',
+    hourly: over.key in HEAT_BASE,
+    target: null,
     ...over,
+  }
+}
+
+/** 저장된 하루 목표 - 지표 키 → 값(돈은 최소 단위 + 통화) */
+export type FakeTargets = Record<string, { perDay: number; currency: string | null }>
+
+/** 서버처럼 기간 목표 = 하루 × 7일, 칸 목표 = 하루. 돈은 첫 통화가 목표 통화일 때만 */
+function withTarget(m: DashboardMetric, targets: FakeTargets): DashboardMetric {
+  const stored = targets[m.key]
+  if (!stored || !m.canSetTarget) return m
+  if (m.unit === 'MONEY' && m.value?.[0]?.currency !== stored.currency) return m
+  return {
+    ...m,
+    target: {
+      perDay: stored.perDay,
+      value: { amount: stored.perDay * DAYS.length, currency: stored.currency },
+      series: DAYS.map((day) => ({ at: at(day), value: stored.perDay })),
+    },
   }
 }
 
@@ -202,9 +274,11 @@ export function fakeOverview({
   funnelStatus = 'OK',
   waterfall = false,
   flow = false,
+  targets = {},
+  noRevenue = false,
 }: Pick<
   FakeDashboardOptions,
-  'connected' | 'funnelStatus' | 'waterfall' | 'flow'
+  'connected' | 'funnelStatus' | 'waterfall' | 'flow' | 'targets' | 'noRevenue'
 > = {}): DashboardOverview {
   const external: DashboardStatus = connected ? 'OK' : 'NOT_CONNECTED'
   const daily = connected ? { kind: 'DAILY' as const, asOf: ASOF } : null
@@ -382,7 +456,13 @@ export function fakeOverview({
   return {
     range: { from: '2026-10-20', to: '2026-10-26', zone: 'Asia/Seoul', interval: 'DAY' },
     previous: { from: '2026-10-13', to: '2026-10-19' },
-    metrics,
+    metrics: metrics
+      .map((m) =>
+        noRevenue && m.key === 'payment.net-revenue'
+          ? { ...m, value: [], previousValue: [], series: [], previousSeries: [] }
+          : m,
+      )
+      .map((m) => withTarget(m, targets)),
     rankings,
     funnel: {
       status: funnelStatus,
@@ -402,6 +482,14 @@ export function fakeOverview({
     flow: flow ? fakeFlow() : null,
   }
 }
+
+const apiError = (code: string, status: number) =>
+  new ApiRequestError(
+    { code, title: code, status, timestamp: '2026-10-26T00:00:00Z' },
+    'trace',
+    'span',
+    '00-trace-span-01',
+  )
 
 const layoutUnavailable = () =>
   new ApiRequestError(
@@ -424,15 +512,26 @@ export function createFakeDashboardApi(options: FakeDashboardOptions = {}) {
     overview: [] as { from: string | null; to: string | null; compare: boolean }[],
     ranking: [] as string[],
     layoutSaved: [] as DashboardLayout[],
+    targetSaved: [] as ({ metricKey: string } & DashboardTargetInput)[],
+    targetDeleted: [] as string[],
+    heatmap: [] as string[],
   }
   let layout: DashboardLayout = { hidden: [], order: [] }
+  let targets: FakeTargets = options.targets ?? {}
+  const line = (metricKey: string, perDay: number, currency: string | null) => ({
+    metricKey,
+    perDay,
+    currency,
+    updatedBy: 'acc_1',
+    updatedAt: ASOF,
+  })
   const wait = () => new Promise<void>((resolve) => setTimeout(resolve, options.delayMs ?? 0))
   const api: DashboardApi = {
     overview: async (span, compare) => {
       calls.overview.push({ from: span?.from ?? null, to: span?.to ?? null, compare })
       await wait()
       if (options.failing) throw notFound()
-      const overview = fakeOverview(options)
+      const overview = fakeOverview({ ...options, targets })
       return compare
         ? overview
         : {
@@ -460,6 +559,12 @@ export function createFakeDashboardApi(options: FakeDashboardOptions = {}) {
           ...(found.status === 'OK' ? extra.map(([label, ...values]) => ({ label, values })) : []),
         ],
       }
+    },
+    heatmap: async (key, span) => {
+      calls.heatmap.push(key)
+      await wait()
+      if (!(key in HEAT_BASE)) throw apiError('DASHBOARD.HEATMAP_NOT_FOUND', 404)
+      return fakeHeatmap(key, span, options.heatmapStatus)
     },
     realtime: async () => {
       if (options.realtime === false) throw notFound()
@@ -496,6 +601,28 @@ export function createFakeDashboardApi(options: FakeDashboardOptions = {}) {
       calls.layoutSaved.push(next)
       layout = next
       return layout
+    },
+    targets: async () => {
+      if (options.targetStore === 'unavailable')
+        throw apiError('DASHBOARD.TARGETS_UNAVAILABLE', 404)
+      return Object.entries(targets).map(([metricKey, t]) => line(metricKey, t.perDay, t.currency))
+    },
+    saveTarget: async (metricKey, input) => {
+      calls.targetSaved.push({ metricKey, ...input })
+      if (options.targetStore === 'unavailable')
+        throw apiError('DASHBOARD.TARGETS_UNAVAILABLE', 404)
+      if (options.targetStore === 'rejects') throw apiError('DASHBOARD.TARGET_INVALID', 400)
+      targets = {
+        ...targets,
+        [metricKey]: { perDay: input.perDay, currency: input.currency ?? null },
+      }
+      return line(metricKey, input.perDay, input.currency ?? null)
+    },
+    deleteTarget: async (metricKey) => {
+      calls.targetDeleted.push(metricKey)
+      if (options.targetStore === 'unavailable')
+        throw apiError('DASHBOARD.TARGETS_UNAVAILABLE', 404)
+      targets = Object.fromEntries(Object.entries(targets).filter(([key]) => key !== metricKey))
     },
   }
   return { api, calls }

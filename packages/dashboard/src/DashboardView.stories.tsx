@@ -16,8 +16,10 @@ function Demo({
   korean,
   zone = 'Asia/Seoul',
   onApi,
+  layoutKey,
 }: {
   options?: FakeDashboardOptions
+  layoutKey?: string
   korean?: boolean
   zone?: string
   onApi?: (fake: ReturnType<typeof createFakeDashboardApi>) => void
@@ -36,6 +38,7 @@ function Demo({
         locale={korean ? 'ko-KR' : 'en-US'}
         labels={korean ? koDashboardLabels : undefined}
         subtitle="Acme - operations"
+        layoutKey={layoutKey}
       />
     </WithQuery>
   )
@@ -225,6 +228,62 @@ export const FunnelTooLarge: Story = {
     await expect(within(card).getByText(/too long to count the funnel/)).toBeInTheDocument()
     await expect(within(card).queryByRole('listitem')).toBeNull()
     await expect(canvas.getByRole('article', { name: 'Traffic' })).toBeInTheDocument()
+  },
+}
+
+/** 「요약」은 헤더 + 타일 줄만 - 큰 그래프 · 카드는 그리지 않는다. 고른 값은 브라우저에 남아 다시 열어도 요약이다 */
+export const Summary: Story = {
+  render: () => <Demo layoutKey={summaryKey} />,
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByRole('heading', { name: 'Visits over time' })
+    const view = canvas.getByRole('radiogroup', { name: 'View' })
+    await expect(within(view).getByRole('radio', { name: 'Detail' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
+    await userEvent.click(within(view).getByRole('radio', { name: 'Summary' }))
+    await expect(canvas.getByRole('region', { name: 'Key metrics' })).toBeInTheDocument()
+    // 요약에는 그래프가 없어 타일은 누르는 단추가 아니다(눌러도 바뀌는 게 없다)
+    const tiles = canvas.getByRole('group', { name: 'Key metrics' })
+    await expect(within(tiles).getByText('Visits')).toBeInTheDocument()
+    await expect(within(tiles).queryAllByRole('button', { pressed: false })).toHaveLength(0)
+    await expect(within(tiles).queryAllByRole('button', { pressed: true })).toHaveLength(0)
+    await expect(canvas.queryByRole('heading', { name: 'Visits over time' })).toBeNull()
+    await expect(canvas.queryByRole('article')).toBeNull()
+    await expect(window.localStorage.getItem(`dashboard-view:${summaryKey}`)).toBe('summary')
+    // 되돌려 둔다 - 다음에 이 스토리를 열 때도 「상세」에서 시작
+    await userEvent.click(within(view).getByRole('radio', { name: 'Detail' }))
+    await expect(await canvas.findByRole('article', { name: 'Traffic' })).toBeInTheDocument()
+  },
+}
+
+const summaryKey = 'story-summary'
+
+/** 「인쇄」는 브라우저 인쇄 창(`window.print()`, 「PDF 로 저장」)을 연다. 인쇄하는 동안만 대시보드 뿌리에 `data-theme="light"` - 다크에서도 종이는 밝게 */
+export const Print: Story = {
+  render: () => <Demo />,
+  play: async ({ canvas, userEvent }) => {
+    const title = await canvas.findByRole('heading', { name: 'Admin dashboard' })
+    await canvas.findByRole('heading', { name: 'Visits over time' })
+    const root = title.closest('header')!.parentElement!
+    const original = window.print
+    let printed = 0
+    window.print = () => {
+      printed += 1
+    }
+    try {
+      await userEvent.click(canvas.getByRole('button', { name: 'Print' }))
+      await expect(printed).toBe(1)
+    } finally {
+      window.print = original
+    }
+    await expect(root).not.toHaveAttribute('data-theme')
+    window.dispatchEvent(new Event('beforeprint'))
+    await expect(root).toHaveAttribute('data-theme', 'light')
+    // 종이에는 기간과 기준 시각 한 줄이 남는다(화면에서는 숨는다)
+    await expect(canvas.getByText(/^7 days · as of /)).toBeInTheDocument()
+    window.dispatchEvent(new Event('afterprint'))
+    await expect(root).not.toHaveAttribute('data-theme')
   },
 }
 

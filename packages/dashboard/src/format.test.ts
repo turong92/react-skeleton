@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deltaOf, formatPointLabel, formatValue, regionLabel } from './format'
+import { deltaOf, formatPointLabel, formatValue, regionLabel, targetProgress } from './format'
 import type { DashboardMetric } from './types'
 
 const base: DashboardMetric = {
@@ -14,6 +14,9 @@ const base: DashboardMetric = {
   series: null,
   previousSeries: null,
   link: null,
+  canSetTarget: false,
+  hourly: false,
+  target: null,
 }
 
 describe('deltaOf', () => {
@@ -126,5 +129,46 @@ describe('formatPointLabel', () => {
     expect(formatPointLabel('2026-10-25T15:00:00Z', 'HOUR', 'Asia/Seoul', 'en-US')).toBe('00:00')
     expect(formatPointLabel('2026-10-25T15:00:00Z', 'DAY', 'Asia/Seoul', 'en-US')).toBe('10/26')
     expect(formatPointLabel('2026-10-25T15:00:00Z', 'WEEK', 'Asia/Seoul', 'en-US')).toBe('10/26~')
+  })
+})
+
+describe('targetProgress', () => {
+  const withTarget = (over: Partial<DashboardMetric>): DashboardMetric => ({
+    ...base,
+    canSetTarget: true,
+    target: { perDay: 20, value: { amount: 140, currency: null }, series: null },
+    ...over,
+  })
+
+  it('is the value over the period target', () => {
+    expect(targetProgress(withTarget({ value: [{ amount: 70, currency: null }] }))).toBe(0.5)
+  })
+
+  it('goes past 1 above the target, is 0 at zero and below 0 for a negative net revenue', () => {
+    expect(targetProgress(withTarget({ value: [{ amount: 210, currency: null }] }))).toBe(1.5)
+    expect(targetProgress(withTarget({ value: [{ amount: 0, currency: null }] }))).toBe(0)
+    expect(
+      targetProgress(
+        withTarget({
+          unit: 'MONEY',
+          value: [{ amount: -14_000, currency: 'KRW' }],
+          target: { perDay: 20_000, value: { amount: 140_000, currency: 'KRW' }, series: null },
+        }),
+      ),
+    ).toBe(-0.1)
+  })
+
+  it('is null without a target, without a number, or when the first currency is not the target currency', () => {
+    expect(targetProgress(withTarget({ target: null }))).toBeNull()
+    expect(targetProgress(withTarget({ status: 'ERROR', value: null }))).toBeNull()
+    expect(
+      targetProgress(
+        withTarget({
+          unit: 'MONEY',
+          value: [{ amount: 100, currency: 'USD' }],
+          target: { perDay: 100, value: { amount: 700, currency: 'KRW' }, series: null },
+        }),
+      ),
+    ).toBeNull()
   })
 })

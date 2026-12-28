@@ -190,11 +190,13 @@ export const ErrorCodes = {
   ACCOUNT_ROLE_UNKNOWN: 'ACCOUNT.ROLE_UNKNOWN',
   ACCOUNT_ROLE_ESCALATION: 'ACCOUNT.ROLE_ESCALATION',
 
-  // modules/dashboard — DashboardErrors (kotlin-skeleton docs/dashboard-http-contract.md). RANGE_INVALID 400(날짜 · 366일 초과), RANKING_NOT_FOUND 404, LAYOUT_UNAVAILABLE 404(`dashboard-jdbc` 없음 → 화면 설정은 브라우저 저장), LAYOUT_INVALID 400
+  // modules/dashboard — DashboardErrors (kotlin-skeleton docs/dashboard-http-contract.md). RANGE_INVALID 400(날짜 · 366일 초과), RANKING_NOT_FOUND 404, LAYOUT_UNAVAILABLE 404(`dashboard-jdbc` 없음 → 화면 설정은 브라우저 저장), LAYOUT_INVALID 400, TARGETS_UNAVAILABLE 404(`dashboard-jdbc` 없음 → 목표 없음), TARGET_INVALID 400
   DASHBOARD_RANGE_INVALID: 'DASHBOARD.RANGE_INVALID',
   DASHBOARD_RANKING_NOT_FOUND: 'DASHBOARD.RANKING_NOT_FOUND',
   DASHBOARD_LAYOUT_UNAVAILABLE: 'DASHBOARD.LAYOUT_UNAVAILABLE',
   DASHBOARD_LAYOUT_INVALID: 'DASHBOARD.LAYOUT_INVALID',
+  DASHBOARD_TARGETS_UNAVAILABLE: 'DASHBOARD.TARGETS_UNAVAILABLE',
+  DASHBOARD_TARGET_INVALID: 'DASHBOARD.TARGET_INVALID',
 
   // modules/campaign · coupon · point — 사용자 HTTP (이벤트 · 보상 계획 C-R). 초대 코드 실패의 이유는 data.reason (자기 코드 · 맞초대 · 이미 · 새 계정 아님 · 없는 코드)
   CAMPAIGN_NOT_ACTIVE: 'CAMPAIGN.NOT_ACTIVE',

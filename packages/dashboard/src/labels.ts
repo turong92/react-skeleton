@@ -104,7 +104,60 @@ export type DashboardLabels = {
     tooLarge: string
   }
   app: { title: string; badge: string }
+  /** 요약(헤더 + 타일 줄만) / 상세(전부) 고르기 */
+  view: { group: string; summary: string; detail: string }
+  print: {
+    button: string
+    /** 종이에만 나오는 한 줄 - 기간 글자 · 기준 시각 */
+    asOf: (period: string, at: string) => string
+  }
+  /** 목표 - 타일의 진도 · 「목표」 단추 · 입력 대화상자 · 그래프의 목표선 */
+  target: {
+    /** 타일의 「목표 대비 n%」(`percent` 는 글자로 쓴 퍼센트) */
+    progress: (percent: string) => string
+    /** 진도 막대의 낭독 이름 */
+    progressLabel: (metric: string) => string
+    /** 타일의 단추 - 목표가 없을 때 · 있을 때 */
+    set: (metric: string) => string
+    edit: (metric: string) => string
+    dialogTitle: (metric: string) => string
+    /** 입력칸 이름(돈이면 통화 코드가 온다) */
+    perDay: (currency: string | null) => string
+    hint: string
+    save: string
+    remove: string
+    cancel: string
+    /** 칸 오류 - 0 이하 · 숫자 아님 · 소수 자릿수 넘침 · 서버 400 */
+    invalid: string
+    /** 통화 칸 - 돈 타일인데 통화를 아직 모를 때만(새 앱 · 결제 0건 · 목표 없음) */
+    currency: string
+    /** 통화 칸 오류 - 대문자 세 글자(ISO 4217)가 아님 */
+    currencyInvalid: string
+    failed: string
+    /** 그래프 범례 · 툴팁 */
+    legend: string
+  }
   returning: { title: string; caption: string; returning: string; first: string }
+  /** 요일 × 시간 히트맵 카드 */
+  heatmap: {
+    title: string
+    /** 지표 고르기의 이름 */
+    metric: string
+    /** 표(화면 읽기)의 제목 */
+    caption: (metric: string) => string
+    /** 열 머리 - 0~23 */
+    hour: (hour: number) => string
+    /** 칸 툴팁 - 평균 · 그 칸에 든 시간 수 · 합 */
+    cell: (day: string, hour: string, average: string, hours: number, total: string) => string
+    /** 기간에 없던 칸의 툴팁 */
+    emptyCell: (day: string, hour: string) => string
+    /** 7일보다 짧은 기간 */
+    shortRange: string
+    /** 칸 평균 표를 여는 「표로 보기」(키보드 · 터치 · 화면 읽기로 값을 읽는 길) */
+    table: string
+    fewer: string
+    more: string
+  }
   edit: {
     edit: string
     done: string
@@ -238,11 +291,43 @@ export const defaultDashboardLabels: DashboardLabels = {
     tooLarge: 'The period is too long to draw the flow - shorten the period',
   },
   app: { title: 'App stats', badge: 'Added by the app' },
+  view: { group: 'View', summary: 'Summary', detail: 'Detail' },
+  print: { button: 'Print', asOf: (period, at) => `${period} · as of ${at}` },
+  target: {
+    progress: (percent) => `${percent} of target`,
+    progressLabel: (metric) => `${metric} against its target`,
+    set: (metric) => `Set a target for ${metric}`,
+    edit: (metric) => `Change the target for ${metric}`,
+    dialogTitle: (metric) => `Daily target · ${metric}`,
+    perDay: (currency) => (currency ? `Per day (${currency})` : 'Per day'),
+    hint: 'The period target is this times the days in the period. Everyone sees the same target.',
+    save: 'Save',
+    remove: 'Remove target',
+    cancel: 'Cancel',
+    invalid: 'Enter a number above zero.',
+    currency: 'Currency',
+    currencyInvalid: 'Enter a three letter currency code, like KRW.',
+    failed: 'Could not save the target. Try again.',
+    legend: 'Target',
+  },
   returning: {
     title: 'Returning visitors',
     caption: 'Share of people who came back in this period',
     returning: 'Returning',
     first: 'New',
+  },
+  heatmap: {
+    title: 'By weekday and hour',
+    metric: 'Metric',
+    caption: (metric) => `${metric} - average per hour, by weekday`,
+    hour: (hour) => `${hour}:00`,
+    cell: (day, hour, average, hours, total) =>
+      `${day} ${hour} · average ${average} (${total} over ${hours} ${hours === 1 ? 'hour' : 'hours'})`,
+    emptyCell: (day, hour) => `${day} ${hour} · not in this period`,
+    shortRange: 'Pick 7 days or more to see every weekday',
+    table: 'Show as table',
+    fewer: 'Fewer',
+    more: 'More',
   },
   edit: {
     edit: 'Edit',
@@ -364,11 +449,43 @@ export const koDashboardLabels: DashboardLabels = {
     tooLarge: '기간이 너무 길어 흐름도를 그릴 수 없습니다 - 기간을 줄여 주세요',
   },
   app: { title: '앱 통계', badge: '앱이 붙임' },
+  view: { group: '보기', summary: '요약', detail: '상세' },
+  print: { button: '인쇄', asOf: (period, at) => `${period} · ${at} 기준` },
+  target: {
+    progress: (percent) => `목표의 ${percent}`,
+    progressLabel: (metric) => `${metric} 목표 진도`,
+    set: (metric) => `${metric} 목표 넣기`,
+    edit: (metric) => `${metric} 목표 바꾸기`,
+    dialogTitle: (metric) => `하루 목표 · ${metric}`,
+    perDay: (currency) => (currency ? `하루에 (${currency})` : '하루에'),
+    hint: '기간 목표는 이 값에 기간 일수를 곱한 것이에요. 모든 관리자가 같은 목표를 봐요.',
+    save: '저장',
+    remove: '목표 지우기',
+    cancel: '취소',
+    invalid: '0 보다 큰 숫자를 적어 주세요.',
+    currency: '통화',
+    currencyInvalid: 'KRW 처럼 통화 코드 세 글자를 적어 주세요.',
+    failed: '목표를 저장하지 못했어요. 다시 해 주세요.',
+    legend: '목표',
+  },
   returning: {
     title: '재방문율',
     caption: '기간 내 다시 찾아온 비율',
     returning: '재방문',
     first: '처음 방문',
+  },
+  heatmap: {
+    title: '요일 × 시간',
+    metric: '지표',
+    caption: (metric) => `${metric} - 요일별 시간당 평균`,
+    hour: (hour) => `${hour}시`,
+    cell: (day, hour, average, hours, total) =>
+      `${day} ${hour} · 평균 ${average} (${hours}번 합 ${total})`,
+    emptyCell: (day, hour) => `${day} ${hour} · 기간에 없음`,
+    shortRange: '7일 이상 고르면 요일마다 보입니다',
+    table: '표로 보기',
+    fewer: '적음',
+    more: '많음',
   },
   edit: {
     edit: '편집',

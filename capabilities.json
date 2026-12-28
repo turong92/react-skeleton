@@ -1651,7 +1651,8 @@
         "packages/dashboard/src/charts/FunnelBars.stories.tsx",
         "packages/dashboard/src/WaterfallCard.stories.tsx",
         "packages/dashboard/src/FlowCard.stories.tsx",
-        "packages/dashboard/src/DashboardEditor.stories.tsx"
+        "packages/dashboard/src/DashboardEditor.stories.tsx",
+        "packages/dashboard/src/HeatmapCard.stories.tsx"
       ],
       "docs": ["packages/dashboard/README.md"],
       "entryPoints": [
@@ -1678,6 +1679,8 @@
         "useDashboardLayout",
         "AppStatsCard",
         "FunnelCard",
+        "HeatmapCard",
+        "useHeatmap",
         "EditableCard",
         "EditControls",
         "ReturningCard",

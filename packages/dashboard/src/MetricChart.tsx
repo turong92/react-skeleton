@@ -50,6 +50,8 @@ export function MetricChart({
         <TrendChart
           points={metric.series ?? []}
           previous={compare ? metric.previousSeries : null}
+          target={metric.target?.series}
+          targetLabel={labels.target.legend}
           interval={range.interval}
           zone={range.zone}
           locale={locale}

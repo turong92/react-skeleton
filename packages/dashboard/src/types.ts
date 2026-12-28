@@ -36,7 +36,48 @@ export type DashboardMetric = {
   series: DashboardPoint[] | null
   previousSeries: DashboardPoint[] | null
   link: string | null
+  /** 기간 값 = 칸의 합인 타일(하루 목표 × 일수로 셀 수 있다)만 true - 목표를 넣을 수 있다 */
+  canSetTarget: boolean
+  /** 넣은 목표가 없으면(또는 저장소가 없으면) null */
+  target: DashboardTarget | null
+  /** 요일 × 시간 히트맵(`GET heatmap/{key}`)을 낼 수 있는 타일 - 시각이 찍힌 사건(가입 · 결제 건수 · 쿠폰 사용)과 CF 방문 · 페이지뷰 */
+  hourly: boolean
 }
+
+/**
+ * `GET heatmap/{metricKey}` - 판 둘은 7 × 24(행 0 = 월요일, 열 = 대시보드 시간대의 시). 칸 평균 = `totals ÷ hours`, `hours` 0 은 빈 칸.
+ * `OK` 가 아니면 두 판 모두 0 이고 `freshness` 는 null
+ */
+export type DashboardHeatmap = {
+  metric: string
+  zone: string
+  status: DashboardStatus
+  freshness: DashboardFreshness | null
+  totals: number[][]
+  hours: number[][]
+}
+
+/**
+ * 기간 목표 = 하루 목표(`perDay`) × 기간 일수(「오늘」이 든 기간도 하루 전체로 센다). `series` 는 `series` 와 같은 `at` 의 칸마다 목표,
+ * 시간 간격이면 null. 돈은 최소 단위이고 `value.currency` 가 목표 통화
+ */
+export type DashboardTarget = {
+  perDay: number
+  value: DashboardAmount
+  series: DashboardPoint[] | null
+}
+
+/** 저장된 목표 한 줄(`GET/PUT targets`) - 모두의 값이라 계정별이 아니다 */
+export type DashboardTargetLine = {
+  metricKey: string
+  perDay: number
+  currency: string | null
+  updatedBy: string
+  updatedAt: string
+}
+
+/** `PUT targets/{metricKey}` 본문 - `currency` 는 돈 타일만 */
+export type DashboardTargetInput = { perDay: number; currency?: string }
 
 export type DashboardRanking = {
   key: string

@@ -1,11 +1,19 @@
 import { ErrorCodes, isErrorCode } from '@skeleton/api-client'
-import { Alert, Checkbox, ConfirmDialog, ErrorReference, Field, Input } from '@skeleton/ui'
+import {
+  Alert,
+  Checkbox,
+  ConfirmDialog,
+  ErrorReference,
+  Field,
+  fractionDigits,
+  Input,
+  parseAmountInput,
+} from '@skeleton/ui'
 import { useId, useState } from 'react'
 import { PaymentLedgerErrorCodes, isPaymentLedgerError } from '../errors'
 import { referenceOf } from '../failure'
 import { formatMoney } from '../format'
 import { resolvePaymentLabels, type PaymentLabels, type PaymentLabelsInput } from '../labels'
-import { fractionDigits, parseAmountInput } from './amountInput'
 import styles from './CloseSubscriptionChargeDialog.module.css'
 import type { AdminOrder, ManualAction, ManualResolveInput } from './types'
 

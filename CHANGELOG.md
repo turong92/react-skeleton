@@ -16,6 +16,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `@skeleton/marketing` `createSignupSourceCapture({ consent? }).start()`: 첫 방문의 `utm_source` · `utm_medium` · `utm_campaign` 과 바깥 유입 호스트를 쿠키 `sk_signup_source`(`Path=/` · `SameSite=Lax` · `Secure` · 30일 · 512자 안, 첫 접촉 — 덮지 않음)에 담는다. 백엔드 `account` 의 가입 출처가 가입 때 읽는다. 기본은 동의 없이, `consent` 를 주면 `analytics` 동의 뒤에만(끄면 지운다). 견본 앱이 켜고, 견본 개인정보 처리방침에 수집 항목 · 쿠키 문단을 더했다.
 
+### Added — 대시보드 요일 × 시간 히트맵 (2026-12-29)
+
+- `@skeleton/dashboard`: `HeatmapCard`(화면 설정 카드 키 `heatmap`, 퍼널 뒤) - 개요의 시간별(`hourly`) 타일 하나를 골라 `GET heatmap/{key}` 판의 칸 평균(합 ÷ 시간 수)을 강조색 농도 5단 + 범례로 칠한다. 마우스는 칸 툴팁, 키보드 · 터치 · 화면 읽기는 「표로 보기」(`<details>`)의 평균 표. 받는 동안은 툴팁 없는 빈 틀, `OK` 가 아니면 판 대신 안내, 7일보다 짧으면 한 줄 안내. API `heatmap`, 훅 `useHeatmap`, 타입 `DashboardHeatmap` · 타일 `hourly`.
+- **새 필수 문구 키**: `DashboardLabels.heatmap`(문구를 통째로 만드는 앱은 채워야 한다).
+
+### Added — 대시보드 목표선 (2026-12-29)
+
+- **깨지는 변경**: `createDashboardApi` 가 받는 클라이언트 타입이 넓어졌다(`Pick<ApiClient, 'value'>` → `'value' | 'list' | 'noContent'` — 목표 목록 · 지우기 때문) - 직접 만든 가짜 클라이언트는 `list` · `noContent` 를 더해야 한다.
+- 견본 앱은 `dashboard.manage` 가 있으면 `canManageTargets` 를 켠다. 목표 대화상자는 저장된 목표(`GET targets`, `useSavedTargets`)로 채워 열고, 돈 타일인데 통화를 모르면(새 앱) 통화 칸을 받는다. 요약 보기의 타일은 누를 수 없고, 인쇄하면 「목표」 단추가 숨는다.
+- `@skeleton/dashboard`: 타일의 `target`(하루 목표 × 기간 일수)으로 「목표 대비 n%」 진도 막대와 추이의 점선 계단 목표선(범례 · 툴팁). `DashboardView` 새 prop `canManageTargets`(앱이 `/me` 의 `dashboard.manage` 로) → `canSetTarget` 타일에 「목표」 단추 → 하루 목표 대화상자(돈은 큰 단위로 받아 최소 단위로, 「지우기」). API `targets` · `saveTarget` · `deleteTarget`, 훅 `useTargetActions`(성공하면 개요 무효화). 400 `DASHBOARD.TARGET_INVALID` 는 칸 오류, 그 밖은 위쪽 안내.
+- `@skeleton/api-client` `ErrorCodes`: `DASHBOARD_TARGETS_UNAVAILABLE` · `DASHBOARD_TARGET_INVALID`.
+- **새 필수 문구 키**: `DashboardLabels.target`(문구를 통째로 만드는 앱은 채워야 한다).
+- `@skeleton/ui`: 금액 입력 도우미 `fractionDigits` · `minorToInput` · `parseAmountInput`(`@skeleton/payment/admin` 안에 있던 것을 옮김 - payment 와 dashboard 가 같이 쓴다).
+
+### Added — 대시보드 요약 / 상세 보기 · 인쇄 (2026-12-29)
+
+- `@skeleton/dashboard`: 헤더에 「요약」(헤더 + 타일 줄만) · 「상세」(기본) 고르기 - 브라우저에 `layoutKey` 별로 남는다. 「인쇄」 단추(`window.print()`, 「PDF 로 저장」)와 `@media print`(단추 · 탭 숨김, 기간 · 기준 시각 한 줄, 카드 안 자름, 타일 3열, 인쇄하는 동안 대시보드만 밝은 테마). `@skeleton/ui` `AdminShell` 은 종이에서 메뉴 · 윗줄을 뺀다. **새 필수 문구 키**: `view` · `print`(`DashboardLabels` 를 통째로 만든 앱).
+
 ### Added — 운영자 손 마감 (2026-12-28)
 
 - `@skeleton/payment/admin`: 결제사에 물어볼 수 없는 결제를 결제사 화면에서 본 대로 마감하는 다섯 경로(`resolvePaid` · `resolveUnpaid` · `clearRefundReview` · `recordRefund` · `resolveRefund`, 본문에 늘 `confirmedAtProvider: true`)와 `useManualResolve`, 단추 규칙 `orderManualActions` · `refundManualActions`.

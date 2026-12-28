@@ -104,6 +104,18 @@ export function regionLabel(code: string, locale?: string): string {
   }
 }
 
+/**
+ * 목표 대비 진도(0.5 = 50%) - 첫 값(`value[0]`) ÷ 기간 목표. 100% 를 넘으면 1 보다 크고 순매출이 음수면 0 보다 작다.
+ * 목표 · 숫자가 없거나 첫 통화가 목표 통화와 다르면 null
+ */
+export function targetProgress(metric: DashboardMetric): number | null {
+  const current = metric.value?.[0]
+  const target = metric.target?.value
+  if (metric.status !== 'OK' || !current || !target || target.amount <= 0) return null
+  if (current.currency !== target.currency) return null
+  return current.amount / target.amount
+}
+
 /** 갱신 시각 한 줄 — 짧게(`10/26 14:00`) */
 export function formatAsOf(iso: string, zone: string, locale?: string): string {
   return formatInstant(iso, { zone, locale, dateStyle: 'short', timeStyle: 'short' })

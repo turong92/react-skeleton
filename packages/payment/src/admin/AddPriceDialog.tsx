@@ -1,7 +1,6 @@
-import { Button, Checkbox, Dialog, Field, Input, Select } from '@skeleton/ui'
+import { Button, Checkbox, Dialog, Field, fractionDigits, Input, Select } from '@skeleton/ui'
 import { useId, useState } from 'react'
 import type { CatalogKind } from '../catalogTypes'
-import { fractionDigits } from './amountInput'
 import { resolvePaymentLabels, type PaymentLabelsInput } from '../labels'
 import {
   currencyOf,

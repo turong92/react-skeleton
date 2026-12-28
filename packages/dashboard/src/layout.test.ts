@@ -24,6 +24,13 @@ describe('layout', () => {
       'returning',
       'funnel',
     ])
+    // 히트맵은 퍼널 뒤 · 앱 통계 앞
+    expect(availableCards(['app', 'traffic'], true, false, false, false, true)).toEqual([
+      'rankings.traffic',
+      'funnel',
+      'heatmap',
+      'app',
+    ])
   })
 
   it('puts the sign-up flow right after the revenue bridge', () => {

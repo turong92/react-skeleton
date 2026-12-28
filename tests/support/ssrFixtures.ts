@@ -235,6 +235,9 @@ const noopStorage = { getItem: () => null, setItem: () => {}, removeItem: () => 
 const dashboardRange = { from: '2026-01-01', to: '2026-01-02', zone: 'UTC', interval: 'DAY' }
 const dashboardMetric = {
   key: 'account.signed-up',
+  canSetTarget: false,
+  hourly: false,
+  target: null,
   label: 'Signed up',
   unit: 'PEOPLE',
   source: 'db',
@@ -261,7 +264,11 @@ const dashboardRanking = {
 }
 /** 대답이 끝내 오지 않는 대시보드 API — 서버 렌더는 첫 화면(자리표시)만 그린다 */
 const fakeDashboardApi = () => ({
+  targets: () => new Promise(noop),
+  saveTarget: () => new Promise(noop),
+  deleteTarget: () => new Promise(noop),
   overview: () => new Promise(noop),
+  heatmap: () => new Promise(noop),
   ranking: () => new Promise(noop),
   realtime: () => new Promise(noop),
   layout: () => new Promise(noop),
@@ -1103,6 +1110,14 @@ export const COMPONENT_PROPS: Record<string, (ctx: FixtureContext) => Record<str
     includesToday: false,
     labels: ctx.mod('dashboard').defaultDashboardLabels,
   }),
+  'dashboard#HeatmapCard': (ctx) => ({
+    api: fakeDashboardApi(),
+    span: { from: '2026-01-01', to: '2026-01-07' },
+    metrics: [{ ...dashboardMetric, hourly: true }],
+    zone: 'UTC',
+    includesToday: false,
+    labels: ctx.mod('dashboard').defaultDashboardLabels,
+  }),
   'dashboard#AppStatsCard': (ctx) => ({
     rankings: [dashboardRanking],
     zone: 'UTC',
@@ -1572,9 +1587,16 @@ export const HOOK_ARGS: Record<string, (ctx: FixtureContext) => unknown[]> = {
   'dashboard#useDashboardLayout': () => [fakeDashboardApi()],
   'dashboard#useDashboardZone': () => [fakeDashboardApi()],
   'dashboard#useRealtime': () => [fakeDashboardApi()],
+  'dashboard#useSavedTargets': () => [fakeDashboardApi(), { enabled: false }],
+  'dashboard#useTargetActions': () => [fakeDashboardApi()],
   'dashboard#useRanking': () => [
     fakeDashboardApi(),
     'cloudflare.paths',
+    { from: '2026-01-01', to: '2026-01-02' },
+  ],
+  'dashboard#useHeatmap': () => [
+    fakeDashboardApi(),
+    'cloudflare.visits',
     { from: '2026-01-01', to: '2026-01-02' },
   ],
   'rewards#useCampaigns': () => [fakeRewardsApi()],

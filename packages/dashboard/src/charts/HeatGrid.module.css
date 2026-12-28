@@ -1,0 +1,123 @@
+.wrap {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: var(--font-size-small);
+}
+
+.corner {
+  width: 2.5em;
+}
+
+.hour {
+  overflow: visible;
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-weight: 500;
+  text-align: start;
+}
+
+.day {
+  color: var(--text);
+  font-weight: 600;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.cell {
+  padding: 0;
+}
+
+/* Tooltip 의 감싸개도 칸을 다 채운다 */
+.cell > span {
+  display: flex;
+}
+
+.swatch {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: var(--space-lg);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+.swatch[data-level='empty'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.swatch[data-level='1'] {
+  background: color-mix(in srgb, var(--teal) 20%, var(--surface));
+}
+.swatch[data-level='2'] {
+  background: color-mix(in srgb, var(--teal) 40%, var(--surface));
+}
+.swatch[data-level='3'] {
+  background: color-mix(in srgb, var(--teal) 60%, var(--surface));
+}
+.swatch[data-level='4'] {
+  background: color-mix(in srgb, var(--teal) 80%, var(--surface));
+}
+.swatch[data-level='5'] {
+  background: var(--teal);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.legend .swatch {
+  flex: none;
+  width: var(--space-lg);
+}
+
+/* 「표로 보기」 - 흐름도 카드의 표와 같은 모양 */
+.table summary {
+  cursor: pointer;
+  color: var(--text);
+  font-size: var(--font-size-small);
+}
+
+.table table {
+  width: 100%;
+  margin-top: var(--space-sm);
+  border-collapse: collapse;
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--space-xs) 0;
+  border-top: 1px solid var(--border);
+  text-align: left;
+  font-weight: inherit;
+}
+
+.table thead th {
+  color: var(--text-muted);
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

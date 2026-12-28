@@ -7,6 +7,7 @@ export type {
   DashboardFunnel,
   DashboardFunnelStatus,
   DashboardFunnelStep,
+  DashboardHeatmap,
   DashboardInterval,
   DashboardLayout,
   DashboardMetric,
@@ -17,6 +18,9 @@ export type {
   DashboardRealtime,
   DashboardRow,
   DashboardStatus,
+  DashboardTarget,
+  DashboardTargetInput,
+  DashboardTargetLine,
   DashboardUnit,
   DashboardWaterfall,
   DashboardWaterfallCurrency,
@@ -32,8 +36,11 @@ export {
   useDashboard,
   useDashboardLayout,
   useDashboardZone,
+  useHeatmap,
   useRanking,
   useRealtime,
+  useSavedTargets,
+  useTargetActions,
 } from './hooks'
 export { DASHBOARD_PERIODS, MAX_SPAN_DAYS, addDays, daysIn, spanOf, spanProblem } from './range'
 export type { DashboardPeriod } from './range'
@@ -81,6 +88,8 @@ export { FlowCard } from './FlowCard'
 export type { FlowCardProps } from './FlowCard'
 export { WaterfallCard } from './WaterfallCard'
 export type { WaterfallCardProps } from './WaterfallCard'
+export { HeatmapCard } from './HeatmapCard'
+export type { HeatmapCardProps } from './HeatmapCard'
 export { EditableCard, EditControls } from './DashboardEditor'
 export type { EditableCardProps, EditControlsProps } from './DashboardEditor'
 export {

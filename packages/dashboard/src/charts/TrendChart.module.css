@@ -31,6 +31,11 @@
   border-top: 2px dashed var(--text-muted);
 }
 
+/* 목표 - 직전 기간(긴 점선)과 선 모양으로 가른다: 짧은 점 */
+.swatch[data-line='target'] {
+  border-top: 2px dotted var(--text);
+}
+
 .chart {
   position: relative;
   height: 230px;
@@ -67,6 +72,15 @@
   stroke-width: 1.5;
   stroke-dasharray: 5 4;
   opacity: 0.85;
+}
+
+.target {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-dasharray: 1 2.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
 
 .area {

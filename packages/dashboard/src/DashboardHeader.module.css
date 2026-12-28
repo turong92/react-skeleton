@@ -58,3 +58,11 @@
     width: 100%;
   }
 }
+
+/* 종이: 기간 · 비교 · 보기 · 인쇄 · 지금 N명 · 편집 단추를 숨긴다 - 기간 글자와 기준 시각은 대시보드 쪽 한 줄이 남긴다 */
+@media print {
+  .controls,
+  .custom {
+    display: none;
+  }
+}

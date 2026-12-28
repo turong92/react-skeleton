@@ -58,6 +58,29 @@ export const Hourly: Story = {
   },
 }
 
+/** 목표선 - 칸마다 하루 목표의 점선 계단. 직전 기간 점선과 선 모양이 다르고(짧은 점) 범례 · 툴팁에 「목표」로 나온다 */
+export const TargetLine: Story = {
+  args: {
+    previous: revenue.previousSeries,
+    target: (revenue.series ?? []).map((p) => ({ at: p.at, value: 800_000 })),
+    targetLabel: 'Target',
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText('Target')).toBeInTheDocument()
+    const legend = canvasElement.querySelector('[data-line="target"]')
+    await expect(legend).not.toBeNull()
+    const step = canvasElement.querySelector('path[data-line="target"]')!
+    await expect(step).not.toBeNull()
+    // 계단: 가로(H) · 세로(V) 마디로 그린다
+    await expect(step.getAttribute('d')).toMatch(/H/)
+    // 목표(800,000)가 모든 값보다 크면 그림 맨 위 근처 - 눈금이 목표까지 늘어나 잘리지 않는다
+    const chart = canvasElement.querySelector('svg')!.parentElement!
+    const box = chart.getBoundingClientRect()
+    fireEvent.pointerMove(chart, { clientX: box.left + box.width / 2, clientY: box.top + 10 })
+    await waitFor(() => expect(canvasElement.textContent).toMatch(/Target KRW 800,000/))
+  },
+}
+
 /** 환불이 결제보다 큰 칸(순매출 음수)은 잘리지 않는다 - 바닥이 내려가고 0 기준선이 생긴다 */
 export const NegativeValues: Story = {
   args: {

@@ -2,7 +2,7 @@ import { ApiRequestError, ErrorCodes } from '@skeleton/api-client'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { DashboardApi } from './api'
 import { DEFAULT_LAYOUT, parseLayout } from './layout'
-import type { DashboardLayout, DateSpan } from './types'
+import type { DashboardLayout, DashboardTargetInput, DateSpan } from './types'
 
 /** 개요를 다시 가져오는 간격(밀리초) */
 export const DASHBOARD_REFRESH_MS = 60_000
@@ -15,8 +15,11 @@ export const dashboardKeys = {
   zone: () => [...dashboardKeys.all, 'zone'] as const,
   ranking: (key: string, span: DateSpan) =>
     [...dashboardKeys.all, 'ranking', key, span.from, span.to] as const,
+  heatmap: (key: string, span: DateSpan) =>
+    [...dashboardKeys.all, 'heatmap', key, span.from, span.to] as const,
   realtime: () => [...dashboardKeys.all, 'realtime'] as const,
   layout: () => [...dashboardKeys.all, 'layout'] as const,
+  targets: () => [...dashboardKeys.all, 'targets'] as const,
 }
 
 /**
@@ -53,8 +56,18 @@ export function useRanking(
   })
 }
 
+/** 요일 × 시간 판 하나(`hourly` 타일) - 개요처럼 60초마다 다시 가져온다 */
+export function useHeatmap(api: DashboardApi, key: string, span: DateSpan) {
+  return useQuery({
+    queryKey: dashboardKeys.heatmap(key, span),
+    queryFn: () => api.heatmap(key, span),
+    refetchInterval: DASHBOARD_REFRESH_MS,
+    refetchIntervalInBackground: false,
+  })
+}
+
 /**
- * 대시보드의 시간대 - 「오늘」 · 7일 · 30일은 브라우저가 아니라 서버의 시간대로 센다. 기간 없이 한 번 불러(서버가 오늘 하루로 읽는다)
+ * 대시보드의 시간대 -「오늘」 · 7일 · 30일은 브라우저가 아니라 서버의 시간대로 센다. 기간 없이 한 번 불러(서버가 오늘 하루로 읽는다)
  * 응답의 `range.zone` 을 받아 오래 쓴다. `zone` 을 직접 주면 부르지 않는다.
  */
 export function useDashboardZone(api: DashboardApi, zone?: string) {
@@ -76,6 +89,41 @@ export function useRealtime(api: DashboardApi, { enabled = true }: { enabled?: b
     queryFn: () => api.realtime(),
     refetchInterval: DASHBOARD_REFRESH_MS,
     refetchIntervalInBackground: false,
+    retry: false,
+    enabled,
+  })
+}
+
+/**
+ * 목표 넣기 · 지우기(`dashboard.manage`) - 성공하면 개요를 모두 무효화해 진도 · 목표선이 바로 바뀐다(목표는 모두의 값이라 기간 · 비교와 상관없이).
+ */
+export function useTargetActions(api: DashboardApi) {
+  const client = useQueryClient()
+  const refresh = () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: [...dashboardKeys.all, 'overview'] }),
+      client.invalidateQueries({ queryKey: dashboardKeys.targets() }),
+    ])
+  const save = useMutation({
+    mutationFn: ({ metricKey, input }: { metricKey: string; input: DashboardTargetInput }) =>
+      api.saveTarget(metricKey, input),
+    onSuccess: refresh,
+  })
+  const remove = useMutation({
+    mutationFn: (metricKey: string) => api.deleteTarget(metricKey),
+    onSuccess: refresh,
+  })
+  return { save: save.mutateAsync, remove: remove.mutateAsync }
+}
+
+/**
+ * 저장된 목표 전부(`GET targets`) - 목표 대화상자가 열릴 때만(`enabled`). 개요의 `target` 은 통화가 어긋나면 비어서, 대화상자는 이 줄로 채운다.
+ * 실패(저장소 없음 404 등)는 다시 시도하지 않는다 - 대화상자는 개요의 `target` 으로 돈다.
+ */
+export function useSavedTargets(api: DashboardApi, { enabled }: { enabled: boolean }) {
+  return useQuery({
+    queryKey: dashboardKeys.targets(),
+    queryFn: () => api.targets(),
     retry: false,
     enabled,
   })

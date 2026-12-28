@@ -1,14 +1,17 @@
-import { todayInZone, formatDate } from '@skeleton/time'
+import { todayInZone, formatDate, formatInstant } from '@skeleton/time'
 import { Alert, Button, type DateRange, Skeleton } from '@skeleton/ui'
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DashboardApi } from './api'
-import { AppStatsCard } from './AppStatsCard'
+import { cardBody, cardName, isWideCard } from './cards'
 import { EditableCard, EditControls } from './DashboardEditor'
-import { FunnelCard } from './FunnelCard'
-import { WaterfallCard } from './WaterfallCard'
-import { FlowCard } from './FlowCard'
 import { DashboardHeader } from './DashboardHeader'
-import { useDashboard, useDashboardLayout, useDashboardZone } from './hooks'
+import {
+  useDashboard,
+  useDashboardLayout,
+  useDashboardZone,
+  useSavedTargets,
+  useTargetActions,
+} from './hooks'
 import {
   availableCards,
   dropCard,
@@ -21,11 +24,11 @@ import { defaultDashboardLabels, type DashboardLabels } from './labels'
 import { MetricChart } from './MetricChart'
 import { MetricTiles, type MetricTilesProps } from './MetricTiles'
 import { RealtimeBadge } from './RealtimeBadge'
-import { RankingCard } from './RankingCard'
-import { ReturningCard } from './ReturningCard'
 import { RankingDialog } from './RankingDialog'
 import { spanOf, spanProblem, type DashboardPeriod } from './range'
-import type { DashboardRanking, DateSpan } from './types'
+import { TargetDialog } from './TargetDialog'
+import type { DashboardMetric, DashboardRanking, DateSpan } from './types'
+import { readViewMode, writeViewMode, type DashboardViewMode } from './viewMode'
 import styles from './DashboardView.module.css'
 
 export type DashboardViewProps = {
@@ -45,6 +48,8 @@ export type DashboardViewProps = {
   headerTrailing?: ReactNode
   /** 타일의 `metric.link` 를 그리는 법(라우터 `Link`) */
   renderLink?: MetricTilesProps['renderLink']
+  /** 보는 사람에게 `dashboard.manage` 가 있다(앱이 `/me` 의 권한으로 정한다) - 타일에 「목표」 단추 */
+  canManageTargets?: boolean
 }
 
 const RETURNING_KEY = 'ga.returning'
@@ -87,7 +92,11 @@ function DashboardBody({
   realtime = true,
   layoutKey,
   renderLink,
+  canManageTargets = false,
 }: DashboardViewProps & { zone: string }) {
+  const [targeting, setTargeting] = useState<DashboardMetric | null>(null)
+  const targetActions = useTargetActions(api)
+  const savedTargets = useSavedTargets(api, { enabled: targeting !== null })
   const [period, setPeriod] = useState<DashboardPeriod>(initialPeriod)
   const [compare, setCompare] = useState(true)
   const today = todayInZone(zone)
@@ -100,6 +109,28 @@ function DashboardBody({
   const [draftHidden, setDraftHidden] = useState<string[]>([])
   const [draftOrder, setDraftOrder] = useState<string[]>([])
   const dragging = useRef<string | null>(null)
+  const viewKey = layoutKey ?? 'default'
+  // 처음 그릴 때는 서버 렌더와 같게 「상세」, 브라우저 값은 붙은 뒤에 읽는다
+  const [viewMode, setViewMode] = useState<DashboardViewMode>('detail')
+  useEffect(() => {
+    setViewMode(readViewMode(viewKey)) // eslint-disable-line react-hooks/set-state-in-effect -- 브라우저 저장(외부)은 붙은 뒤에 읽어 서버 렌더와 첫 그림을 맞춘다
+  }, [viewKey])
+  function changeViewMode(mode: DashboardViewMode) {
+    setViewMode(mode)
+    writeViewMode(viewKey, mode)
+  }
+  // 인쇄하는 동안만 뿌리를 밝은 테마로 - 사용자 설정 · <html> 은 건드리지 않는다. Ctrl+P 도 같은 길(beforeprint)
+  const root = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const light = () => root.current?.setAttribute('data-theme', 'light')
+    const restore = () => root.current?.removeAttribute('data-theme')
+    window.addEventListener('beforeprint', light)
+    window.addEventListener('afterprint', restore)
+    return () => {
+      window.removeEventListener('beforeprint', light)
+      window.removeEventListener('afterprint', restore)
+    }
+  }, [])
 
   const span = useMemo(
     () => spanOf(period, zone, applied),
@@ -128,6 +159,7 @@ function DashboardBody({
           returningRanking !== null,
           data.waterfall != null,
           data.flow != null,
+          data.metrics.some((m) => m.hourly),
         )
       : []
   const current = editing
@@ -173,6 +205,9 @@ function DashboardBody({
       zone={zone}
       locale={locale}
       labels={labels}
+      viewMode={viewMode}
+      onViewMode={changeViewMode}
+      onPrint={() => window.print()}
       trailing={
         <>
           {realtime && <RealtimeBadge api={api} locale={locale} labels={labels} />}
@@ -195,7 +230,7 @@ function DashboardBody({
 
   if (!data || !groups || stored.isPending) {
     return (
-      <div className={styles.view}>
+      <div className={styles.view} ref={root}>
         {header}
         {query.isError ? (
           <div className={styles.failed} role="alert">
@@ -215,51 +250,34 @@ function DashboardBody({
   const metric =
     visibleMetrics.find((m) => m.key === selected && !hiddenKeys.has(m.key)) ??
     visibleMetrics.find((m) => !hiddenKeys.has(m.key))
-  const common = { zone: data.range.zone, includesToday, now: query.dataUpdatedAt, locale, labels }
-
-  const cardName = (key: string) =>
-    key === 'waterfall'
-      ? labels.waterfall.title
-      : key === 'flow'
-        ? labels.flow.title
-        : key === 'funnel'
-          ? labels.funnel.title
-          : key === 'returning'
-            ? labels.returning.title
-            : key === 'app'
-              ? labels.app.title
-              : (labels.groups[key.replace('rankings.', '')] ?? key.replace('rankings.', ''))
-  const cardBody = (key: string) => {
-    if (key === 'waterfall')
-      return (
-        <WaterfallCard
-          waterfall={data.waterfall!}
-          locale={locale}
-          labels={labels}
-          renderLink={renderLink}
-        />
-      )
-    if (key === 'flow') return <FlowCard flow={data.flow!} locale={locale} labels={labels} />
-    if (key === 'funnel')
-      return <FunnelCard funnel={data.funnel!} locale={locale} labels={labels} />
-    if (key === 'returning') return <ReturningCard ranking={returningRanking!} {...common} />
-    if (key === 'app') {
-      return <AppStatsCard rankings={groups.get('app') ?? []} onViewAll={setOpened} {...common} />
-    }
-    const group = key.replace('rankings.', '')
-    return (
-      <RankingCard
-        group={group}
-        rankings={groups.get(group) ?? []}
-        onViewAll={setOpened}
-        {...common}
-      />
-    )
+  const cards = {
+    api,
+    span,
+    data,
+    groups,
+    returningRanking,
+    onViewAll: setOpened,
+    zone: data.range.zone,
+    includesToday,
+    now: query.dataUpdatedAt,
+    locale,
+    labels,
+    renderLink,
   }
+  const detail = viewMode === 'detail'
 
   return (
-    <div className={styles.view}>
+    <div className={styles.view} ref={root}>
       {header}
+      <p className={styles.printOnly}>
+        {labels.print.asOf(
+          periodLabel,
+          formatInstant(new Date(query.dataUpdatedAt).toISOString(), {
+            locale,
+            zone: data.range.zone,
+          }),
+        )}
+      </p>
       {editing && (
         <p className={styles.hint} role="note">
           {labels.edit.hint}
@@ -271,7 +289,7 @@ function DashboardBody({
         <MetricTiles
           metrics={data.metrics}
           selectedKey={metric?.key ?? null}
-          onSelect={setSelected}
+          onSelect={detail ? setSelected : undefined}
           compare={compare}
           locale={locale}
           labels={labels}
@@ -279,8 +297,10 @@ function DashboardBody({
           hiddenKeys={hiddenKeys}
           onToggle={(key) => setDraftHidden((list) => toggleHidden(list, key))}
           renderLink={renderLink}
+          canManageTargets={canManageTargets}
+          onEditTarget={setTargeting}
         />
-        {metric && (
+        {detail && metric && (
           <MetricChart
             metric={metric}
             range={data.range}
@@ -293,33 +313,35 @@ function DashboardBody({
           />
         )}
       </section>
-      <div className={styles.grid}>
-        {current.order.map((key, index) => (
-          <EditableCard
-            key={key}
-            id={key}
-            name={cardName(key)}
-            wide={key === 'waterfall' || key === 'flow' || key === 'funnel' || key === 'app'}
-            editing={editing}
-            hidden={hiddenKeys.has(key)}
-            isFirst={index === 0}
-            isLast={index === current.order.length - 1}
-            onToggle={() => setDraftHidden((list) => toggleHidden(list, key))}
-            onMove={(delta) => setDraftOrder((order) => moveCard(order, key, delta))}
-            onDragStart={(id) => {
-              dragging.current = id
-            }}
-            onDropOn={(target) => {
-              const from = dragging.current
-              dragging.current = null
-              if (from) setDraftOrder((order) => dropCard(order, from, target))
-            }}
-            labels={labels}
-          >
-            {cardBody(key)}
-          </EditableCard>
-        ))}
-      </div>
+      {detail && (
+        <div className={styles.grid}>
+          {current.order.map((key, index) => (
+            <EditableCard
+              key={key}
+              id={key}
+              name={cardName(key, labels)}
+              wide={isWideCard(key)}
+              editing={editing}
+              hidden={hiddenKeys.has(key)}
+              isFirst={index === 0}
+              isLast={index === current.order.length - 1}
+              onToggle={() => setDraftHidden((list) => toggleHidden(list, key))}
+              onMove={(delta) => setDraftOrder((order) => moveCard(order, key, delta))}
+              onDragStart={(id) => {
+                dragging.current = id
+              }}
+              onDropOn={(target) => {
+                const from = dragging.current
+                dragging.current = null
+                if (from) setDraftOrder((order) => dropCard(order, from, target))
+              }}
+              labels={labels}
+            >
+              {cardBody(key, cards)}
+            </EditableCard>
+          ))}
+        </div>
+      )}
       <RankingDialog
         api={api}
         ranking={opened}
@@ -330,6 +352,14 @@ function DashboardBody({
         locale={locale}
         labels={labels}
         onClose={() => setOpened(null)}
+      />
+      <TargetDialog
+        metric={targeting}
+        saved={savedTargets.data?.find((line) => line.metricKey === targeting?.key) ?? null}
+        onClose={() => setTargeting(null)}
+        onSave={(metricKey, input) => targetActions.save({ metricKey, input })}
+        onRemove={targetActions.remove}
+        labels={labels}
       />
     </div>
   )

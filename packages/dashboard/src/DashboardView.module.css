@@ -36,9 +36,33 @@
   gap: var(--space-md);
 }
 
+/* 종이에만 나오는 기간 · 기준 시각 한 줄 */
+.printOnly {
+  display: none;
+}
+
 @media (max-width: 699px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-md);
+  }
+}
+
+/* 종이(인쇄 · PDF 로 저장): 지금 보기(요약/상세) 그대로, 누르는 자리는 숨기고 카드는 쪽 사이에서 자르지 않는다 */
+@media print {
+  .printOnly {
+    display: block;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--font-size-small);
+  }
+
+  .hint,
+  .view [role='tablist'] {
+    display: none;
+  }
+
+  .grid > * {
+    break-inside: avoid;
   }
 }

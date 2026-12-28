@@ -1,5 +1,6 @@
 import type { ApiClient } from '@skeleton/api-client'
 import type {
+  DashboardHeatmap,
   DashboardLayout,
   DashboardOverview,
   DashboardRanking,
@@ -14,6 +15,8 @@ export type DashboardApi = {
   overview(span: DateSpan | null, compare: boolean): Promise<DashboardOverview>
   /** `GET {basePath}/rankings/{key}?from&to&limit` — 「전체 보기」(limit ≤ 500) */
   ranking(key: string, span: DateSpan, limit?: number): Promise<DashboardRanking>
+  /** `GET {basePath}/heatmap/{key}?from&to` - `hourly` 타일만, 아니면 404 `DASHBOARD.HEATMAP_NOT_FOUND` */
+  heatmap(key: string, span: DateSpan): Promise<DashboardHeatmap>
   /** `GET {basePath}/realtime` — 지금 보는 사람 · 페이지 · 국가. 이 경로를 여는 모듈이 없으면 404 */
   realtime(): Promise<DashboardRealtime>
   /** `GET {basePath}/layout` — 저장소(`dashboard-jdbc`)가 없으면 404 `DASHBOARD.LAYOUT_UNAVAILABLE` */
@@ -47,6 +50,10 @@ export function createDashboardApi(
     ranking: (key, span, limit = 100) =>
       client.value<DashboardRanking>(`${base}/rankings/${encodeURIComponent(key)}`, {
         params: { from: span.from, to: span.to, limit },
+      }),
+    heatmap: (key, span) =>
+      client.value<DashboardHeatmap>(`${base}/heatmap/${encodeURIComponent(key)}`, {
+        params: { from: span.from, to: span.to },
       }),
     realtime: () => client.value<DashboardRealtime>(`${base}/realtime`),
     layout: () => client.value<DashboardLayout>(`${base}/layout`),

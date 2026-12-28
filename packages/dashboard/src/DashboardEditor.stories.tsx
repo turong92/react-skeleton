@@ -70,6 +70,7 @@ export const TurnOffAndMoveThenReopen: Story = {
       'Places and devices',
       'Returning visitors',
       'Funnel',
+      'By weekday and hour',
       'App stats',
     ])
     await editAndSave(canvas, userEvent)
@@ -78,6 +79,7 @@ export const TurnOffAndMoveThenReopen: Story = {
       'Traffic',
       'Places and devices',
       'Returning visitors',
+      'By weekday and hour',
       'App stats',
     ])
     await expect(canvas.queryByRole('button', { name: /Pageviews/ })).toBeNull()
@@ -89,6 +91,7 @@ export const TurnOffAndMoveThenReopen: Story = {
       'Traffic',
       'Places and devices',
       'Returning visitors',
+      'By weekday and hour',
       'App stats',
     ])
     await expect(canvas.queryByRole('button', { name: /Pageviews/ })).toBeNull()
@@ -109,6 +112,7 @@ export const FallsBackToTheBrowserWhenThereIsNoStore: Story = {
       'Traffic',
       'Places and devices',
       'Returning visitors',
+      'By weekday and hour',
       'App stats',
     ])
   },
@@ -131,6 +135,7 @@ export const ResetToTheDefaultLayout: Story = {
         'Places and devices',
         'Returning visitors',
         'Funnel',
+        'By weekday and hour',
         'App stats',
       ]),
     )

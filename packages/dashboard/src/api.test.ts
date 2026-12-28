@@ -29,6 +29,22 @@ describe('createDashboardApi (kotlin-skeleton docs/dashboard-http-contract.md)',
     ])
   })
 
+  it('heatmap → GET /admin/dashboard/heatmap/{key}?from&to, the key escaped', async () => {
+    const { client, calls } = fakeClient()
+    await createDashboardApi(client).heatmap('account.signed-up', {
+      from: '2026-10-20',
+      to: '2026-10-26',
+    })
+    expect(calls).toEqual([
+      {
+        path: '/admin/dashboard/heatmap/account.signed-up',
+        request: { params: { from: '2026-10-20', to: '2026-10-26' } },
+      },
+    ])
+    await createDashboardApi(client).heatmap('a/b', { from: '2026-10-20', to: '2026-10-26' })
+    expect(calls[1]?.path).toBe('/admin/dashboard/heatmap/a%2Fb')
+  })
+
   it('ranking → GET /admin/dashboard/rankings/{key} with limit 100 by default, the key escaped', async () => {
     const { client, calls } = fakeClient()
     await createDashboardApi(client).ranking('ga.landing-pages', {

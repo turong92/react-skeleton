@@ -2,6 +2,7 @@ import type { DashboardApi } from '../api'
 import { ApiRequestError } from '@skeleton/api-client'
 import type {
   DashboardAmount,
+  DashboardHeatmap,
   DashboardLayout,
   DashboardMetric,
   DashboardOverview,
@@ -54,6 +55,48 @@ export type FakeDashboardOptions = {
   targetStore?: 'server' | 'unavailable' | 'rejects'
   /** true 면 매출 타일이 `value: []`(설정 통화 없음 · 결제 0건 · 목표 없음 - 서버도 통화를 모른다) */
   noRevenue?: boolean
+  /** 히트맵 판의 상태(기본 `OK`, 아니면 0 판) */
+  heatmapStatus?: DashboardStatus
+}
+
+/** 히트맵을 내는(`hourly`) 타일 → 한 시간 평균의 크기 */
+const HEAT_BASE: Record<string, number> = {
+  'cloudflare.visits': 70,
+  'cloudflare.pageviews': 180,
+  'account.signed-up': 1,
+  'payment.paid-count': 0.6,
+}
+
+/** 서버처럼 기간의 날마다 그 요일 행에 시간 칸 하나씩 - 낮 · 저녁에 많고 주말엔 적다 */
+export function fakeHeatmap(
+  key: string,
+  span: { from: string; to: string },
+  status: DashboardStatus = 'OK',
+): DashboardHeatmap {
+  const zeros = () => Array.from({ length: 7 }, () => Array<number>(24).fill(0))
+  const totals = zeros()
+  const hours = zeros()
+  if (status === 'OK') {
+    const [fy, fm, fd] = span.from.split('-').map(Number)
+    const [ty, tm, td] = span.to.split('-').map(Number)
+    const base = HEAT_BASE[key] ?? 1
+    for (let t = Date.UTC(fy, fm - 1, fd); t <= Date.UTC(ty, tm - 1, td); t += 86_400_000) {
+      const d = (new Date(t).getUTCDay() + 6) % 7 // 월요일 = 0
+      for (let h = 0; h < 24; h++) {
+        const shape = Math.max(0, Math.sin(((h - 6) / 24) * 2 * Math.PI)) + (h === 21 ? 0.6 : 0)
+        totals[d][h] += Math.round(base * shape * (d >= 5 ? 0.6 : 1) * 10) / 10
+        hours[d][h] += 1
+      }
+    }
+  }
+  return {
+    metric: key,
+    zone: 'Asia/Seoul',
+    status,
+    freshness: status === 'OK' ? { kind: 'LIVE', asOf: ASOF } : null,
+    totals,
+    hours,
+  }
 }
 
 function metric(
@@ -69,6 +112,7 @@ function metric(
     link: null,
     // 칸 합 = 기간 값인 타일만 목표를 넣는다(서버 `additive`) - 서로 다른 사람 수(활성 이용자)는 아니다
     canSetTarget: over.key !== 'auth-session.active',
+    hourly: over.key in HEAT_BASE,
     target: null,
     ...over,
   }
@@ -355,6 +399,7 @@ export function createFakeDashboardApi(options: FakeDashboardOptions = {}) {
     layoutSaved: [] as DashboardLayout[],
     targetSaved: [] as ({ metricKey: string } & DashboardTargetInput)[],
     targetDeleted: [] as string[],
+    heatmap: [] as string[],
   }
   let layout: DashboardLayout = { hidden: [], order: [] }
   let targets: FakeTargets = options.targets ?? {}
@@ -399,6 +444,12 @@ export function createFakeDashboardApi(options: FakeDashboardOptions = {}) {
           ...(found.status === 'OK' ? extra.map(([label, ...values]) => ({ label, values })) : []),
         ],
       }
+    },
+    heatmap: async (key, span) => {
+      calls.heatmap.push(key)
+      await wait()
+      if (!(key in HEAT_BASE)) throw apiError('DASHBOARD.HEATMAP_NOT_FOUND', 404)
+      return fakeHeatmap(key, span, options.heatmapStatus)
     },
     realtime: async () => {
       if (options.realtime === false) throw notFound()

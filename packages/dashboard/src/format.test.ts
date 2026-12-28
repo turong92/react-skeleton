@@ -15,6 +15,7 @@ const base: DashboardMetric = {
   previousSeries: null,
   link: null,
   canSetTarget: false,
+  hourly: false,
   target: null,
 }
 

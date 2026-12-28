@@ -4,6 +4,7 @@ export type {
   DashboardFunnel,
   DashboardFunnelStatus,
   DashboardFunnelStep,
+  DashboardHeatmap,
   DashboardInterval,
   DashboardLayout,
   DashboardMetric,
@@ -71,6 +72,8 @@ export { AppStatsCard } from './AppStatsCard'
 export type { AppStatsCardProps } from './AppStatsCard'
 export { FunnelCard } from './FunnelCard'
 export type { FunnelCardProps } from './FunnelCard'
+export { HeatmapCard } from './HeatmapCard'
+export type { HeatmapCardProps } from './HeatmapCard'
 export { EditableCard, EditControls } from './DashboardEditor'
 export type { EditableCardProps, EditControlsProps } from './DashboardEditor'
 export {

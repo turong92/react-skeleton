@@ -153,7 +153,12 @@ function DashboardBody({
   const groups = data ? groupRankings(data.rankings.filter((r) => r.key !== RETURNING_KEY)) : null
   const available =
     data && groups
-      ? availableCards([...groups.keys()], data.funnel !== null, returningRanking !== null)
+      ? availableCards(
+          [...groups.keys()],
+          data.funnel !== null,
+          returningRanking !== null,
+          data.metrics.some((m) => m.hourly),
+        )
       : []
   const current = editing
     ? { hidden: draftHidden, order: draftOrder }
@@ -244,6 +249,8 @@ function DashboardBody({
     visibleMetrics.find((m) => m.key === selected && !hiddenKeys.has(m.key)) ??
     visibleMetrics.find((m) => !hiddenKeys.has(m.key))
   const cards = {
+    api,
+    span,
     data,
     groups,
     returningRanking,

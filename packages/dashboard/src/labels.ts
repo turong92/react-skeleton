@@ -102,6 +102,24 @@ export type DashboardLabels = {
     legend: string
   }
   returning: { title: string; caption: string; returning: string; first: string }
+  /** 요일 × 시간 히트맵 카드 */
+  heatmap: {
+    title: string
+    /** 지표 고르기의 이름 */
+    metric: string
+    /** 표(화면 읽기)의 제목 */
+    caption: (metric: string) => string
+    /** 열 머리 - 0~23 */
+    hour: (hour: number) => string
+    /** 칸 툴팁 - 평균 · 그 칸에 든 시간 수 · 합 */
+    cell: (day: string, hour: string, average: string, hours: number, total: string) => string
+    /** 기간에 없던 칸의 툴팁 */
+    emptyCell: (day: string, hour: string) => string
+    /** 7일보다 짧은 기간 */
+    shortRange: string
+    fewer: string
+    more: string
+  }
   edit: {
     edit: string
     done: string
@@ -230,6 +248,18 @@ export const defaultDashboardLabels: DashboardLabels = {
     returning: 'Returning',
     first: 'New',
   },
+  heatmap: {
+    title: 'By weekday and hour',
+    metric: 'Metric',
+    caption: (metric) => `${metric} - average per hour, by weekday`,
+    hour: (hour) => `${hour}:00`,
+    cell: (day, hour, average, hours, total) =>
+      `${day} ${hour} · average ${average} (${total} over ${hours} ${hours === 1 ? 'hour' : 'hours'})`,
+    emptyCell: (day, hour) => `${day} ${hour} · not in this period`,
+    shortRange: 'Pick 7 days or more to see every weekday',
+    fewer: 'Fewer',
+    more: 'More',
+  },
   edit: {
     edit: 'Edit',
     done: 'Done',
@@ -346,6 +376,18 @@ export const koDashboardLabels: DashboardLabels = {
     caption: '기간 내 다시 찾아온 비율',
     returning: '재방문',
     first: '처음 방문',
+  },
+  heatmap: {
+    title: '요일 × 시간',
+    metric: '지표',
+    caption: (metric) => `${metric} - 요일별 시간당 평균`,
+    hour: (hour) => `${hour}시`,
+    cell: (day, hour, average, hours, total) =>
+      `${day} ${hour} · 평균 ${average} (${hours}번 합 ${total})`,
+    emptyCell: (day, hour) => `${day} ${hour} · 기간에 없음`,
+    shortRange: '7일 이상 고르면 요일마다 보입니다',
+    fewer: '적음',
+    more: '많음',
   },
   edit: {
     edit: '편집',

@@ -7,11 +7,12 @@ export const DEFAULT_LAYOUT: DashboardLayout = { hidden: [], order: [] }
 
 const GROUP_ORDER = ['traffic', 'pages', 'geo']
 
-/** 개요에 실제로 있는 카드의 키 - 기본 순서(유입 · 페이지 · 지역 · 그 밖의 묶음 · 퍼널 · 앱 통계) */
+/** 개요에 실제로 있는 카드의 키 - 기본 순서(유입 · 페이지 · 지역 · 그 밖의 묶음 · 재방문 · 퍼널 · 히트맵 · 앱 통계) */
 export function availableCards(
   groups: readonly string[],
   hasFunnel: boolean,
   hasReturning = false,
+  hasHeatmap = false,
 ): string[] {
   const others = groups.filter((g) => g !== 'app' && !GROUP_ORDER.includes(g))
   return [
@@ -19,6 +20,7 @@ export function availableCards(
     ...others.map((g) => `rankings.${g}`),
     ...(hasReturning ? ['returning'] : []),
     ...(hasFunnel ? ['funnel'] : []),
+    ...(hasHeatmap ? ['heatmap'] : []),
     ...(groups.includes('app') ? ['app'] : []),
   ]
 }

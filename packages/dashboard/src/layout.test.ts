@@ -24,6 +24,13 @@ describe('layout', () => {
       'returning',
       'funnel',
     ])
+    // 히트맵은 퍼널 뒤 · 앱 통계 앞
+    expect(availableCards(['app', 'traffic'], true, false, true)).toEqual([
+      'rankings.traffic',
+      'funnel',
+      'heatmap',
+      'app',
+    ])
   })
 
   it('keeps the saved order, drops cards that are gone, puts new cards last', () => {

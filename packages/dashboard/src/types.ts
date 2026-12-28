@@ -40,6 +40,21 @@ export type DashboardMetric = {
   canSetTarget: boolean
   /** 넣은 목표가 없으면(또는 저장소가 없으면) null */
   target: DashboardTarget | null
+  /** 요일 × 시간 히트맵(`GET heatmap/{key}`)을 낼 수 있는 타일 - 시각이 찍힌 사건(가입 · 결제 건수 · 쿠폰 사용)과 CF 방문 · 페이지뷰 */
+  hourly: boolean
+}
+
+/**
+ * `GET heatmap/{metricKey}` - 판 둘은 7 × 24(행 0 = 월요일, 열 = 대시보드 시간대의 시). 칸 평균 = `totals ÷ hours`, `hours` 0 은 빈 칸.
+ * `OK` 가 아니면 두 판 모두 0 이고 `freshness` 는 null
+ */
+export type DashboardHeatmap = {
+  metric: string
+  zone: string
+  status: DashboardStatus
+  freshness: DashboardFreshness | null
+  totals: number[][]
+  hours: number[][]
 }
 
 /**

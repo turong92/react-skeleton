@@ -60,6 +60,7 @@ export function HeatmapCard({
             </option>
           ))}
         </Select>
+        <p className={styles.printOnly}>{name(metric)}</p>
       </div>
       {message ? (
         <StatusNotice message={message} />

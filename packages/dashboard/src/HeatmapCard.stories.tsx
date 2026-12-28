@@ -137,7 +137,12 @@ export const OnPaper: Story = {
   play: async () => {
     const card = await findCard()
     const summary = await within(card).findByText('Show as table')
-    await expect(hiddenOnPaper(within(card).getByLabelText('Metric'))).toBe(true)
+    const picker = within(card).getByLabelText('Metric') as HTMLSelectElement
+    await expect(hiddenOnPaper(picker)).toBe(true)
+    // 고르기를 숨겨도 종이에는 무엇을 센 판인지 지표 이름이 남는다
+    const paperName = card.querySelector('h3 ~ p')
+    await expect(paperName).toHaveTextContent(picker.selectedOptions[0]!.textContent!)
+    await expect(hiddenOnPaper(paperName!)).toBe(false)
     await expect(hiddenOnPaper(summary)).toBe(true)
     await expect(hiddenOnPaper(summary.closest('details')!.querySelector('table')!)).toBe(false)
   },

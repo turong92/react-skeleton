@@ -158,6 +158,8 @@ export const EightStepsInNarrowCard: Story = {
     const amounts = [...steps.querySelectorAll('b')]
     await expect(amounts).toHaveLength(8)
     await expect(within(steps).getByText('₩12,345,678')).toBeInTheDocument()
+    // 32rem CSS 규칙이 아니라 실제 측정으로 줄 목록이 됐는지
+    await waitFor(() => expect(steps).toHaveAttribute('data-rows', 'true'))
     // 금액 글자 자체의 상자(칸 밖으로 넘친 몫까지)
     const box = (element: Element) => {
       const range = document.createRange()
@@ -216,6 +218,9 @@ export const PatternsMatchLegendWhenWide: Story = {
     // userEvent.hover 는 mouseout 에 relatedTarget 을 안 실어 React 가 「창 밖으로 나감」으로 읽는다 - 진짜 브라우저처럼 실어 보낸다
     target.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: tip }))
     tip.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, relatedTarget: target }))
+    await expect(canvas.getByRole('tooltip')).toBeVisible()
+    // 상태 갱신이 늦게 반영돼도 잡히게 잠깐 기다렸다 한 번 더
+    await new Promise((resolve) => setTimeout(resolve, 100))
     await expect(canvas.getByRole('tooltip')).toBeVisible()
   },
 }

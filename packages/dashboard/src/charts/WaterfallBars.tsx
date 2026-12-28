@@ -85,7 +85,7 @@ export function WaterfallBars({ bridge, labels, locale }: WaterfallBarsProps) {
     const observer = new ResizeObserver(measure)
     observer.observe(list)
     return () => observer.disconnect()
-  }, [bridge])
+  }, [bridge, locale, labels.currencySuffix])
 
   return (
     <figure className={styles.figure}>

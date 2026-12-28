@@ -59,6 +59,60 @@ export const Bottom: Story = {
   },
 }
 
+/** 가로 옆 - `start` 는 트리거 앞쪽(왼쪽), `end` 는 뒤쪽(오른쪽)에 세로 가운데로. 카드 오른쪽 끝의 트리거는 `start` 로 화면 안에 둔다 */
+export const Sides: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', justifyContent: 'center', gap: 'var(--space-3xl)' }}>
+      <Tooltip {...args} content="Before the trigger" placement="start">
+        {(aria) => (
+          <button type="button" {...aria}>
+            Start
+          </button>
+        )}
+      </Tooltip>
+      <Tooltip {...args} content="After the trigger" placement="end">
+        {(aria) => (
+          <button type="button" {...aria}>
+            End
+          </button>
+        )}
+      </Tooltip>
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    for (const [name, side] of [
+      ['Start', 'start'],
+      ['End', 'end'],
+    ] as const) {
+      const button = canvas.getByRole('button', { name })
+      button.focus()
+      const tip = await canvas.findByRole('tooltip')
+      await expect(tip).toHaveAttribute('data-placement', side)
+      const t = tip.getBoundingClientRect()
+      const b = button.getBoundingClientRect()
+      if (side === 'start') await expect(t.right).toBeLessThanOrEqual(b.left)
+      else await expect(t.left).toBeGreaterThanOrEqual(b.right)
+      // 세로 가운데
+      await expect(Math.abs(t.top + t.height / 2 - (b.top + b.height / 2))).toBeLessThan(2)
+      button.blur()
+      await waitFor(() => expect(canvas.queryByRole('tooltip')).toBeNull())
+    }
+    // WCAG 1.4.13 - 트리거에서 말풍선 위로 마우스를 옮겨도 닫히지 않는다.
+    // userEvent.hover 는 mouseout 에 relatedTarget 을 안 실어 React 가 「창 밖으로 나감」으로 읽는다 - 진짜 브라우저처럼 실어 보낸다
+    const start = canvas.getByRole('button', { name: 'Start' })
+    await userEvent.hover(start)
+    const tip = await canvas.findByRole('tooltip')
+    await expect(getComputedStyle(tip).pointerEvents).not.toBe('none') // 마우스가 말풍선을 지나치지 않는다
+    start.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: tip }))
+    tip.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, relatedTarget: start }))
+    await expect(canvas.getByRole('tooltip')).toBeVisible()
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    await expect(canvas.getByRole('tooltip')).toBeVisible()
+    tip.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body }))
+    await waitFor(() => expect(canvas.queryByRole('tooltip')).toBeNull())
+  },
+}
+
 export const Dark: Story = {
   globals: { theme: 'dark' },
   play: async ({ canvas, userEvent }) => {

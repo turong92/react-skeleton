@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — Tooltip 가로 옆 배치 (2026-12-29)
+
+- `@skeleton/ui` `Tooltip` 의 `placement` 에 `start` · `end`(트리거 앞 · 뒤 가로 옆, 세로 가운데)를 더했다 — 화면 오른쪽 끝 트리거의 말풍선을 화면 안에 둔다. 기본값(`top`)은 그대로.
+
 ### Added — 대시보드 매출 계단 · 유입 흐름도 카드 (2026-12-29)
 
 - `@skeleton/dashboard` 매출 계단 카드(카드 키 `waterfall`, 맨 앞 · 넓은 카드): 할인 전 금액 → 할인 → 결제 → 환불 → 순매출 → 수수료 → 정산받을 돈을 계단으로 그린다(`WaterfallCard` · `WaterfallBars`, 위치는 순수 함수 `waterfallBars`). 정산받을 돈은 확정 · 수수료 아직 모름 · 수수료를 안 알려 주는 결제사로 나눠 무늬(꽉 참 · 빗금 · 격자)로 가르고 툴팁 · 범례에 글자로 적는다. 음수 겹은 0 선 아래로, 처음 보는 겹 키는 「모름」 빗금으로, 통화가 여럿이면 탭으로 나눈다. 저장된 카드 순서가 있으면 뒤에 붙는다.

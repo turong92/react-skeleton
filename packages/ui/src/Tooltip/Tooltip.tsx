@@ -8,7 +8,8 @@ export type TooltipProps = {
   content: string
   /** `Field` 처럼 속성을 받아 펼친다: `{(aria) => <Button {...aria}>…</Button>}` */
   children: (aria: TooltipTriggerProps) => ReactNode
-  placement?: 'top' | 'bottom'
+  /** 기본 `top`. `start` · `end` 는 가로 옆(글 방향의 앞 · 뒤, 세로 가운데) — 화면 오른쪽 끝의 트리거는 `start` */
+  placement?: 'top' | 'bottom' | 'start' | 'end'
   /** 올려 둔 뒤 보이기까지(ms, 기본 400). 키보드 포커스는 바로 보인다 */
   delayMs?: number
 }

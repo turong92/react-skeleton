@@ -30,3 +30,18 @@
 .tip[data-placement='bottom'] {
   top: calc(100% + var(--space-xs));
 }
+
+/* 가로 옆 - 글 방향의 앞(start) · 뒤(end), 세로 가운데 */
+.tip[data-placement='start'],
+.tip[data-placement='end'] {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.tip[data-placement='start'] {
+  inset-inline: auto calc(100% + var(--space-xs));
+}
+
+.tip[data-placement='end'] {
+  inset-inline: calc(100% + var(--space-xs)) auto;
+}

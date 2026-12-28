@@ -160,6 +160,12 @@ export const koPaymentLabels: PaymentLabels = {
       nothingToRefund: '결제한 금액이 없어 환불할 것이 없어요.',
     },
   },
+  openOrder: {
+    exists:
+      '같은 상품의 결제가 아직 진행 중이에요. 열어 둔 결제창에서 마저 결제하거나, 잠시 뒤 다시 해 보세요.',
+    confirming:
+      '이 상품의 결제를 확인하고 있어요. 확인이 끝나면 결제 내역에서 볼 수 있어요. 다시 결제하지 않아도 돼요.',
+  },
   refundBlocked: {
     requested: '이미 환불을 요청했어요',
     inProgress: '환불 중이에요',

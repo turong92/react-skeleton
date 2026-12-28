@@ -160,6 +160,12 @@ export const defaultPaymentLabels: PaymentLabels = {
       nothingToRefund: 'Nothing was paid, so there is nothing to refund.',
     },
   },
+  openOrder: {
+    exists:
+      'A payment for this item is still in progress. Finish it in the payment window you opened, or try again in a moment.',
+    confirming:
+      'We are confirming your payment for this item. It will show in your payment history once it is done. You do not need to pay again.',
+  },
   refundBlocked: {
     requested: 'You already asked for a refund',
     inProgress: 'A refund is in progress',

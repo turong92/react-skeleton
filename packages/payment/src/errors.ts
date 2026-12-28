@@ -15,7 +15,7 @@ export function isPaymentError(error: unknown): boolean {
 /**
  * 장부(`payment-jdbc`)가 더한 오류 코드 — 백엔드 `PaymentErrorCode` 와 같은 이름(HTTP 계약의 「오류 코드」).
  * 위의 셋(`PAYMENT_ERROR_CODES` · `isPaymentError`)은 그대로다 — 장부 없이 쓰는 앱의 뜻이 바뀌지 않게 따로 둔다.
- * 상태 코드: ORDER_NOT_FOUND · REFUND_NOT_FOUND · SUBSCRIPTION_NOT_FOUND · WEBHOOK_EVENT_NOT_FOUND · PROVIDER_PAYMENT_NOT_FOUND 404 / ITEM_NOT_PURCHASABLE 422 / IDEMPOTENCY_CONFLICT · ORDER_NOT_PAYABLE · MODE_MISMATCH ·
+ * 상태 코드: ORDER_NOT_FOUND · REFUND_NOT_FOUND · SUBSCRIPTION_NOT_FOUND · WEBHOOK_EVENT_NOT_FOUND · PROVIDER_PAYMENT_NOT_FOUND 404 / ITEM_NOT_PURCHASABLE 422 / IDEMPOTENCY_CONFLICT · OPEN_ORDER_EXISTS · ORDER_CONFIRMING · ORDER_NOT_PAYABLE · MODE_MISMATCH ·
  * REFUND_NOT_ALLOWED · REFUND_IN_PROGRESS · REFUND_UNSUPPORTED · ALREADY_SUBSCRIBED · SUBSCRIPTION_NOT_ACTIVATABLE · SUBSCRIPTION_NOT_CANCELABLE · SUBSCRIPTION_CANCEL_NOT_ALLOWED · SUBSCRIPTION_CHARGE_IN_PROGRESS 409 / AMOUNT_MISMATCH · REFUND_AMOUNT_EXCEEDED · CAPABILITY_UNSUPPORTED 400 / DECLINED · REFUND_DECLINED 402 / UNAVAILABLE 503
  */
 export const PaymentLedgerErrorCodes = {
@@ -63,6 +63,10 @@ export const PaymentLedgerErrorCodes = {
   ORDER_NOT_CLOSABLE: 'PAYMENT.ORDER_NOT_CLOSABLE',
   /** 운영자 경로: 주문 번호로 결제를 물을 수 없는 결제사(카카오페이)의 결제 키 없는 주문은 결제사 화면에서 직접 확인했다는 표시 없이는 닫지 않는다 → 409. 확인 칸을 받아 다시 보낸다 */
   ORDER_CLOSE_NEEDS_CONFIRMATION: 'PAYMENT.ORDER_CLOSE_NEEDS_CONFIRMATION',
+  /** 주문 만들기: 같은 품목 · 수량의 열린 주문(`PENDING`)이 이미 있다(키가 달라도) → 409, `data.orderId` 가 그 주문. 새 결제창을 열지 않는다 */
+  OPEN_ORDER_EXISTS: 'PAYMENT.OPEN_ORDER_EXISTS',
+  /** 주문 만들기: 같은 품목의 결제를 결제사에 확인하는 중이다(`CONFIRMING`) → 409, `data.orderId` 가 그 주문. 다시 결제하지 않고 그 주문을 보여 준다 */
+  ORDER_CONFIRMING: 'PAYMENT.ORDER_CONFIRMING',
 } as const
 
 export type PaymentLedgerErrorCode =
@@ -77,6 +81,25 @@ export function isPaymentLedgerError(
   code?: PaymentLedgerErrorCode | readonly PaymentLedgerErrorCode[],
 ): boolean {
   return isErrorCode(error, code ?? PAYMENT_LEDGER_ERROR_CODES)
+}
+
+/**
+ * 주문 만들기가 같은 품목의 열린 주문 때문에 막혔을 때(409) 그 주문 - `exists`(`OPEN_ORDER_EXISTS`, 아직 결제 전) · `confirming`(`ORDER_CONFIRMING`, 결제 확인 중).
+ * 서버가 이 가드로 키가 다른 연타 · 확인 중 재결제를 막는다. 그 밖의 오류이거나 `data.orderId` 가 없으면 `null`
+ */
+export function openOrderOf(
+  error: unknown,
+): { kind: 'exists' | 'confirming'; orderId: string } | null {
+  const kind = isPaymentLedgerError(error, PaymentLedgerErrorCodes.OPEN_ORDER_EXISTS)
+    ? 'exists'
+    : isPaymentLedgerError(error, PaymentLedgerErrorCodes.ORDER_CONFIRMING)
+      ? 'confirming'
+      : null
+  if (kind === null) return null
+  const data = (error as ApiRequestError).apiError.data
+  const orderId =
+    data && typeof data === 'object' ? (data as Record<string, unknown>).orderId : undefined
+  return typeof orderId === 'string' ? { kind, orderId } : null
 }
 
 /**

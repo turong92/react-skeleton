@@ -3,6 +3,7 @@ import {
   checkoutCanOpen,
   checkoutToOpen,
   INTENT_KEY_TTL_MS,
+  openOrderOf,
   PaymentLedgerErrorCodes,
   PaymentRedirectError,
   readCheckoutReturn,
@@ -67,12 +68,15 @@ export type StartCheerDeps = {
  * - `window-failed`: 창이 못 열렸다(스크립트 차단 · 네트워크). 주문은 그대로 두고 `created` 로 돌려준다 — 화면이 들고 있다가 다시 누르면 `startCheer` 의 세 번째 인자로 넘겨 창만 다시 연다(누를 때마다 새 주문이 쌓이지 않는다).
  * - `order-failed`: 서버가 주문을 거절했다(목록에 없는 금액 · 결제 꺼짐 · 요청이 많음 …)거나, 같은 키의 주문이 닫혀서 결제창 값 없이 돌아왔다. 창은 열지 않았다.
  * - `settled`: 같은 키의 주문이 이미 결제됐거나(`PAID` · 환불 계열) 승인 중(`CONFIRMING`)이라 결제창 값 없이 돌아왔다 - 실패가 아니다. 화면은 그 주문의 한 건 화면으로 보낸다. 창은 열지 않았다.
+ * - `open-order`: 같은 품목의 열린 주문(아직 결제 전)이 이미 있어 서버가 새 주문을 막았다(409 `OPEN_ORDER_EXISTS`, 키가 달라도). 창은 열지 않았다 - 화면은 하던 결제를 이어 가라고 말한다.
+ *   결제 확인 중인 주문(409 `ORDER_CONFIRMING`)은 `settled` 로 그 주문의 화면에 보낸다.
  * - `unavailable`: 서버에 결제창 키가 없다(`clientKey: null`) - 다시 눌러도 열 수 없다. 만든 주문은 돌려놓았다(`abandon`).
  */
 export type StartCheerResult =
   | { kind: 'opened' }
   | { kind: 'canceled' }
   | { kind: 'settled'; orderId: string }
+  | { kind: 'open-order'; orderId: string }
   | { kind: 'unavailable' }
   | { kind: 'window-failed'; error: unknown; created: CreateOrderResult }
   | { kind: 'order-failed'; error: unknown }
@@ -119,6 +123,9 @@ export async function startCheer(
         ...(deps.returnOrigin !== undefined ? { returnOrigin: deps.returnOrigin } : {}),
       })
     } catch (error) {
+      const open = openOrderOf(error)
+      if (open?.kind === 'confirming') return { kind: 'settled', orderId: open.orderId }
+      if (open?.kind === 'exists') return { kind: 'open-order', orderId: open.orderId }
       return { kind: 'order-failed', error }
     }
   // 같은 키를 다시 보냈는데 주문이 이미 결제할 수 있는 상태가 아니면 서버는 결제창 값 없이 답한다(`checkout: null`) - 열 창이 없다.

@@ -55,7 +55,7 @@ import styles from './CheerPage.module.css'
 
 type Notice =
   | {
-      kind: 'closed' | 'windowFailed' | 'orderFailed' | 'notOffered' | 'unavailable'
+      kind: 'closed' | 'windowFailed' | 'orderFailed' | 'notOffered' | 'unavailable' | 'openOrder'
       error?: unknown
     }
   /** `until`(ms)은 막힘이 풀리는 시각 - 문장에는 이 시각을 쓴다. `null` 이면 서버가 기다림을 알려 주지 않았다 - 「잠시 뒤에」 */
@@ -224,6 +224,8 @@ export function CheerPage() {
       return
     }
     if (result.kind === 'canceled') setNotice({ kind: 'closed' })
+    else if (result.kind === 'open-order')
+      setNotice({ kind: 'openOrder' }) // 같은 금액의 결제가 아직 열려 있다 - 서버가 새 주문을 막았다. 하던 결제를 이어 가라고 말한다
     else if (result.kind === 'unavailable')
       setKeyMissing(true) // 이유는 단추 옆에 같은 글자로 선다
     else if (result.kind === 'window-failed')
@@ -327,7 +329,9 @@ export function CheerPage() {
                   ? notice.until === null
                     ? t('cheer.rateLimitedSoon')
                     : t('cheer.rateLimited', { time: timeOf(notice.until) })
-                  : t(`cheer.${notice.kind}`)}
+                  : notice.kind === 'openOrder'
+                    ? labels.openOrder.exists
+                    : t(`cheer.${notice.kind}`)}
                 {notice.error !== undefined && (
                   <div className={styles.reference}>
                     <ErrorReference

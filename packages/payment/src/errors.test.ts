@@ -5,6 +5,7 @@ import {
   declineDetail,
   isPaymentError,
   isPaymentLedgerError,
+  openOrderOf,
   PAYMENT_ERROR_CODES,
   PAYMENT_LEDGER_ERROR_CODES,
   PaymentLedgerErrorCodes,
@@ -63,6 +64,8 @@ describe('ledger error codes (HTTP contract, the list of user and operator error
         'SUBSCRIPTION_MANAGED_BY_STORE',
         'ORDER_NOT_CLOSABLE',
         'ORDER_CLOSE_NEEDS_CONFIRMATION',
+        'OPEN_ORDER_EXISTS',
+        'ORDER_CONFIRMING',
       ]
         .map((name) => `PAYMENT.${name}`)
         .sort(),
@@ -78,6 +81,20 @@ describe('ledger error codes (HTTP contract, the list of user and operator error
     expect(isPaymentLedgerError(failure('PAYMENT.PROVIDER_ERROR'))).toBe(false)
     expect(isPaymentLedgerError(new Error('PAYMENT.DECLINED'))).toBe(false)
     expect(isPaymentError(failure('PAYMENT.DECLINED'))).toBe(false)
+  })
+
+  it('openOrderOf reads the open order of a 409 OPEN_ORDER_EXISTS / ORDER_CONFIRMING (data.orderId), and nothing else', () => {
+    expect(openOrderOf(failure('PAYMENT.OPEN_ORDER_EXISTS', { orderId: 'ord_1' }))).toEqual({
+      kind: 'exists',
+      orderId: 'ord_1',
+    })
+    expect(openOrderOf(failure('PAYMENT.ORDER_CONFIRMING', { orderId: 'ord_2' }))).toEqual({
+      kind: 'confirming',
+      orderId: 'ord_2',
+    })
+    expect(openOrderOf(failure('PAYMENT.ORDER_CONFIRMING'))).toBeNull()
+    expect(openOrderOf(failure('PAYMENT.IDEMPOTENCY_CONFLICT', { orderId: 'ord_1' }))).toBeNull()
+    expect(openOrderOf(new Error('PAYMENT.OPEN_ORDER_EXISTS'))).toBeNull()
   })
 
   it('declineDetail reads data.providerCode and data.category of a DECLINED / REFUND_DECLINED error only', () => {

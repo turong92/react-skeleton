@@ -80,6 +80,30 @@ describe('startCheer', () => {
     expect(creates[0]).not.toHaveProperty('returnOrigin')
   })
 
+  it('409 ORDER_CONFIRMING (that item is already being confirmed) goes to that order - no second payment window', async () => {
+    const { deps, log } = fakes()
+    deps.createOrder = async () => {
+      throw answered(409, 'PAYMENT.ORDER_CONFIRMING', { orderId: 'ord_confirming' })
+    }
+    expect(await startCheer(deps, 'cheer-3000')).toEqual({
+      kind: 'settled',
+      orderId: 'ord_confirming',
+    })
+    expect(log).not.toContain('open')
+  })
+
+  it('409 OPEN_ORDER_EXISTS (an open order of that item) is its own result with that order - no second payment window', async () => {
+    const { deps, log } = fakes()
+    deps.createOrder = async () => {
+      throw answered(409, 'PAYMENT.OPEN_ORDER_EXISTS', { orderId: 'ord_open' })
+    }
+    expect(await startCheer(deps, 'cheer-3000')).toEqual({
+      kind: 'open-order',
+      orderId: 'ord_open',
+    })
+    expect(log).not.toContain('open')
+  })
+
   it('without an easy pay the payment window is opened with the return addresses only - exactly as before', async () => {
     const { deps, opened } = fakes()
     await startCheer(deps, 'cheer-3000')

@@ -83,6 +83,7 @@ export {
   confirmOutcomeOf,
   declineDetail,
   isPaymentLedgerError,
+  openOrderOf,
   PAYMENT_LEDGER_ERROR_CODES,
   PaymentLedgerErrorCodes,
 } from './errors'

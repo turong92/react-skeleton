@@ -609,6 +609,13 @@ export type PaymentLabels = {
       nothingToRefund: string
     }
   }
+  /** 주문 만들기가 같은 품목의 열린 주문 때문에 막혔을 때(409 `OPEN_ORDER_EXISTS` · `ORDER_CONFIRMING`, `openOrderOf`) - 새 결제창은 열지 않는다 */
+  openOrder: {
+    /** 아직 결제 전인 같은 품목 주문이 있다 - 하던 결제를 이어 가거나 잠시 뒤 다시 */
+    exists: string
+    /** 같은 품목의 결제를 확인하는 중이다 - 다시 결제하지 않는다 */
+    confirming: string
+  }
   subscription: SubscriptionLabels
   admin: PaymentAdminLabels
 }

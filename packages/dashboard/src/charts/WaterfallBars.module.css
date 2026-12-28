@@ -53,6 +53,13 @@
   stroke-dasharray: 3 2;
 }
 
+/* 겹이 0 위아래로 갈릴 때 합계 높이 표시선 */
+.total {
+  stroke: var(--text-strong);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
 .stroke {
   stroke: var(--inverse);
   stroke-width: 0.8;

@@ -11,10 +11,13 @@ export type WaterfallBarsProps = {
   locale?: string
 }
 
-/** 겹의 무늬 - 확정은 꽉 찬 막대, 정산 전은 빗금, 수수료를 안 알려 주는 결제사는 격자 빗금(색만으로 가르지 않는다) */
+/**
+ * 겹의 무늬 - 확정은 꽉 찬 막대, 정산 전은 빗금, 수수료를 안 알려 주는 결제사는 격자 빗금(색만으로 가르지 않는다).
+ * 처음 보는 겹 키는 「모름」(정산 전과 같은 빗금)으로 — 확정처럼 보이지 않게.
+ */
 type Pattern = 'solid' | 'hatch' | 'cross'
 const kindOf = (part: DashboardWaterfallPart) =>
-  part.key.startsWith('unreported.') ? 'unreported' : part.key === 'pending' ? 'pending' : 'settled'
+  part.key.startsWith('unreported.') ? 'unreported' : part.key === 'settled' ? 'settled' : 'pending'
 const patternOf = {
   settled: 'solid',
   pending: 'hatch',
@@ -48,8 +51,11 @@ export function WaterfallBars({ bridge, labels, locale }: WaterfallBarsProps) {
     return labels.waterfall.settled(money(part.amount))
   }
   const fill = (pattern: Pattern) => (pattern === 'solid' ? undefined : `url(#${id}-${pattern})`)
-  const total = bars.find((bar) => bar.parts)
+  const total = bars.find((bar) => bar.parts?.length)
   const totalIndex = total ? bars.indexOf(total) : -1
+  // 겹이 0 위아래로 갈리면 막대 끝이 합계가 아니다 - 합계 높이에 가는 표시선
+  const split = total?.parts?.some((part) => part.amount < 0)
+  const mark = total && split ? box(totalIndex, total.to, total.to) : null
 
   return (
     <figure className={styles.figure}>
@@ -71,7 +77,7 @@ export function WaterfallBars({ bridge, labels, locale }: WaterfallBarsProps) {
           </defs>
           <line className={styles.zero} data-zero="" x1="0" x2="100" y1={top(0)} y2={top(0)} />
           {bars.map((bar, index) =>
-            bar.parts ? (
+            bar.parts?.length ? (
               bar.parts.map((part) => {
                 const pattern = patternOf[kindOf(part)]
                 return (
@@ -95,6 +101,16 @@ export function WaterfallBars({ bridge, labels, locale }: WaterfallBarsProps) {
                 data-down={bar.to < bar.from ? 'true' : undefined}
               />
             ),
+          )}
+          {mark && (
+            <line
+              className={styles.total}
+              data-total=""
+              x1={mark.x - mark.width * 0.1}
+              x2={mark.x + mark.width * 1.1}
+              y1={mark.y}
+              y2={mark.y}
+            />
           )}
         </svg>
         {total?.parts?.map((part) => {

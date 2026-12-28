@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, within } from 'storybook/test'
 import { defaultDashboardLabels } from './labels'
 import { fakeWaterfall } from './stories/fakeDashboard'
+import type { DashboardWaterfallPart } from './types'
 import { WaterfallCard } from './WaterfallCard'
 
 /** 매출 계단 - 할인 전 → 할인 → 결제 → 환불 → 순매출 → 수수료 → 정산받을 돈. 정산받을 돈은 겹으로 나뉘고, 모르는 수수료는 빗금 겹으로 따로(추정하지 않는다) */
@@ -76,6 +77,53 @@ export const NegativePart: Story = {
     await expect(rect('settled').bottom).toBeLessThanOrEqual(zero + 1) // 위로
     await expect(rect('pending').top).toBeGreaterThanOrEqual(zero - 1) // 아래로
     await expect(rect('pending').height).toBeGreaterThan(1)
+    // 겹이 위아래로 갈리면 막대 끝이 합계가 아니다 - 합계 높이에 가는 표시선
+    const mark = canvasElement.querySelector('line[data-total]')!.getBoundingClientRect().y
+    await expect(mark).toBeLessThan(zero)
+    await expect(mark).toBeGreaterThan(rect('settled').top)
+  },
+}
+
+const withPayoutParts = (parts: DashboardWaterfallPart[]) => {
+  const waterfall = fakeWaterfall('known')
+  const [krw] = waterfall.currencies
+  return {
+    ...waterfall,
+    currencies: [
+      {
+        ...krw!,
+        steps: krw!.steps.map((step) => (step.kind === 'TOTAL' ? { ...step, parts } : step)),
+      },
+    ],
+  }
+}
+
+/** 처음 보는 겹 키 - 확정처럼 꽉 찬 막대로 그리지 않고 「모름」 빗금으로 */
+export const UnknownPartKey: Story = {
+  args: {
+    waterfall: withPayoutParts([
+      { key: 'settled', label: 'Settled', amount: 100000 },
+      { key: 'something.new', label: 'New kind', amount: 35800 },
+    ]),
+  },
+  play: async ({ canvasElement }) => {
+    const fills = [...canvasElement.querySelectorAll('rect[data-part]')].map((rect) => [
+      rect.getAttribute('data-part'),
+      rect.getAttribute('data-pattern'),
+    ])
+    await expect(fills).toEqual([
+      ['settled', 'solid'],
+      ['pending', 'hatch'],
+    ])
+  },
+}
+
+/** 겹이 빈 배열 - 합계 막대를 한 덩어리로 그린다(사라지지 않는다), 범례 없음 */
+export const EmptyParts: Story = {
+  args: { waterfall: withPayoutParts([]) },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.querySelector('rect[data-kind="TOTAL"]')).not.toBeNull()
+    await expect(canvas.queryByRole('list', { name: 'To be paid out' })).toBeNull()
   },
 }
 

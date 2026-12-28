@@ -1,5 +1,5 @@
+import { fractionDigits, parseAmountInput } from '@skeleton/ui'
 import type { CatalogKind } from '../catalogTypes'
-import { fractionDigits, parseAmountInput } from './amountInput'
 import type { AddCatalogPriceInput } from './catalogAdminTypes'
 
 /** 「가격 더하기」 폼이 쥔 글자들 */

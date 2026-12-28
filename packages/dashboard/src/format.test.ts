@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  deltaOf,
-  formatPointLabel,
-  formatValue,
-  parseTargetInput,
-  regionLabel,
-  targetInputText,
-  targetProgress,
-} from './format'
+import { deltaOf, formatPointLabel, formatValue, regionLabel, targetProgress } from './format'
 import type { DashboardMetric } from './types'
 
 const base: DashboardMetric = {
@@ -177,28 +169,5 @@ describe('targetProgress', () => {
         }),
       ),
     ).toBeNull()
-  })
-})
-
-describe('target input (major units on screen, minor units on the wire)', () => {
-  it('reads KRW with no decimals and USD with two', () => {
-    expect(parseTargetInput('100,000', 'KRW')).toBe(100_000)
-    expect(parseTargetInput('19.99', 'USD')).toBe(1999)
-    expect(parseTargetInput('20', 'USD')).toBe(2000)
-    expect(parseTargetInput('12', null)).toBe(12)
-  })
-
-  it('rejects empty, zero, negative, too many decimals and non-numbers', () => {
-    for (const text of ['', '0', '-5', '1.5', 'abc', '1e3'])
-      expect(parseTargetInput(text, 'KRW')).toBeNull()
-    expect(parseTargetInput('1.999', 'USD')).toBeNull()
-    expect(parseTargetInput('0.5', null)).toBeNull()
-  })
-
-  it('writes a stored target back in major units', () => {
-    expect(targetInputText(1999, 'USD')).toBe('19.99')
-    expect(targetInputText(2000, 'USD')).toBe('20.00')
-    expect(targetInputText(100_000, 'KRW')).toBe('100000')
-    expect(targetInputText(12, null)).toBe('12')
   })
 })

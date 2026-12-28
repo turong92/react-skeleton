@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { deltaOf, formatPointLabel, formatValue, regionLabel } from './format'
+import {
+  deltaOf,
+  formatPointLabel,
+  formatValue,
+  parseTargetInput,
+  regionLabel,
+  targetInputText,
+  targetProgress,
+} from './format'
 import type { DashboardMetric } from './types'
 
 const base: DashboardMetric = {
@@ -14,6 +22,8 @@ const base: DashboardMetric = {
   series: null,
   previousSeries: null,
   link: null,
+  canSetTarget: false,
+  target: null,
 }
 
 describe('deltaOf', () => {
@@ -126,5 +136,69 @@ describe('formatPointLabel', () => {
     expect(formatPointLabel('2026-10-25T15:00:00Z', 'HOUR', 'Asia/Seoul', 'en-US')).toBe('00:00')
     expect(formatPointLabel('2026-10-25T15:00:00Z', 'DAY', 'Asia/Seoul', 'en-US')).toBe('10/26')
     expect(formatPointLabel('2026-10-25T15:00:00Z', 'WEEK', 'Asia/Seoul', 'en-US')).toBe('10/26~')
+  })
+})
+
+describe('targetProgress', () => {
+  const withTarget = (over: Partial<DashboardMetric>): DashboardMetric => ({
+    ...base,
+    canSetTarget: true,
+    target: { perDay: 20, value: { amount: 140, currency: null }, series: null },
+    ...over,
+  })
+
+  it('is the value over the period target', () => {
+    expect(targetProgress(withTarget({ value: [{ amount: 70, currency: null }] }))).toBe(0.5)
+  })
+
+  it('goes past 1 above the target, is 0 at zero and below 0 for a negative net revenue', () => {
+    expect(targetProgress(withTarget({ value: [{ amount: 210, currency: null }] }))).toBe(1.5)
+    expect(targetProgress(withTarget({ value: [{ amount: 0, currency: null }] }))).toBe(0)
+    expect(
+      targetProgress(
+        withTarget({
+          unit: 'MONEY',
+          value: [{ amount: -14_000, currency: 'KRW' }],
+          target: { perDay: 20_000, value: { amount: 140_000, currency: 'KRW' }, series: null },
+        }),
+      ),
+    ).toBe(-0.1)
+  })
+
+  it('is null without a target, without a number, or when the first currency is not the target currency', () => {
+    expect(targetProgress(withTarget({ target: null }))).toBeNull()
+    expect(targetProgress(withTarget({ status: 'ERROR', value: null }))).toBeNull()
+    expect(
+      targetProgress(
+        withTarget({
+          unit: 'MONEY',
+          value: [{ amount: 100, currency: 'USD' }],
+          target: { perDay: 100, value: { amount: 700, currency: 'KRW' }, series: null },
+        }),
+      ),
+    ).toBeNull()
+  })
+})
+
+describe('target input (major units on screen, minor units on the wire)', () => {
+  it('reads KRW with no decimals and USD with two', () => {
+    expect(parseTargetInput('100,000', 'KRW')).toBe(100_000)
+    expect(parseTargetInput('19.99', 'USD')).toBe(1999)
+    expect(parseTargetInput('20', 'USD')).toBe(2000)
+    expect(parseTargetInput('12', null)).toBe(12)
+  })
+
+  it('rejects empty, zero, negative, too many decimals and non-numbers', () => {
+    for (const text of ['', '0', '-5', '1.5', 'abc', '1e3'])
+      expect(parseTargetInput(text, 'KRW')).toBeNull()
+    expect(parseTargetInput('1.999', 'USD')).toBeNull()
+    expect(parseTargetInput('0.5', null)).toBeNull()
+  })
+
+  it('writes a stored target back in major units', () => {
+    expect(targetInputText(1999, 'USD')).toBe('19.99')
+    expect(targetInputText(2000, 'USD')).toBe('20.00')
+    expect(targetInputText(100_000, 'KRW')).toBe('100000')
+    expect(targetInputText(12, null)).toBe('12')
   })
 })

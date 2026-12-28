@@ -14,6 +14,9 @@ export type {
   DashboardRealtime,
   DashboardRow,
   DashboardStatus,
+  DashboardTarget,
+  DashboardTargetInput,
+  DashboardTargetLine,
   DashboardUnit,
   DateSpan,
 } from './types'

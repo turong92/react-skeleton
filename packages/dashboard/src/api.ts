@@ -4,6 +4,8 @@ import type {
   DashboardOverview,
   DashboardRanking,
   DashboardRealtime,
+  DashboardTargetInput,
+  DashboardTargetLine,
   DateSpan,
 } from './types'
 
@@ -18,6 +20,12 @@ export type DashboardApi = {
   layout(): Promise<DashboardLayout>
   /** `PUT {basePath}/layout` */
   saveLayout(layout: DashboardLayout): Promise<DashboardLayout>
+  /** `GET {basePath}/targets` - 저장된 목표 전부. 저장소가 없으면 404 `DASHBOARD.TARGETS_UNAVAILABLE` */
+  targets(): Promise<DashboardTargetLine[]>
+  /** `PUT {basePath}/targets/{metricKey}`(`dashboard.manage`) - 넣거나 덮는다. 검증 실패는 400 `DASHBOARD.TARGET_INVALID` */
+  saveTarget(metricKey: string, input: DashboardTargetInput): Promise<DashboardTargetLine>
+  /** `DELETE {basePath}/targets/{metricKey}`(`dashboard.manage`) - 204, 없던 목표여도 */
+  deleteTarget(metricKey: string): Promise<void>
 }
 
 export type DashboardApiOptions = {
@@ -27,7 +35,7 @@ export type DashboardApiOptions = {
 
 /** 대시보드 HTTP 호출 모음. 토큰은 클라이언트의 `getAuthHeaders` 가 붙인다 */
 export function createDashboardApi(
-  client: Pick<ApiClient, 'value'>,
+  client: Pick<ApiClient, 'value' | 'list' | 'noContent'>,
   { basePath = '/admin/dashboard' }: DashboardApiOptions = {},
 ): DashboardApi {
   const base = basePath.replace(/\/+$/, '')
@@ -44,5 +52,13 @@ export function createDashboardApi(
     layout: () => client.value<DashboardLayout>(`${base}/layout`),
     saveLayout: (layout) =>
       client.value<DashboardLayout>(`${base}/layout`, { method: 'PUT', json: layout }),
+    targets: () => client.list<DashboardTargetLine>(`${base}/targets`),
+    saveTarget: (metricKey, input) =>
+      client.value<DashboardTargetLine>(`${base}/targets/${encodeURIComponent(metricKey)}`, {
+        method: 'PUT',
+        json: input,
+      }),
+    deleteTarget: (metricKey) =>
+      client.noContent(`${base}/targets/${encodeURIComponent(metricKey)}`, { method: 'DELETE' }),
   }
 }

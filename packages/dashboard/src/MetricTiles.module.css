@@ -128,6 +128,18 @@
   color: var(--text);
 }
 
+.target {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-sm);
+  padding: 0 var(--space-lg) var(--space-md);
+}
+
+.target > button {
+  align-self: flex-start;
+}
+
 .link {
   padding: 0 var(--space-lg) var(--space-md);
   color: var(--teal);

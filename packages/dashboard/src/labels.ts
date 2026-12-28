@@ -75,6 +75,28 @@ export type DashboardLabels = {
     /** 종이에만 나오는 한 줄 - 기간 글자 · 기준 시각 */
     asOf: (period: string, at: string) => string
   }
+  /** 목표 - 타일의 진도 · 「목표」 단추 · 입력 대화상자 · 그래프의 목표선 */
+  target: {
+    /** 타일의 「목표 대비 n%」(`percent` 는 글자로 쓴 퍼센트) */
+    progress: (percent: string) => string
+    /** 진도 막대의 낭독 이름 */
+    progressLabel: (metric: string) => string
+    /** 타일의 단추 - 목표가 없을 때 · 있을 때 */
+    set: (metric: string) => string
+    edit: (metric: string) => string
+    dialogTitle: (metric: string) => string
+    /** 입력칸 이름(돈이면 통화 코드가 온다) */
+    perDay: (currency: string | null) => string
+    hint: string
+    save: string
+    remove: string
+    cancel: string
+    /** 칸 오류 - 0 이하 · 숫자 아님 · 소수 자릿수 넘침 · 서버 400 */
+    invalid: string
+    failed: string
+    /** 그래프 범례 · 툴팁 */
+    legend: string
+  }
   returning: { title: string; caption: string; returning: string; first: string }
   edit: {
     edit: string
@@ -181,6 +203,21 @@ export const defaultDashboardLabels: DashboardLabels = {
   app: { title: 'App stats', badge: 'Added by the app' },
   view: { group: 'View', summary: 'Summary', detail: 'Detail' },
   print: { button: 'Print', asOf: (period, at) => `${period} · as of ${at}` },
+  target: {
+    progress: (percent) => `${percent} of target`,
+    progressLabel: (metric) => `${metric} against its target`,
+    set: (metric) => `Set a target for ${metric}`,
+    edit: (metric) => `Change the target for ${metric}`,
+    dialogTitle: (metric) => `Daily target · ${metric}`,
+    perDay: (currency) => (currency ? `Per day (${currency})` : 'Per day'),
+    hint: 'The period target is this times the days in the period. Everyone sees the same target.',
+    save: 'Save',
+    remove: 'Remove target',
+    cancel: 'Cancel',
+    invalid: 'Enter a number above zero.',
+    failed: 'Could not save the target. Try again.',
+    legend: 'Target',
+  },
   returning: {
     title: 'Returning visitors',
     caption: 'Share of people who came back in this period',
@@ -281,6 +318,21 @@ export const koDashboardLabels: DashboardLabels = {
   app: { title: '앱 통계', badge: '앱이 붙임' },
   view: { group: '보기', summary: '요약', detail: '상세' },
   print: { button: '인쇄', asOf: (period, at) => `${period} · ${at} 기준` },
+  target: {
+    progress: (percent) => `목표의 ${percent}`,
+    progressLabel: (metric) => `${metric} 목표 진도`,
+    set: (metric) => `${metric} 목표 넣기`,
+    edit: (metric) => `${metric} 목표 바꾸기`,
+    dialogTitle: (metric) => `하루 목표 · ${metric}`,
+    perDay: (currency) => (currency ? `하루에 (${currency})` : '하루에'),
+    hint: '기간 목표는 이 값에 기간 일수를 곱한 것이에요. 모든 관리자가 같은 목표를 봐요.',
+    save: '저장',
+    remove: '목표 지우기',
+    cancel: '취소',
+    invalid: '0 보다 큰 숫자를 적어 주세요.',
+    failed: '목표를 저장하지 못했어요. 다시 해 주세요.',
+    legend: '목표',
+  },
   returning: {
     title: '재방문율',
     caption: '기간 내 다시 찾아온 비율',

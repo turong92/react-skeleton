@@ -104,6 +104,53 @@ export function regionLabel(code: string, locale?: string): string {
   }
 }
 
+/**
+ * 목표 대비 진도(0.5 = 50%) - 첫 값(`value[0]`) ÷ 기간 목표. 100% 를 넘으면 1 보다 크고 순매출이 음수면 0 보다 작다.
+ * 목표 · 숫자가 없거나 첫 통화가 목표 통화와 다르면 null
+ */
+export function targetProgress(metric: DashboardMetric): number | null {
+  const current = metric.value?.[0]
+  const target = metric.target?.value
+  if (metric.status !== 'OK' || !current || !target || target.amount <= 0) return null
+  if (current.currency !== target.currency) return null
+  return current.amount / target.amount
+}
+
+/** 통화의 소수 자릿수(`Intl` - KRW 0 · USD 2), 돈이 아니면 0 */
+function digitsOf(currency: string | null): number {
+  if (!currency) return 0
+  try {
+    return (
+      new Intl.NumberFormat('en-US', { style: 'currency', currency }).resolvedOptions()
+        .maximumFractionDigits ?? 0
+    )
+  } catch {
+    return 0
+  }
+}
+
+/**
+ * 목표 입력칸의 글자(통화의 큰 단위 - 원 · 달러) → 서버의 최소 단위 정수. 부동소수를 거치지 않고 글자를 잘라 읽는다.
+ * 천 단위 쉼표 · 앞뒤 공백은 받고, 비었거나 0 이하 · 자릿수보다 긴 소수 · 숫자가 아닌 글자는 null
+ */
+export function parseTargetInput(text: string, currency: string | null): number | null {
+  const digits = digitsOf(currency)
+  const match = /^(\d+)(?:\.(\d+))?$/.exec(text.trim().replace(/,/g, ''))
+  if (!match) return null
+  const fraction = match[2] ?? ''
+  if (fraction.length > digits) return null
+  const minor = Number(match[1] + fraction.padEnd(digits, '0'))
+  return Number.isSafeInteger(minor) && minor > 0 ? minor : null
+}
+
+/** 저장된 하루 목표(최소 단위)를 입력칸 글자로(USD 1999 → `19.99`) */
+export function targetInputText(minor: number, currency: string | null): string {
+  const digits = digitsOf(currency)
+  if (digits === 0) return String(minor)
+  const scale = 10 ** digits
+  return `${Math.floor(minor / scale)}.${String(minor % scale).padStart(digits, '0')}`
+}
+
 /** 갱신 시각 한 줄 — 짧게(`10/26 14:00`) */
 export function formatAsOf(iso: string, zone: string, locale?: string): string {
   return formatInstant(iso, { zone, locale, dateStyle: 'short', timeStyle: 'short' })

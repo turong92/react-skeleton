@@ -53,6 +53,36 @@ export const CompareOff: Story = {
   },
 }
 
+/** 목표가 있는 타일 - 「목표의 n%」 + 얇은 진도 막대(100% 를 넘으면 막대는 가득, 글자는 그대로). 「목표」 단추는 권한이 있을 때만 */
+export const WithTarget: Story = {
+  args: {
+    metrics: fakeOverview({
+      targets: {
+        'payment.net-revenue': { perDay: 500_000, currency: 'KRW' },
+        'account.signed-up': { perDay: 40, currency: null },
+      },
+    }).metrics,
+    canManageTargets: true,
+  },
+  play: async ({ canvas }) => {
+    // 4,610,000 ÷ 3,500,000 = 132% · 128 ÷ 280 = 46%
+    await expect(canvas.getByText('132% of target')).toBeInTheDocument()
+    await expect(canvas.getByText('46% of target')).toBeInTheDocument()
+    const bar = canvas.getByRole('progressbar', { name: 'Signed up against its target' })
+    await expect(Number(bar.getAttribute('value'))).toBeCloseTo(128 / 280, 3)
+    await expect(canvas.getByRole('progressbar', { name: /Net revenue/ })).toHaveAttribute(
+      'value',
+      '1',
+    )
+    // 목표가 있으면 「바꾸기」, 없으면 「넣기」, 넣을 수 없는 타일(활성 이용자)은 단추 없음
+    await expect(
+      canvas.getByRole('button', { name: 'Change the target for Signed up' }),
+    ).toBeInTheDocument()
+    await expect(canvas.getByRole('button', { name: 'Set a target for Visits' })).toBeInTheDocument()
+    await expect(canvas.queryByRole('button', { name: /target for Active users/ })).toBeNull()
+  },
+}
+
 export const SourceMissing: Story = {
   args: { metrics: fakeOverview({ connected: false }).metrics },
   play: async ({ canvas }) => {

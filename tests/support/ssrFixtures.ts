@@ -212,6 +212,8 @@ const noopStorage = { getItem: () => null, setItem: () => {}, removeItem: () => 
 const dashboardRange = { from: '2026-01-01', to: '2026-01-02', zone: 'UTC', interval: 'DAY' }
 const dashboardMetric = {
   key: 'account.signed-up',
+  canSetTarget: false,
+  target: null,
   label: 'Signed up',
   unit: 'PEOPLE',
   source: 'db',
@@ -238,6 +240,9 @@ const dashboardRanking = {
 }
 /** 대답이 끝내 오지 않는 대시보드 API — 서버 렌더는 첫 화면(자리표시)만 그린다 */
 const fakeDashboardApi = () => ({
+  targets: () => new Promise(noop),
+  saveTarget: () => new Promise(noop),
+  deleteTarget: () => new Promise(noop),
   overview: () => new Promise(noop),
   ranking: () => new Promise(noop),
   realtime: () => new Promise(noop),

@@ -16,6 +16,9 @@ export type TrendChartProps = {
   label: string
   currentLabel: string
   previousLabel: string
+  /** 칸마다 목표(`points` 와 같은 `at`) - 점선 계단으로 그린다. 없으면 그리지 않는다 */
+  target?: DashboardPoint[] | null
+  targetLabel?: string
 }
 
 const WIDTH = 100
@@ -37,12 +40,19 @@ export function TrendChart({
   label,
   currentLabel,
   previousLabel,
+  target,
+  targetLabel = '',
 }: TrendChartProps) {
   const [active, setActive] = useState<number | null>(null)
   const titleId = useId()
   const count = points.length
   const compared = previous && previous.length > 0 ? previous : null
-  const values = [...points.map((p) => p.value), ...(compared?.map((p) => p.value) ?? [])]
+  const goal = target && target.length > 0 ? target : null
+  const values = [
+    ...points.map((p) => p.value),
+    ...(compared?.map((p) => p.value) ?? []),
+    ...(goal?.map((p) => p.value) ?? []),
+  ]
   // 순매출처럼 음수가 나올 수 있다 - 가장 낮은 값이 0 보다 아래면 바닥을 내리고 0 기준선을 하나 긋는다
   const min = Math.min(0, ...values)
   const max = Math.max(min + 1, ...values)
@@ -54,6 +64,16 @@ export function TrendChart({
     series.length === 1
       ? `0,${y(series[0].value)} ${WIDTH},${y(series[0].value)}`
       : series.map((p, i) => `${x(i, series.length)},${y(p.value)}`).join(' ')
+  // 계단 - 칸 i 의 목표가 그 점의 좌우 반 칸씩을 덮는다(가로 H · 세로 V 마디)
+  const steps = (series: DashboardPoint[]) => {
+    const half = series.length > 1 ? WIDTH / (series.length - 1) / 2 : WIDTH / 2
+    return series
+      .map((p, i) => {
+        const end = Math.min(WIDTH, x(i, series.length) + half)
+        return i === 0 ? `M0,${y(p.value)} H${end}` : `V${y(p.value)} H${end}`
+      })
+      .join(' ')
+  }
 
   const labelAt = (index: number) => formatPointLabel(points[index].at, interval, zone, locale)
   const onMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -75,6 +95,12 @@ export function TrendChart({
           <span className={styles.legendItem}>
             <i className={styles.swatch} data-line="previous" aria-hidden="true" />
             {previousLabel}
+          </span>
+        )}
+        {goal && (
+          <span className={styles.legendItem}>
+            <i className={styles.swatch} data-line="target" aria-hidden="true" />
+            {targetLabel}
           </span>
         )}
       </div>
@@ -104,6 +130,7 @@ export function TrendChart({
           ))}
           {min < 0 && <line className={styles.zero} x1={0} x2={WIDTH} y1={zeroY} y2={zeroY} />}
           {compared && <polyline className={styles.previous} points={line(compared)} />}
+          {goal && <path className={styles.target} data-line="target" d={steps(goal)} />}
           {count > 0 && (
             <>
               <polygon
@@ -130,6 +157,11 @@ export function TrendChart({
               {compared && compared[active] && (
                 <span>
                   {previousLabel} {formatValue(compared[active].value)}
+                </span>
+              )}
+              {goal && goal[active] && (
+                <span>
+                  {targetLabel} {formatValue(goal[active].value)}
                 </span>
               )}
             </div>

@@ -66,12 +66,41 @@ export type DashboardFunnel = {
   reference: { key: string; label: string; value: number; rate: number } | null
 }
 
+/** 매출 계단 합계 막대의 한 겹 — `settled`(수수료 앎) · `pending`(수수료를 알려 주는 결제사, 아직 정산 줄 없음) · `unreported.<결제사>`(수수료를 알려 주지 않는 결제사, `label` = 결제사 id) */
+export type DashboardWaterfallPart = { key: string; label: string; amount: number }
+
+/** `START`(0 부터) · `DELTA`(앞 막대 끝에서 떠 있는 계단, 음수는 아래로) · `SUBTOTAL`(0 부터, 중간 확인) · `TOTAL`(마지막, 0 부터 — 이것만 `parts`) */
+export type DashboardWaterfallStep = {
+  key: string
+  label: string
+  /** 통화의 최소 단위 정수 */
+  amount: number
+  kind: 'START' | 'DELTA' | 'SUBTOTAL' | 'TOTAL'
+  /** 합계 막대의 겹 — 합이 `amount` 와 정확히 같다. 그 밖의 단계는 null */
+  parts: DashboardWaterfallPart[] | null
+}
+
+/** 통화 하나의 계단 — 통화끼리 더하지 않는다 */
+export type DashboardWaterfallCurrency = { currency: string; steps: DashboardWaterfallStep[] }
+
+/** 매출 계단(할인 전 → 순매출 → 정산받을 돈). `ERROR` 면 `currencies` 가 비어 있다. 통화 순서는 타일과 같다(설정 통화 먼저) */
+export type DashboardWaterfall = {
+  key: string
+  label: string
+  link: string | null
+  status: DashboardStatus
+  freshness: DashboardFreshness | null
+  currencies: DashboardWaterfallCurrency[]
+}
+
 export type DashboardOverview = {
   range: DashboardRange
   previous: { from: string; to: string } | null
   metrics: DashboardMetric[]
   rankings: DashboardRanking[]
   funnel: DashboardFunnel | null
+  /** 매출 계단 — 기여하는 모듈(`payment-jdbc`)이 없으면 null. 옛 서버는 칸이 없다(없음 = null) */
+  waterfall?: DashboardWaterfall | null
 }
 
 export type DashboardRealtime = {

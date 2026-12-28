@@ -67,6 +67,21 @@ export type DashboardLabels = {
     /** 묶음이 너무 커서(5만 계정 초과) 못 셀 때 */
     tooLarge: string
   }
+  waterfall: {
+    title: string
+    hint: string
+    /** 그래프 이름(낭독기) - 인자: 통화 */
+    chart: (currency: string) => string
+    /** 통화가 둘 이상일 때 탭 목록 이름 */
+    tabs: string
+    /** 결제 화면으로 가는 글자 */
+    details: string
+    empty: string
+    /** 합계 막대의 겹 - 막대 툴팁과 아래 범례에 같은 글자. 인자: 금액(결제사 몫은 결제사 이름도). `pending` 은 「수수료 아직 모름」(대사 전 주문처럼 끝내 안 정해질 수도 있다) */
+    settled: (amount: string) => string
+    pending: (amount: string) => string
+    unreported: (provider: string, amount: string) => string
+  }
   app: { title: string; badge: string }
   returning: { title: string; caption: string; returning: string; first: string }
   edit: {
@@ -106,6 +121,8 @@ export type DashboardLabels = {
   columns: Record<string, string>
   /** 퍼널 단계 키 → 이름 */
   funnelSteps: Record<string, string>
+  /** 매출 계단 단계 키(`gross` · `net` …) → 이름. 없으면 서버의 `label` */
+  waterfallSteps: Record<string, string>
   /** 통화 → 금액 뒤 글자(`{ KRW: '원' }`) */
   currencySuffix: Record<string, string>
 }
@@ -171,6 +188,18 @@ export const defaultDashboardLabels: DashboardLabels = {
     empty: 'No funnel data yet',
     tooLarge: 'The period is too long to count the funnel - shorten the period',
   },
+  waterfall: {
+    title: 'Revenue bridge',
+    hint: 'From list price to what gets paid out',
+    chart: (currency) => `Revenue bridge in ${currency}`,
+    tabs: 'Currency',
+    details: 'Payments',
+    empty: 'No payments in this period',
+    settled: (amount) => `Settled ${amount} - the provider reported the fees`,
+    pending: (amount) =>
+      `Fees not known yet ${amount} - the provider reports fees, but none for this part so far`,
+    unreported: (provider, amount) => `${provider} ${amount} - this provider does not report fees`,
+  },
   app: { title: 'App stats', badge: 'Added by the app' },
   returning: {
     title: 'Returning visitors',
@@ -205,6 +234,7 @@ export const defaultDashboardLabels: DashboardLabels = {
   rankings: {},
   columns: {},
   funnelSteps: {},
+  waterfallSteps: {},
   currencySuffix: {},
 }
 
@@ -268,6 +298,18 @@ export const koDashboardLabels: DashboardLabels = {
       `${visits} ${count}명 · 방문 대비 ${cohort} ${rate}`,
     empty: '아직 퍼널 데이터가 없습니다',
     tooLarge: '기간이 너무 길어 퍼널을 셀 수 없습니다 - 기간을 줄여 주세요',
+  },
+  waterfall: {
+    title: '매출 계단',
+    hint: '정가에서 정산받을 돈까지',
+    chart: (currency) => `${currency} 매출 계단`,
+    tabs: '통화',
+    details: '결제 내역',
+    empty: '이 기간에는 결제가 없습니다',
+    settled: (amount) => `정산 확정 ${amount} - 결제사가 수수료를 알려 준 몫`,
+    pending: (amount) =>
+      `수수료 아직 모름 ${amount} - 이 몫은 결제사가 수수료를 아직 알려 주지 않았습니다`,
+    unreported: (provider, amount) => `${provider} ${amount} - 수수료를 알려 주지 않는 결제사`,
   },
   app: { title: '앱 통계', badge: '앱이 붙임' },
   returning: {
@@ -336,5 +378,15 @@ export const koDashboardLabels: DashboardLabels = {
   funnelSteps: {
     'cloudflare.visits': '방문',
     'account.signed-up': '가입',
+  },
+  waterfallSteps: {
+    gross: '할인 전',
+    discount: '할인',
+    paid: '결제 금액',
+    refunds: '환불',
+    net: '순매출',
+    fees: '수수료',
+    tax: '결제사가 낸 세금',
+    payout: '정산받을 돈',
   },
 }

@@ -8,6 +8,10 @@ import type {
   DashboardPoint,
   DashboardRanking,
   DashboardStatus,
+  DashboardWaterfall,
+  DashboardWaterfallCurrency,
+  DashboardWaterfallPart,
+  DashboardWaterfallStep,
 } from '../types'
 
 /** 스토리 · 시험용 가짜 대시보드 API - 메모리 안의 숫자(7일, 서울 시간대, 일 단위) */
@@ -47,6 +51,74 @@ export type FakeDashboardOptions = {
   realtime?: boolean | 'not-connected'
   /** true 면 개요 호출이 실패한다 */
   failing?: boolean
+  /** true 면 개요에 매출 계단이 있다(`fakeWaterfall('partly')`) */
+  waterfall?: boolean
+}
+
+const bridge = (
+  currency: string,
+  [gross, discount, refunds, fees]: number[],
+  parts: DashboardWaterfallPart[],
+): DashboardWaterfallCurrency => {
+  const paid = gross + discount
+  const net = paid + refunds
+  const steps: DashboardWaterfallStep[] = [
+    { key: 'gross', label: 'Before discounts', amount: gross, kind: 'START', parts: null },
+    { key: 'discount', label: 'Discounts', amount: discount, kind: 'DELTA', parts: null },
+    { key: 'paid', label: 'Paid', amount: paid, kind: 'SUBTOTAL', parts: null },
+    { key: 'refunds', label: 'Refunds', amount: refunds, kind: 'DELTA', parts: null },
+    { key: 'net', label: 'Net revenue', amount: net, kind: 'SUBTOTAL', parts: null },
+    { key: 'fees', label: 'Fees', amount: fees, kind: 'DELTA', parts: null },
+    { key: 'payout', label: 'To be paid out', amount: net + fees, kind: 'TOTAL', parts },
+  ]
+  return { currency, steps }
+}
+
+/**
+ * 매출 계단 - `known` 수수료를 다 앎 · `partly` 일부 모름(수수료 아직 모름 · 수수료를 안 알려 주는 결제사) · `two` 통화 둘 ·
+ * `negative` 수수료 아직 모름 겹이 음수(지난 기간 결제를 이번에 돌려줬는데 수수료 취소 내역이 아직 없음)
+ */
+export function fakeWaterfall(
+  kind: 'known' | 'partly' | 'two' | 'negative' = 'partly',
+): DashboardWaterfall {
+  const krw =
+    kind === 'known'
+      ? bridge(
+          'KRW',
+          [180000, -30000, -10000, -4200],
+          [{ key: 'settled', label: 'Settled', amount: 135800 }],
+        )
+      : kind === 'negative'
+        ? bridge(
+            'KRW',
+            [180000, -30000, -10000, -1320],
+            [
+              { key: 'settled', label: 'Settled', amount: 158680 },
+              { key: 'pending', label: 'Fees not known yet', amount: -20000 },
+            ],
+          )
+        : bridge(
+            'KRW',
+            [180000, -30000, -10000, -1320],
+            [
+              { key: 'settled', label: 'Settled', amount: 38680 },
+              { key: 'pending', label: 'Fees not known yet', amount: 50000 },
+              { key: 'unreported.naverpay', label: 'naverpay', amount: 50000 },
+            ],
+          )
+  const usd = bridge(
+    'USD',
+    [5000, 0, -1000, -250],
+    [{ key: 'settled', label: 'Settled', amount: 3750 }],
+  )
+  return {
+    key: 'payment.revenue-bridge',
+    label: 'Revenue bridge',
+    link: '/admin/payments',
+    status: 'OK',
+    freshness: { kind: 'LIVE', asOf: ASOF },
+    currencies: kind === 'two' ? [krw, usd] : [krw],
+  }
 }
 
 function metric(
@@ -89,7 +161,8 @@ function ranking(
 export function fakeOverview({
   connected = true,
   funnelStatus = 'OK',
-}: Pick<FakeDashboardOptions, 'connected' | 'funnelStatus'> = {}): DashboardOverview {
+  waterfall = false,
+}: Pick<FakeDashboardOptions, 'connected' | 'funnelStatus' | 'waterfall'> = {}): DashboardOverview {
   const external: DashboardStatus = connected ? 'OK' : 'NOT_CONNECTED'
   const daily = connected ? { kind: 'DAILY' as const, asOf: ASOF } : null
   const metrics: DashboardMetric[] = [
@@ -282,6 +355,7 @@ export function fakeOverview({
         ? { key: 'cloudflare.visits', label: 'Visits', value: 12480, rate: 0.01 }
         : null,
     },
+    waterfall: waterfall ? fakeWaterfall() : null,
   }
 }
 

@@ -1649,6 +1649,7 @@
         "packages/dashboard/src/RankingCard.stories.tsx",
         "packages/dashboard/src/charts/TrendChart.stories.tsx",
         "packages/dashboard/src/charts/FunnelBars.stories.tsx",
+        "packages/dashboard/src/WaterfallCard.stories.tsx",
         "packages/dashboard/src/DashboardEditor.stories.tsx"
       ],
       "docs": ["packages/dashboard/README.md"],
@@ -1678,7 +1679,9 @@
         "FunnelCard",
         "EditableCard",
         "EditControls",
-        "ReturningCard"
+        "ReturningCard",
+        "WaterfallCard",
+        "WaterfallBars"
       ],
       "needs": ["api-client", "time", "ui"],
       "backend": {

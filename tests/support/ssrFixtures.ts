@@ -9,6 +9,19 @@ type Mod = Record<string, unknown>
 export type FixtureContext = { mod(pkg: string): Mod }
 
 const noop = () => undefined
+const waterfallBridge = {
+  currency: 'KRW',
+  steps: [
+    { key: 'gross', label: 'G', amount: 100, kind: 'START', parts: null },
+    {
+      key: 'payout',
+      label: 'P',
+      amount: 100,
+      kind: 'TOTAL',
+      parts: [{ key: 'pending', label: 'P', amount: 100 }],
+    },
+  ],
+}
 const call = (fn: unknown, ...args: unknown[]): unknown =>
   (fn as (...a: unknown[]) => unknown)(...args)
 const Component = (value: unknown) => value as ComponentType<Record<string, unknown>>
@@ -1165,6 +1178,21 @@ export const COMPONENT_PROPS: Record<string, (ctx: FixtureContext) => Record<str
     label: 'chart',
     currentLabel: 'now',
     previousLabel: 'before',
+  }),
+  'dashboard#WaterfallCard': (ctx) => ({
+    waterfall: {
+      key: 'w',
+      label: 'W',
+      link: null,
+      status: 'OK',
+      freshness: { kind: 'LIVE', asOf: '2026-01-01T00:00:00Z' },
+      currencies: [waterfallBridge],
+    },
+    labels: ctx.mod('dashboard').defaultDashboardLabels,
+  }),
+  'dashboard#WaterfallBars': (ctx) => ({
+    bridge: waterfallBridge,
+    labels: ctx.mod('dashboard').defaultDashboardLabels,
   }),
   'dashboard#FunnelBars': (ctx) => ({
     funnel: {

@@ -26,6 +26,19 @@ describe('layout', () => {
     ])
   })
 
+  it('puts the revenue bridge first when the overview has one', () => {
+    expect(availableCards(['traffic', 'app'], true, false, true)).toEqual([
+      'waterfall',
+      'rankings.traffic',
+      'funnel',
+      'app',
+    ])
+    // 저장된 순서가 있으면 새 카드는 뒤에 붙는다
+    expect(
+      orderedCards(availableCards(['traffic'], true, false, true), ['rankings.traffic', 'funnel']),
+    ).toEqual(['rankings.traffic', 'funnel', 'waterfall'])
+  })
+
   it('keeps the saved order, drops cards that are gone, puts new cards last', () => {
     expect(orderedCards(['a', 'b', 'c'], ['c', 'gone', 'a', 'c'])).toEqual(['c', 'a', 'b'])
   })
@@ -46,15 +59,18 @@ describe('layout', () => {
     })
   })
 
-  it('saves only the card keys the contract names: tiles, chart, funnel, app, returning, rankings.<group>', () => {
-    const available = availableCards(['traffic', 'pages', 'geo', 'sales', 'app'], true, true)
+  it('saves only the card keys the contract names: tiles, chart, funnel, app, returning, waterfall, rankings.<group>', () => {
+    const available = availableCards(['traffic', 'pages', 'geo', 'sales', 'app'], true, true, true)
     const { order } = layoutToSave(orderedCards(available, []), [])
     expect(
-      order.every((key) => /^(tiles|chart|funnel|app|returning|rankings\.[^.]+)$/.test(key)),
+      order.every((key) =>
+        /^(tiles|chart|funnel|app|returning|waterfall|rankings\.[^.]+)$/.test(key),
+      ),
     ).toBe(true)
     expect(order).toEqual([
       'tiles',
       'chart',
+      'waterfall',
       'rankings.traffic',
       'rankings.pages',
       'rankings.geo',

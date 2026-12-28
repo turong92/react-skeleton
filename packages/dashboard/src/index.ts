@@ -15,6 +15,10 @@ export type {
   DashboardRow,
   DashboardStatus,
   DashboardUnit,
+  DashboardWaterfall,
+  DashboardWaterfallCurrency,
+  DashboardWaterfallPart,
+  DashboardWaterfallStep,
   DateSpan,
 } from './types'
 export { createDashboardApi } from './api'
@@ -46,6 +50,8 @@ export { TrendChart } from './charts/TrendChart'
 export type { TrendChartProps } from './charts/TrendChart'
 export { FunnelBars } from './charts/FunnelBars'
 export type { FunnelBarsProps } from './charts/FunnelBars'
+export { WaterfallBars } from './charts/WaterfallBars'
+export type { WaterfallBarsProps } from './charts/WaterfallBars'
 export { MetricTiles } from './MetricTiles'
 export type { MetricTilesProps } from './MetricTiles'
 export { MetricChart } from './MetricChart'
@@ -66,6 +72,8 @@ export { AppStatsCard } from './AppStatsCard'
 export type { AppStatsCardProps } from './AppStatsCard'
 export { FunnelCard } from './FunnelCard'
 export type { FunnelCardProps } from './FunnelCard'
+export { WaterfallCard } from './WaterfallCard'
+export type { WaterfallCardProps } from './WaterfallCard'
 export { EditableCard, EditControls } from './DashboardEditor'
 export type { EditableCardProps, EditControlsProps } from './DashboardEditor'
 export {

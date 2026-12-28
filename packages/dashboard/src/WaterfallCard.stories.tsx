@@ -1,0 +1,102 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, userEvent, within } from 'storybook/test'
+import { defaultDashboardLabels } from './labels'
+import { fakeWaterfall } from './stories/fakeDashboard'
+import { WaterfallCard } from './WaterfallCard'
+
+/** 매출 계단 - 할인 전 → 할인 → 결제 → 환불 → 순매출 → 수수료 → 정산받을 돈. 정산받을 돈은 겹으로 나뉘고, 모르는 수수료는 빗금 겹으로 따로(추정하지 않는다) */
+const meta = {
+  title: 'Packages/dashboard/WaterfallCard',
+  component: WaterfallCard,
+  args: { waterfall: fakeWaterfall('known'), labels: defaultDashboardLabels, locale: 'en-US' },
+} satisfies Meta<typeof WaterfallCard>
+export default meta
+type Story = StoryObj<typeof meta>
+
+/** 수수료를 다 안다 - 정산받을 돈은 「정산 확정」 한 겹뿐 */
+export const AllFeesKnown: Story = {
+  play: async ({ canvas }) => {
+    const steps = canvas.getByRole('list', { name: 'Revenue bridge in KRW' })
+    await expect(within(steps).getAllByRole('listitem')).toHaveLength(7)
+    await expect(within(steps).getByText('₩140,000')).toBeInTheDocument() // 순매출 = 타일
+    await expect(canvas.getByRole('img', { name: /^Settled ₩135,800/ })).toBeInTheDocument()
+    await expect(canvas.queryByRole('img', { name: /Fees not known yet/ })).toBeNull()
+    await expect(canvas.getByRole('link', { name: 'Payments' })).toHaveAttribute(
+      'href',
+      '/admin/payments',
+    )
+  },
+}
+
+/** 일부 모름 - 빗금 겹 둘(수수료 아직 모름 · 수수료를 안 알려 주는 결제사). 무늬가 서로 달라 색만으로 가르지 않고, 짚으면 툴팁에 사유 */
+export const SomeFeesUnknown: Story = {
+  args: { waterfall: fakeWaterfall('partly') },
+  play: async ({ canvas, canvasElement }) => {
+    const pending = canvas.getByRole('img', { name: /^Fees not known yet ₩50,000/ })
+    await userEvent.hover(pending)
+    pending.focus()
+    await expect(await canvas.findByRole('tooltip')).toHaveTextContent(
+      'Fees not known yet ₩50,000 - the provider reports fees, but none for this part so far',
+    )
+    const provider = canvas.getByRole('img', { name: /^naverpay ₩50,000/ })
+    provider.focus()
+    await expect(
+      await canvas.findByText('naverpay ₩50,000 - this provider does not report fees', {
+        selector: '[role="tooltip"]',
+      }),
+    ).toBeVisible()
+    // 겹마다 무늬가 다르다: 확정은 꽉 찬 막대, 정산 전 · 결제사 몫은 서로 다른 빗금
+    const fills = [...canvasElement.querySelectorAll('rect[data-part]')].map((rect) => [
+      rect.getAttribute('data-part'),
+      rect.getAttribute('data-pattern'),
+    ])
+    await expect(fills).toEqual([
+      ['settled', 'solid'],
+      ['pending', 'hatch'],
+      ['unreported', 'cross'],
+    ])
+    // 범례에도 같은 사유가 글자로 남는다(터치에는 툴팁이 없다)
+    const legend = canvas.getByRole('list', { name: 'To be paid out' })
+    await expect(within(legend).getAllByRole('listitem')).toHaveLength(3)
+  },
+}
+
+/** 음수 겹 - 돌려준 몫이 더 커서 「수수료 아직 모름」 겹이 음수. 0 선 아래로 따로 그린다(위 겹과 겹치지 않는다) */
+export const NegativePart: Story = {
+  args: { waterfall: fakeWaterfall('negative') },
+  play: async ({ canvas, canvasElement }) => {
+    const pending = canvas.getByRole('img', { name: /^Fees not known yet -₩20,000/ })
+    pending.focus()
+    await expect(await canvas.findByRole('tooltip')).toHaveTextContent(
+      'Fees not known yet -₩20,000',
+    )
+    const zero = canvasElement.querySelector('line[data-zero]')!.getBoundingClientRect().y
+    const rect = (part: string) =>
+      canvasElement.querySelector(`rect[data-part="${part}"]`)!.getBoundingClientRect()
+    await expect(rect('settled').bottom).toBeLessThanOrEqual(zero + 1) // 위로
+    await expect(rect('pending').top).toBeGreaterThanOrEqual(zero - 1) // 아래로
+    await expect(rect('pending').height).toBeGreaterThan(1)
+  },
+}
+
+/** 통화 둘 - 더하지 않고 탭으로 나눈다(설정 통화 먼저) */
+export const TwoCurrencies: Story = {
+  args: { waterfall: fakeWaterfall('two') },
+  play: async ({ canvas }) => {
+    const usd = canvas.getByRole('tab', { name: 'USD' })
+    await expect(canvas.getByRole('tab', { name: 'KRW' })).toHaveAttribute('aria-selected', 'true')
+    await userEvent.click(usd)
+    const panel = canvas.getByRole('tabpanel')
+    await expect(within(panel).getByRole('list', { name: 'Revenue bridge in USD' })).toBeVisible()
+    await expect(within(panel).getAllByText('$37.50').length).toBeGreaterThan(0)
+  },
+}
+
+/** 계산 실패 - 막대 대신 안내 */
+export const Failed: Story = {
+  args: { waterfall: { ...fakeWaterfall('known'), status: 'ERROR', currencies: [] } },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('list')).toBeNull()
+    await expect(canvas.getByRole('article', { name: 'Revenue bridge' })).toBeInTheDocument()
+  },
+}

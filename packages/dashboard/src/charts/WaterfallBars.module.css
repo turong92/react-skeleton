@@ -1,0 +1,121 @@
+.figure {
+  display: grid;
+  gap: var(--space-md);
+  margin: 0;
+}
+
+.chart {
+  position: relative;
+  height: 180px;
+}
+
+.chart > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.zero {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* 0 에서 서는 막대(시작 · 중간 합)는 강조색 하나, 떠 있는 계단은 중립 */
+.bar {
+  fill: var(--teal);
+}
+
+.bar[data-kind='DELTA'] {
+  fill: var(--border-strong);
+}
+
+.bar[data-kind='DELTA']:not([data-down]) {
+  fill: var(--teal-soft);
+  stroke: var(--teal);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* 합계 막대의 겹 - 무늬(꽉 참 · 빗금 · 격자)로 가른다. 빗금 겹은 테두리를 둘러 바탕과도 갈린다 */
+.part {
+  stroke: var(--inverse);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.part[data-pattern='solid'] {
+  fill: var(--inverse);
+}
+
+.part[data-pattern='cross'] {
+  stroke-dasharray: 3 2;
+}
+
+.stroke {
+  stroke: var(--inverse);
+  stroke-width: 0.8;
+}
+
+.hit {
+  position: absolute;
+  display: grid;
+}
+
+.target {
+  flex: 1;
+  border-radius: var(--radius-sm);
+  cursor: help;
+}
+
+.target:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.steps {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: var(--font-size-caption);
+  color: var(--text-muted);
+}
+
+.step {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.step b {
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-small);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}

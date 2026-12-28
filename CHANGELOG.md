@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — 대시보드 요일 × 시간 히트맵 (2026-12-29)
+
+- `@skeleton/dashboard`: `HeatmapCard`(화면 설정 카드 키 `heatmap`, 퍼널 뒤) - 개요의 시간별(`hourly`) 타일 하나를 골라 `GET heatmap/{key}` 판의 칸 평균(합 ÷ 시간 수)을 강조색 농도 5단 + 범례로 칠한다. 마우스는 칸 툴팁, 키보드 · 터치 · 화면 읽기는 「표로 보기」(`<details>`)의 평균 표. 받는 동안은 툴팁 없는 빈 틀, `OK` 가 아니면 판 대신 안내, 7일보다 짧으면 한 줄 안내. API `heatmap`, 훅 `useHeatmap`, 타입 `DashboardHeatmap` · 타일 `hourly`.
+- **새 필수 문구 키**: `DashboardLabels.heatmap`(문구를 통째로 만드는 앱은 채워야 한다).
+
 ### Added — 대시보드 목표선 (2026-12-29)
 
 - **깨지는 변경**: `createDashboardApi` 가 받는 클라이언트 타입이 넓어졌다(`Pick<ApiClient, 'value'>` → `'value' | 'list' | 'noContent'` — 목표 목록 · 지우기 때문) - 직접 만든 가짜 클라이언트는 `list` · `noContent` 를 더해야 한다.

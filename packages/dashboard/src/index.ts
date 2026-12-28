@@ -29,6 +29,7 @@ export {
   useDashboard,
   useDashboardLayout,
   useDashboardZone,
+  useHeatmap,
   useRanking,
   useRealtime,
   useSavedTargets,

@@ -1649,7 +1649,8 @@
         "packages/dashboard/src/RankingCard.stories.tsx",
         "packages/dashboard/src/charts/TrendChart.stories.tsx",
         "packages/dashboard/src/charts/FunnelBars.stories.tsx",
-        "packages/dashboard/src/DashboardEditor.stories.tsx"
+        "packages/dashboard/src/DashboardEditor.stories.tsx",
+        "packages/dashboard/src/HeatmapCard.stories.tsx"
       ],
       "docs": ["packages/dashboard/README.md"],
       "entryPoints": [
@@ -1676,6 +1677,8 @@
         "useDashboardLayout",
         "AppStatsCard",
         "FunnelCard",
+        "HeatmapCard",
+        "useHeatmap",
         "EditableCard",
         "EditControls",
         "ReturningCard"

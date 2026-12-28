@@ -1548,6 +1548,11 @@ export const HOOK_ARGS: Record<string, (ctx: FixtureContext) => unknown[]> = {
     'cloudflare.paths',
     { from: '2026-01-01', to: '2026-01-02' },
   ],
+  'dashboard#useHeatmap': () => [
+    fakeDashboardApi(),
+    'cloudflare.visits',
+    { from: '2026-01-01', to: '2026-01-02' },
+  ],
   'rewards#useCampaigns': () => [fakeRewardsApi()],
   'rewards#useAttendance': () => [fakeRewardsApi(), 'att'],
   'rewards#useAttendanceMonth': () => [fakeRewardsApi(), 'att', '2026-10'],

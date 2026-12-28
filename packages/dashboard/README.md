@@ -13,6 +13,7 @@ const api = createDashboardApi(apiClient) // 기본 경로 /admin/dashboard
 | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `createDashboardApi(client, { basePath })`                                                      | `overview` · `ranking` · `realtime` · `layout` · `saveLayout`                                                                                    |
 | `useDashboard(api, span, compare)` · `useRanking(api, key, span)`                               | TanStack Query 훅(60초 갱신)                                                                                                                     |
+| `HeatmapCard` · `useHeatmap(api, key, span)`                                                    | 요일 × 시간 히트맵 카드(시간별 `hourly` 타일 하나를 골라 칸 평균을 농도 5단으로, 「표로 보기」 로 평균 표) · 그 판을 받는 훅                     |
 | `DashboardView`                                                                                 | 헤더 → 타일 + 그래프 → 순위 카드 → 퍼널 → 앱 통계. `headerTrailing`(지금 N명 · 편집 단추 자리) · `renderLink`(타일의 `link` 를 라우터 `Link` 로) |
 | `MetricTiles` · `MetricChart` · `RankingCard` · `FunnelBars` · `TrendChart` · `DashboardHeader` | 부품 — 화면을 다시 짤 때                                                                                                                         |
 | `spanOf` · `deltaOf` · `formatValue`                                                            | 기간 → 조회 날짜 · 증감 · 단위별 글자                                                                                                            |
@@ -27,6 +28,7 @@ const api = createDashboardApi(apiClient) // 기본 경로 /admin/dashboard
 | `realtime()`                                                                 | `GET /admin/dashboard/realtime` (없으면 404)                                                                                                                                        |
 | `layout()` · `saveLayout(layout)`                                            | `GET` · `PUT /admin/dashboard/layout` (저장소 없으면 404 `DASHBOARD.LAYOUT_UNAVAILABLE`)                                                                                            |
 | `targets()` · `saveTarget(key, { perDay, currency? })` · `deleteTarget(key)` | `GET /admin/dashboard/targets` · `PUT` · `DELETE …/targets/{key}` (`dashboard.manage`, 저장소 없으면 404 `DASHBOARD.TARGETS_UNAVAILABLE`, 검증 실패 400 `DASHBOARD.TARGET_INVALID`) |
+| `heatmap(key, span)`                                                         | `GET /admin/dashboard/heatmap/{key}?from&to` (시간별이 아닌 키는 404 `DASHBOARD.HEATMAP_NOT_FOUND`)                                                                                 |
 
 - 날짜는 대시보드 시간대의 `YYYY-MM-DD`(양 끝 포함). 7일 · 30일은 오늘을 끝으로 센다.
 - 출처 상태: `OK` 외(`NOT_CONNECTED` · `NO_HISTORY` · `ERROR`)는 그 타일 · 탭만 안내로 바뀐다. 직전 값이 없는 지표(활성 이용자)는 「비교 불가」.

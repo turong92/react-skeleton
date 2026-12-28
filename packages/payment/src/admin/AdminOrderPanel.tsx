@@ -25,7 +25,8 @@ import { isErasedAccount } from './erasedAccount'
 import { allowAll, PAYMENT_PERMISSIONS, type CanFn } from './permissions'
 import { PaymentEventList } from './PaymentEventList'
 import { isCouponConflictReason, isMoneyOffReason, isRetryJobReason } from './reviewReason'
-import type { AdminOrder, AdminOrderDetail, AdminRefund } from './types'
+import { orderManualActions, refundManualActions } from './manualResolve'
+import type { AdminOrder, AdminOrderDetail, AdminRefund, ManualAction } from './types'
 
 export type AdminOrderPanelProps = {
   detail: AdminOrderDetail
@@ -44,6 +45,11 @@ export type AdminOrderPanelProps = {
    * 확인 창(`CloseSubscriptionChargeDialog`)을 여는 것은 부모
    */
   onCloseCharge?: () => void
+  /**
+   * 주면 결제사에 물어볼 수 없는 결제를 손으로 마감하는 단추가 생긴다(`orderManualActions` · `refundManualActions` 의 규칙 - 주문 단추는 제목 줄, 결과를 모르는 환불 줄(`PENDING`)의 단추는 그 줄).
+   * 확인 창(`ManualResolveDialog`)을 여는 것은 부모. 조회되는 결제사면 서버가 409 로 막고 창이 그 말을 한다
+   */
+  onManual?: (action: ManualAction) => void
   /** 제목 위 「목록으로」 자리(앱의 링크). 꺾쇠는 `PageHeader` 가 붙인다 */
   back?: ReactNode
   /**
@@ -122,6 +128,7 @@ export function AdminOrderPanel({
   onReject: onRejectIn,
   onSync: onSyncIn,
   onCloseCharge: onCloseChargeIn,
+  onManual,
   back,
   stale,
   refunded,
@@ -262,7 +269,10 @@ export function AdminOrderPanel({
   if (order.refundableAmount > 0 && REFUNDABLE.has(order.status))
     fact('refundable', labels.summary.refundable, money(order.refundableAmount))
 
-  const actions = (canRefund || onSync || canCloseCharge) && (
+  const manualText = text.manual.actions
+  const manual = onManual ? orderManualActions(detail, can) : []
+
+  const actions = (canRefund || onSync || canCloseCharge || manual.length > 0) && (
     <div className={styles.action}>
       {canRefund && (
         <Button
@@ -294,6 +304,11 @@ export function AdminOrderPanel({
           {text.panel.closeCharge}
         </Button>
       )}
+      {manual.map((kind) => (
+        <Button key={kind} variant="secondary" onClick={() => onManual?.({ kind })}>
+          {manualText[kind].button}
+        </Button>
+      ))}
       {syncedNow && !syncError && (
         <span role="status" className={styles.reason}>
           {text.panel.synced}
@@ -386,6 +401,7 @@ export function AdminOrderPanel({
                 const reason = lookup(labels.refundReason, refund.reasonCode)
                 const amount = money(refund.amount.amount)
                 const requestedNote = requestedAmountNote(refund, labels, locale)
+                const manualRefund = onManual ? refundManualActions(refund, can) : []
                 return (
                   <li key={refund.id} className={styles.refund}>
                     <RefundStatusBadge
@@ -442,6 +458,20 @@ export function AdminOrderPanel({
                             {text.panel.reject}
                           </Button>
                         )}
+                      </span>
+                    )}
+                    {manualRefund.length > 0 && (
+                      <span className={styles.decide}>
+                        {manualRefund.map((kind) => (
+                          <Button
+                            key={kind}
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => onManual?.({ kind, refundId: refund.id })}
+                          >
+                            {manualText[kind].button}
+                          </Button>
+                        ))}
                       </span>
                     )}
                   </li>

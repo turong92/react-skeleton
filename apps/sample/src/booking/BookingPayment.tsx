@@ -10,7 +10,9 @@ import {
   unopenedAfter,
   type UnopenedOrder,
 } from '../cheer/checkoutFlow'
+import { paymentLabelsFor } from '../cheer/paymentLabels'
 import { languageOf, useT } from '../i18n'
+import { bookingNoticeOf, type BookingNotice } from './bookingNotice'
 
 /**
  * 결제를 시작한 보류의 결제 자리 - 주문(`itemType: "booking"`, `itemRef: 보류 id`)을 만들어 결제창을 연다.
@@ -22,13 +24,14 @@ export function BookingPayment({ holdId, onPaid }: { holdId: string; onPaid: () 
   const { t, locale } = useT()
   const createOrder = useCreateOrder(paymentApi)
   const abandon = useAbandonOrder(paymentApi)
-  const [failed, setFailed] = useState(false)
+  const labels = paymentLabelsFor(t, languageOf(locale))
+  const [notice, setNotice] = useState<BookingNotice | null>(null)
   const [unopened, setUnopened] = useState<UnopenedOrder | null>(null)
   const [busy, setBusy] = useState(false)
 
   async function open() {
     setBusy(true)
-    setFailed(false)
+    setNotice(null)
     const result = await startCheer(
       {
         createOrder: createOrder.mutateAsync,
@@ -46,13 +49,27 @@ export function BookingPayment({ holdId, onPaid }: { holdId: string; onPaid: () 
     setUnopened(unopenedAfter(result, holdId, nowMs(), unopened))
     if (result.kind === 'opened') return // 결제창이 이 화면을 떠나게 한다
     setBusy(false)
+    setNotice(bookingNoticeOf(result))
     if (result.kind === 'settled') onPaid()
-    else if (result.kind !== 'canceled') setFailed(true)
   }
 
   return (
     <>
-      {failed && <Alert tone="danger">{t('booking.pay.failed')}</Alert>}
+      {notice === 'failed' && (
+        <Alert tone="danger" toneLabel={labels.errorLabel}>
+          {t('booking.pay.failed')}
+        </Alert>
+      )}
+      {notice === 'openOrder' && (
+        <Alert tone="warning" toneLabel={labels.noticeLabel}>
+          {labels.openOrder.exists}
+        </Alert>
+      )}
+      {notice === 'confirming' && (
+        <Alert tone="info" toneLabel={labels.noticeLabel}>
+          {labels.openOrder.confirming}
+        </Alert>
+      )}
       <Button onClick={() => void open()} loading={busy}>
         {t('booking.pay.open')}
       </Button>

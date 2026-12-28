@@ -6,12 +6,15 @@ import {
   AdminOrderPanel,
   CloseSubscriptionChargeDialog,
   heldSecondsOf,
+  ManualResolveDialog,
   useAdminOrder,
   useCloseSubscriptionCharge,
   useDirectRefund,
+  useManualResolve,
   useRefundDecision,
   useSyncOrder,
   type AdminOrderDetail,
+  type ManualAction,
 } from '@skeleton/payment/admin'
 import { Alert, Button, EmptyState, Spinner } from '@skeleton/ui'
 import { useEffect, useState } from 'react'
@@ -50,6 +53,10 @@ function AdminPayment({
   const sync = useSyncOrder(paymentAdminApi)
   const closeCharge = useCloseSubscriptionCharge(paymentAdminApi)
   const [closing, setClosing] = useState(false)
+  const manual = useManualResolve(paymentAdminApi)
+  // 연 손 마감과 몇 번째로 연 창인지 - 창을 열 때마다 `key` 가 바뀌어 적던 칸이 새로 시작한다
+  const [manualAction, setManualAction] = useState<ManualAction | null>(null)
+  const [manualOpened, setManualOpened] = useState(0)
   // 사유가 맞춘 응답의 사유와 달라지는 순간 맞춘 뒤의 안내를 비운다 - 한 번 갈라지면 되살아나지 않게(맞춤 → 풀림 → 같은 사유로 다시 찍혀도 거짓 「맞춰 봤지만」이 뜨지 않는다)
   const syncNoteStale = syncNoteIsStale(sync.data, order.reviewReason)
   const resetSync = sync.reset
@@ -114,6 +121,11 @@ function AdminPayment({
           closeCharge.reset() // 묵은 오류가 새로 연 창에 보이지 않게
           setClosing(true)
         }}
+        onManual={(action) => {
+          manual.reset() // 묵은 오류가 새로 연 창에 보이지 않게
+          setManualOpened((count) => count + 1)
+          setManualAction(action)
+        }}
         syncing={sync.isPending}
         // 맞춘 응답의 사유가 지금 화면의 사유와 같을 때만 「맞춘 뒤」를 말한다
         synced={sync.data}
@@ -134,6 +146,17 @@ function AdminPayment({
         }
         busy={closeCharge.isPending}
         error={closeCharge.error}
+        labels={labels}
+      />
+      <ManualResolveDialog
+        key={manualOpened}
+        action={manualAction}
+        order={order}
+        onClose={() => setManualAction(null)}
+        onConfirm={(input) => manual.mutate(input, { onSuccess: () => setManualAction(null) })}
+        busy={manual.isPending}
+        error={manual.error}
+        locale={language}
         labels={labels}
       />
       {direct.dialog}

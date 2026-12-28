@@ -798,6 +798,47 @@ describe('AdminOrderPanel — closing a stuck subscription charge', () => {
   })
 })
 
+describe('AdminOrderPanel — closing by hand what the provider cannot be asked about', () => {
+  const unresolved = adminOrder({ status: 'CONFIRMING', reviewReason: 'CONFIRM_UNRESOLVED' })
+  const pending = adminRefund({ id: 'ref_p', status: 'PENDING' })
+
+  it('an unresolved charge gets both hand closings as outline buttons', () => {
+    const html = panel(detail({ order: unresolved }), { onManual: noop })
+    expect(buttonOf(html, '결제됨으로 마감')).toContain('data-variant="secondary"')
+    expect(buttonOf(html, '결제 안 됨으로 마감')).toContain('data-variant="secondary"')
+    // 줄 수 없는 페이지에는 단추가 없다
+    expect(panel(detail({ order: unresolved }))).not.toContain('결제됨으로 마감')
+  })
+
+  it('a refund line with no known result gets 「환불됨으로 닫기」 · 「안 됨으로 닫기」 as small outline buttons', () => {
+    const html = panel(detail({ order: adminOrder(), refunds: [pending] }), { onManual: noop })
+    expect(buttonOf(html, '환불됨으로 닫기')).toContain('data-size="sm"')
+    expect(buttonOf(html, '안 됨으로 닫기')).toContain('data-variant="secondary"')
+  })
+
+  it('someone without the right sees none of them', () => {
+    const none = () => false
+    const html = panel(detail({ order: unresolved, refunds: [pending] }), {
+      onManual: noop,
+      can: none,
+    })
+    for (const label of [
+      '결제됨으로 마감',
+      '결제 안 됨으로 마감',
+      '환불됨으로 닫기',
+      '안 됨으로 닫기',
+    ])
+      expect(html, label).not.toContain(label)
+    // 운영만 있고 환불 권한이 없으면 「환불됨」(돈이 나간 것으로 적는다)은 없다
+    const operateOnly = panel(detail({ order: adminOrder(), refunds: [pending] }), {
+      onManual: noop,
+      can: (p) => p === 'payment.operate',
+    })
+    expect(operateOnly).not.toContain('환불됨으로 닫기')
+    expect(operateOnly).toContain('안 됨으로 닫기')
+  })
+})
+
 describe('AdminOrderPanel - a provider that cannot refund from the server', () => {
   it.each([
     [

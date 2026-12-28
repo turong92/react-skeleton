@@ -151,6 +151,20 @@ describe('AdminPaymentPage', () => {
     expect(button(html, '결제사와 맞추기')).toContain('data-variant="primary"')
   })
 
+  it('a charge the provider never answered offers the hand closings, with their confirmation window in the page (closed)', () => {
+    const html = render(
+      withDetail(
+        detailOf({
+          order: order({ status: 'CONFIRMING', reviewReason: 'CONFIRM_UNRESOLVED', paidAt: null }),
+        }),
+      ),
+    )
+    const page = html.split('<dialog')[0]
+    expect(button(page, '결제됨으로 마감')).toContain('data-variant="secondary"')
+    expect(button(page, '결제 안 됨으로 마감')).toContain('data-variant="secondary"')
+    expect(html).toContain('결제사 화면에서 직접 확인했어요')
+  })
+
   it('a waiting request has its decision buttons, and the direct refund is blocked with the reason beside it', () => {
     const html = render(
       withDetail(

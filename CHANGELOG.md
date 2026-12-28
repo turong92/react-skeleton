@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — 대시보드 매출 계단 · 유입 흐름도 카드 (2026-12-29)
+
+- `@skeleton/dashboard` 매출 계단 카드(카드 키 `waterfall`, 맨 앞 · 넓은 카드): 할인 전 금액 → 할인 → 결제 → 환불 → 순매출 → 수수료 → 정산받을 돈을 계단으로 그린다(`WaterfallCard` · `WaterfallBars`, 위치는 순수 함수 `waterfallBars`). 정산받을 돈은 확정 · 수수료 아직 모름 · 수수료를 안 알려 주는 결제사로 나눠 무늬(꽉 참 · 빗금 · 격자)로 가르고 툴팁 · 범례에 글자로 적는다. 음수 겹은 0 선 아래로, 처음 보는 겹 키는 「모름」 빗금으로, 통화가 여럿이면 탭으로 나눈다. 저장된 카드 순서가 있으면 뒤에 붙는다.
+- `@skeleton/dashboard` 유입 흐름도 카드(카드 키 `flow`, 매출 계단 바로 뒤 · 넓은 카드): 출처 → 가입만 · 다시 옴까지 · 결제까지 두 열 흐름도(`FlowCard` · `FlowDiagram`, 배치는 `charts/flow.ts`). 띠 툴팁(출발 → 도착 · 수 · 출발 대비 %)과 「표로 보기」, 서버가 `TOO_LARGE` · `ERROR` 를 주면 그 말을 한다. 백엔드 `dashboard` 의 퍼널 응답 `flow` 를 읽는다.
+
 ### Added — 가입 출처 받기 (2026-12-29)
 
 - `@skeleton/marketing` `createSignupSourceCapture({ consent? }).start()`: 첫 방문의 `utm_source` · `utm_medium` · `utm_campaign` 과 바깥 유입 호스트를 쿠키 `sk_signup_source`(`Path=/` · `SameSite=Lax` · `Secure` · 30일 · 512자 안, 첫 접촉 — 덮지 않음)에 담는다. 백엔드 `account` 의 가입 출처가 가입 때 읽는다. 기본은 동의 없이, `consent` 를 주면 `analytics` 동의 뒤에만(끄면 지운다). 견본 앱이 켜고, 견본 개인정보 처리방침에 수집 항목 · 쿠키 문단을 더했다.

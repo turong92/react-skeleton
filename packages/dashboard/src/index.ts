@@ -1,6 +1,9 @@
 export type {
   DashboardAmount,
   DashboardFreshness,
+  DashboardFlow,
+  DashboardFlowLink,
+  DashboardFlowNode,
   DashboardFunnel,
   DashboardFunnelStatus,
   DashboardFunnelStep,
@@ -50,6 +53,8 @@ export { TrendChart } from './charts/TrendChart'
 export type { TrendChartProps } from './charts/TrendChart'
 export { FunnelBars } from './charts/FunnelBars'
 export type { FunnelBarsProps } from './charts/FunnelBars'
+export { FlowDiagram } from './charts/FlowDiagram'
+export type { FlowDiagramProps } from './charts/FlowDiagram'
 export { WaterfallBars } from './charts/WaterfallBars'
 export type { WaterfallBarsProps } from './charts/WaterfallBars'
 export { MetricTiles } from './MetricTiles'
@@ -72,6 +77,8 @@ export { AppStatsCard } from './AppStatsCard'
 export type { AppStatsCardProps } from './AppStatsCard'
 export { FunnelCard } from './FunnelCard'
 export type { FunnelCardProps } from './FunnelCard'
+export { FlowCard } from './FlowCard'
+export type { FlowCardProps } from './FlowCard'
 export { WaterfallCard } from './WaterfallCard'
 export type { WaterfallCardProps } from './WaterfallCard'
 export { EditableCard, EditControls } from './DashboardEditor'

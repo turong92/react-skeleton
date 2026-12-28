@@ -1,0 +1,144 @@
+.figure {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+/* 열 이름은 늘 그래프 위 - 폰에서도 옆 글자 자리를 먹지 않는다 */
+.heads {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(5rem, 9rem) 1fr minmax(5rem, 9rem);
+  gap: var(--space-sm);
+  height: 220px;
+}
+
+.left,
+.right {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-small);
+}
+
+.left li,
+.right li {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.left li > span:first-child,
+.right li > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.right li {
+  flex-direction: row-reverse;
+}
+
+.count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart {
+  position: relative;
+  min-width: 0;
+}
+
+.chart > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 강조색 하나 - 농도는 띠마다 style 로(멀리 간 단계일수록 진하게) */
+.band {
+  fill: var(--teal);
+}
+
+.node {
+  fill: var(--text-strong);
+}
+
+/* 아무도 멈추지 않은 단계 - 자리만 가는 선으로 */
+.node[data-empty] {
+  fill: var(--border-strong);
+}
+
+.hit {
+  position: absolute;
+  left: 40%;
+  display: grid;
+  width: 20%;
+  min-height: 8px;
+  transform: translateY(-50%);
+}
+
+.target {
+  border-radius: var(--radius-sm);
+  cursor: help;
+}
+
+.target:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.table summary {
+  cursor: pointer;
+  color: var(--text);
+  font-size: var(--font-size-small);
+}
+
+.table table {
+  width: 100%;
+  margin-top: var(--space-sm);
+  border-collapse: collapse;
+  font-size: var(--font-size-small);
+}
+
+.table th,
+.table td {
+  padding: var(--space-xs) 0;
+  border-top: 1px solid var(--border);
+  text-align: left;
+  font-weight: inherit;
+}
+
+.table thead th {
+  color: var(--text-muted);
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+}
+
+.caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (max-width: 699px) {
+  .body {
+    grid-template-columns: minmax(4rem, 6rem) 1fr minmax(4rem, 6rem);
+    height: 200px;
+  }
+}

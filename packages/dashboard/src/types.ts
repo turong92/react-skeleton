@@ -93,6 +93,20 @@ export type DashboardWaterfall = {
   currencies: DashboardWaterfallCurrency[]
 }
 
+/** 흐름도 노드 — id 는 `source:<값>` · `source:(other)` · `source:(unknown)` · `reached:<묶음 키 또는 퍼널 단계 키>`, label 은 서버 영어 원문 */
+export type DashboardFlowNode = { id: string; column: 'source' | 'reached'; label: string }
+
+/** 한 사람 = 띠 하나(가장 멀리 간 단계). 0 띠는 오지 않는다 */
+export type DashboardFlowLink = { from: string; to: string; value: number }
+
+/** 유입 흐름도(출처 → 어디까지 갔나). `TOO_LARGE` · `ERROR` 면 nodes · links 가 비어 있다. 노드 값은 0 일 수 있다 */
+export type DashboardFlow = {
+  status: DashboardFunnelStatus
+  columns: string[]
+  nodes: DashboardFlowNode[]
+  links: DashboardFlowLink[]
+}
+
 export type DashboardOverview = {
   range: DashboardRange
   previous: { from: string; to: string } | null
@@ -101,6 +115,8 @@ export type DashboardOverview = {
   funnel: DashboardFunnel | null
   /** 매출 계단 — 기여하는 모듈(`payment-jdbc`)이 없으면 null. 옛 서버는 칸이 없다(없음 = null) */
   waterfall?: DashboardWaterfall | null
+  /** 유입 흐름도 — 퍼널이 없거나 가입 출처를 안 켰으면 null. 옛 서버는 칸이 없다 */
+  flow?: DashboardFlow | null
 }
 
 export type DashboardRealtime = {

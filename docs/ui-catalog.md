@@ -1,4 +1,5 @@
 | `WaterfallCard` · `WaterfallBars` | `packages/dashboard/src/WaterfallCard.stories.tsx` | 매출 계단 — 할인 전 → 정산받을 돈, 합계 막대의 겹(확정 · 수수료 아직 모름 · 결제사가 안 알려 줌)은 무늬로 가르고 툴팁 · 범례에 사유, 음수 겹은 0 선 아래, 통화 여럿은 탭 |
+| `FlowCard` · `FlowDiagram` | `packages/dashboard/src/FlowCard.stories.tsx` | 유입 흐름도 — 출처 → 가입만 · 다시 옴까지 · 결제까지, 노드 높이 · 띠 두께 ∝ 사람, 띠는 강조색 농도만 쓰고 툴팁(출발 → 도착 · 수 · 출발 대비 %)과 「표로 보기」로 읽는다, 못 셈 · 실패 안내 |
 
 # UI 카탈로그 — 부품 → 스토리 → 언제 쓰는가
 

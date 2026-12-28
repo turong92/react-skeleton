@@ -6,6 +6,7 @@ import { AppStatsCard } from './AppStatsCard'
 import { EditableCard, EditControls } from './DashboardEditor'
 import { FunnelCard } from './FunnelCard'
 import { WaterfallCard } from './WaterfallCard'
+import { FlowCard } from './FlowCard'
 import { DashboardHeader } from './DashboardHeader'
 import { useDashboard, useDashboardLayout, useDashboardZone } from './hooks'
 import {
@@ -126,6 +127,7 @@ function DashboardBody({
           data.funnel !== null,
           returningRanking !== null,
           data.waterfall != null,
+          data.flow != null,
         )
       : []
   const current = editing
@@ -218,13 +220,15 @@ function DashboardBody({
   const cardName = (key: string) =>
     key === 'waterfall'
       ? labels.waterfall.title
-      : key === 'funnel'
-        ? labels.funnel.title
-        : key === 'returning'
-          ? labels.returning.title
-          : key === 'app'
-            ? labels.app.title
-            : (labels.groups[key.replace('rankings.', '')] ?? key.replace('rankings.', ''))
+      : key === 'flow'
+        ? labels.flow.title
+        : key === 'funnel'
+          ? labels.funnel.title
+          : key === 'returning'
+            ? labels.returning.title
+            : key === 'app'
+              ? labels.app.title
+              : (labels.groups[key.replace('rankings.', '')] ?? key.replace('rankings.', ''))
   const cardBody = (key: string) => {
     if (key === 'waterfall')
       return (
@@ -235,6 +239,7 @@ function DashboardBody({
           renderLink={renderLink}
         />
       )
+    if (key === 'flow') return <FlowCard flow={data.flow!} locale={locale} labels={labels} />
     if (key === 'funnel')
       return <FunnelCard funnel={data.funnel!} locale={locale} labels={labels} />
     if (key === 'returning') return <ReturningCard ranking={returningRanking!} {...common} />
@@ -294,7 +299,7 @@ function DashboardBody({
             key={key}
             id={key}
             name={cardName(key)}
-            wide={key === 'waterfall' || key === 'funnel' || key === 'app'}
+            wide={key === 'waterfall' || key === 'flow' || key === 'funnel' || key === 'app'}
             editing={editing}
             hidden={hiddenKeys.has(key)}
             isFirst={index === 0}

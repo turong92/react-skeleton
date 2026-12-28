@@ -8,6 +8,7 @@ import type {
   DashboardPoint,
   DashboardRanking,
   DashboardStatus,
+  DashboardFlow,
   DashboardWaterfall,
   DashboardWaterfallCurrency,
   DashboardWaterfallPart,
@@ -53,6 +54,8 @@ export type FakeDashboardOptions = {
   failing?: boolean
   /** true 면 개요에 매출 계단이 있다(`fakeWaterfall('partly')`) */
   waterfall?: boolean
+  /** true 면 개요에 유입 흐름도가 있다(`fakeFlow()`) */
+  flow?: boolean
 }
 
 const bridge = (
@@ -158,11 +161,51 @@ function ranking(
   }
 }
 
+/**
+ * 유입 흐름도 - 출처 셋 + 출처 모름 → 가입만 · 다시 옴까지 · 결제까지. 띠 합 = 가입 묶음 128명(퍼널과 같다).
+ * `noReturn` 은 「다시 옴」에서 멈춘 사람이 없다(노드 값 0), `TOO_LARGE` · `ERROR` 면 nodes · links 가 비어 온다.
+ */
+export function fakeFlow(kind: 'ok' | 'noReturn' | 'TOO_LARGE' | 'ERROR' = 'ok'): DashboardFlow {
+  if (kind === 'TOO_LARGE' || kind === 'ERROR')
+    return { status: kind, columns: ['source', 'reached'], nodes: [], links: [] }
+  const signed = 'reached:account.signed-up'
+  const back = 'reached:auth-session.active'
+  const paid = 'reached:payment.paid'
+  const links = [
+    { from: 'source:google', to: signed, value: 30 },
+    { from: 'source:google', to: back, value: 12 },
+    { from: 'source:google', to: paid, value: 18 },
+    { from: 'source:naver', to: signed, value: 20 },
+    { from: 'source:naver', to: back, value: 8 },
+    { from: 'source:newsletter', to: paid, value: 12 },
+    { from: 'source:(unknown)', to: signed, value: 22 },
+    { from: 'source:(unknown)', to: back, value: 6 },
+  ]
+  return {
+    status: 'OK',
+    columns: ['source', 'reached'],
+    nodes: [
+      { id: 'source:google', column: 'source', label: 'google' },
+      { id: 'source:naver', column: 'source', label: 'naver' },
+      { id: 'source:newsletter', column: 'source', label: 'newsletter' },
+      { id: 'source:(unknown)', column: 'source', label: 'Unknown source' },
+      { id: signed, column: 'reached', label: 'Signed up' },
+      { id: back, column: 'reached', label: 'Came back' },
+      { id: paid, column: 'reached', label: 'Paid' },
+    ],
+    links: kind === 'noReturn' ? links.filter((l) => l.to !== back) : links,
+  }
+}
+
 export function fakeOverview({
   connected = true,
   funnelStatus = 'OK',
   waterfall = false,
-}: Pick<FakeDashboardOptions, 'connected' | 'funnelStatus' | 'waterfall'> = {}): DashboardOverview {
+  flow = false,
+}: Pick<
+  FakeDashboardOptions,
+  'connected' | 'funnelStatus' | 'waterfall' | 'flow'
+> = {}): DashboardOverview {
   const external: DashboardStatus = connected ? 'OK' : 'NOT_CONNECTED'
   const daily = connected ? { kind: 'DAILY' as const, asOf: ASOF } : null
   const metrics: DashboardMetric[] = [
@@ -356,6 +399,7 @@ export function fakeOverview({
         : null,
     },
     waterfall: waterfall ? fakeWaterfall() : null,
+    flow: flow ? fakeFlow() : null,
   }
 }
 

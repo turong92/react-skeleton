@@ -82,6 +82,27 @@ export type DashboardLabels = {
     pending: (amount: string) => string
     unreported: (provider: string, amount: string) => string
   }
+  flow: {
+    title: string
+    /** 카드 머리의 한계 문구 - 누구만 세는지 */
+    hint: string
+    /** 그래프 이름(낭독기) */
+    chart: string
+    /** 열 이름 */
+    source: string
+    reached: string
+    /** 가입 뒤 단계 노드 이름 - 인자: 단계 이름(`funnelSteps` 또는 서버 label). 묶음 노드(가입만)는 `flowNodes` 로 */
+    upTo: (step: string) => string
+    /** 띠 툴팁 · 표 줄 - 인자: 출처 · 어디까지 · 사람 수 · 그 출처 가입 대비 % */
+    link: (from: string, to: string, count: string, rate: string) => string
+    /** 표로 보기(색 · 툴팁 없이 읽는 길) */
+    table: string
+    people: string
+    share: string
+    empty: string
+    /** 묶음이 너무 커서 못 셀 때 */
+    tooLarge: string
+  }
   app: { title: string; badge: string }
   returning: { title: string; caption: string; returning: string; first: string }
   edit: {
@@ -123,6 +144,8 @@ export type DashboardLabels = {
   funnelSteps: Record<string, string>
   /** 매출 계단 단계 키(`gross` · `net` …) → 이름. 없으면 서버의 `label` */
   waterfallSteps: Record<string, string>
+  /** 흐름도 노드 id(`source:(unknown)` · `reached:account.signed-up` …) → 이름. 없으면 단계는 `flow.upTo`, 나머지는 서버의 `label` */
+  flowNodes: Record<string, string>
   /** 통화 → 금액 뒤 글자(`{ KRW: '원' }`) */
   currencySuffix: Record<string, string>
 }
@@ -200,6 +223,20 @@ export const defaultDashboardLabels: DashboardLabels = {
       `Fees not known yet ${amount} - the provider reports fees, but none for this part so far`,
     unreported: (provider, amount) => `${provider} ${amount} - this provider does not report fees`,
   },
+  flow: {
+    title: 'Where sign-ups came from',
+    hint: 'Counts only people who signed up after sign-up sources were turned on. The source is known only for visitors who allowed analytics',
+    chart: 'Sign-up sources and how far each went',
+    source: 'Source',
+    reached: 'Got as far as',
+    upTo: (step) => `Up to ${step}`,
+    link: (from, to, count, rate) => `${from} → ${to}: ${count} (${rate} of ${from} sign-ups)`,
+    table: 'Show as a table',
+    people: 'People',
+    share: 'Of the source',
+    empty: 'Nobody signed up in this period',
+    tooLarge: 'The period is too long to draw the flow - shorten the period',
+  },
   app: { title: 'App stats', badge: 'Added by the app' },
   returning: {
     title: 'Returning visitors',
@@ -235,6 +272,7 @@ export const defaultDashboardLabels: DashboardLabels = {
   columns: {},
   funnelSteps: {},
   waterfallSteps: {},
+  flowNodes: { 'reached:account.signed-up': 'Signed up only' },
   currencySuffix: {},
 }
 
@@ -311,6 +349,20 @@ export const koDashboardLabels: DashboardLabels = {
       `수수료 아직 모름 ${amount} - 이 몫은 결제사가 수수료를 아직 알려 주지 않았습니다`,
     unreported: (provider, amount) => `${provider} ${amount} - 수수료를 알려 주지 않는 결제사`,
   },
+  flow: {
+    title: '어디서 와서 어디까지 갔나',
+    hint: '가입 출처를 켠 뒤에 가입한 사람만 셉니다. 출처는 분석에 동의한 방문자만 알 수 있어요',
+    chart: '가입 출처와 각자 어디까지 갔는지',
+    source: '출처',
+    reached: '어디까지',
+    upTo: (step) => `${step}까지`,
+    link: (from, to, count, rate) => `${from} → ${to} ${count}명 (${from} 가입의 ${rate})`,
+    table: '표로 보기',
+    people: '사람',
+    share: '출처 대비',
+    empty: '이 기간에는 가입한 사람이 없습니다',
+    tooLarge: '기간이 너무 길어 흐름도를 그릴 수 없습니다 - 기간을 줄여 주세요',
+  },
   app: { title: '앱 통계', badge: '앱이 붙임' },
   returning: {
     title: '재방문율',
@@ -378,6 +430,8 @@ export const koDashboardLabels: DashboardLabels = {
   funnelSteps: {
     'cloudflare.visits': '방문',
     'account.signed-up': '가입',
+    'auth-session.active': '다시 옴',
+    'payment.paid': '결제',
   },
   waterfallSteps: {
     gross: '할인 전',
@@ -388,5 +442,10 @@ export const koDashboardLabels: DashboardLabels = {
     fees: '수수료',
     tax: '결제사가 낸 세금',
     payout: '정산받을 돈',
+  },
+  flowNodes: {
+    'source:(other)': '그 밖',
+    'source:(unknown)': '출처 모름',
+    'reached:account.signed-up': '가입만',
   },
 }

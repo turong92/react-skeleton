@@ -26,6 +26,16 @@ describe('layout', () => {
     ])
   })
 
+  it('puts the sign-up flow right after the revenue bridge', () => {
+    expect(availableCards(['traffic'], true, false, true, true)).toEqual([
+      'waterfall',
+      'flow',
+      'rankings.traffic',
+      'funnel',
+    ])
+    expect(availableCards(['traffic'], true, false, false, true)[0]).toBe('flow')
+  })
+
   it('puts the revenue bridge first when the overview has one', () => {
     expect(availableCards(['traffic', 'app'], true, false, true)).toEqual([
       'waterfall',
@@ -59,18 +69,25 @@ describe('layout', () => {
     })
   })
 
-  it('saves only the card keys the contract names: tiles, chart, funnel, app, returning, waterfall, rankings.<group>', () => {
-    const available = availableCards(['traffic', 'pages', 'geo', 'sales', 'app'], true, true, true)
+  it('saves only the card keys the contract names: tiles, chart, funnel, app, returning, waterfall, flow, rankings.<group>', () => {
+    const available = availableCards(
+      ['traffic', 'pages', 'geo', 'sales', 'app'],
+      true,
+      true,
+      true,
+      true,
+    )
     const { order } = layoutToSave(orderedCards(available, []), [])
     expect(
       order.every((key) =>
-        /^(tiles|chart|funnel|app|returning|waterfall|rankings\.[^.]+)$/.test(key),
+        /^(tiles|chart|funnel|app|returning|waterfall|flow|rankings\.[^.]+)$/.test(key),
       ),
     ).toBe(true)
     expect(order).toEqual([
       'tiles',
       'chart',
       'waterfall',
+      'flow',
       'rankings.traffic',
       'rankings.pages',
       'rankings.geo',

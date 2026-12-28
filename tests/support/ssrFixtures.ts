@@ -9,6 +9,16 @@ type Mod = Record<string, unknown>
 export type FixtureContext = { mod(pkg: string): Mod }
 
 const noop = () => undefined
+const flowFixture = {
+  status: 'OK' as const,
+  columns: ['source', 'reached'],
+  nodes: [
+    { id: 'source:a', column: 'source' as const, label: 'a' },
+    { id: 'reached:b', column: 'reached' as const, label: 'B' },
+  ],
+  links: [{ from: 'source:a', to: 'reached:b', value: 3 }],
+}
+
 const waterfallBridge = {
   currency: 'KRW',
   steps: [
@@ -1192,6 +1202,14 @@ export const COMPONENT_PROPS: Record<string, (ctx: FixtureContext) => Record<str
   }),
   'dashboard#WaterfallBars': (ctx) => ({
     bridge: waterfallBridge,
+    labels: ctx.mod('dashboard').defaultDashboardLabels,
+  }),
+  'dashboard#FlowCard': (ctx) => ({
+    flow: flowFixture,
+    labels: ctx.mod('dashboard').defaultDashboardLabels,
+  }),
+  'dashboard#FlowDiagram': (ctx) => ({
+    flow: flowFixture,
     labels: ctx.mod('dashboard').defaultDashboardLabels,
   }),
   'dashboard#FunnelBars': (ctx) => ({

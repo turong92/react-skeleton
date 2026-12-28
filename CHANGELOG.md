@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — 가입 출처 받기 (2026-12-29)
+
+- `@skeleton/marketing` `createSignupSourceCapture({ consent? }).start()`: 첫 방문의 `utm_source` · `utm_medium` · `utm_campaign` 과 바깥 유입 호스트를 쿠키 `sk_signup_source`(`Path=/` · `SameSite=Lax` · `Secure` · 30일 · 512자 안, 첫 접촉 — 덮지 않음)에 담는다. 백엔드 `account` 의 가입 출처가 가입 때 읽는다. 기본은 동의 없이, `consent` 를 주면 `analytics` 동의 뒤에만(끄면 지운다). 견본 앱이 켜고, 견본 개인정보 처리방침에 수집 항목 · 쿠키 문단을 더했다.
+
 ### Added — 운영자 손 마감 (2026-12-28)
 
 - `@skeleton/payment/admin`: 결제사에 물어볼 수 없는 결제를 결제사 화면에서 본 대로 마감하는 다섯 경로(`resolvePaid` · `resolveUnpaid` · `clearRefundReview` · `recordRefund` · `resolveRefund`, 본문에 늘 `confirmedAtProvider: true`)와 `useManualResolve`, 단추 규칙 `orderManualActions` · `refundManualActions`.

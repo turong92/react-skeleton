@@ -39,6 +39,15 @@ export type {
   DocumentLike,
   WindowLike,
 } from './analytics/createAnalyticsLoader'
+export {
+  createSignupSourceCapture,
+  SIGNUP_SOURCE_COOKIE,
+} from './signupSource/createSignupSourceCapture'
+export type {
+  SignupSourceCapture,
+  SignupSourceCaptureOptions,
+  SignupSourceDocument,
+} from './signupSource/createSignupSourceCapture'
 export { createConsentStore } from './consent/consentStore'
 export type {
   ConsentState,

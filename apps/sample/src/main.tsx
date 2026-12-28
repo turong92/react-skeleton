@@ -24,7 +24,7 @@ import { initialLocale } from './i18n/initialLocale'
 import { router } from './routes'
 import { ReferralCapture } from './rewards/ReferralCapture'
 import { consent } from './consent/consent'
-import { createAnalyticsLoader } from '@skeleton/marketing'
+import { createAnalyticsLoader, createSignupSourceCapture } from '@skeleton/marketing'
 
 // 갱신이 안 돼 로그아웃되면(만료 · 재사용 감지 · 정지) 이유를 한 줄로 알린다 — 라우트 가드가 로그인으로 보낸다
 onSessionEnded((reason) => {
@@ -41,6 +41,9 @@ const analytics = createAnalyticsLoader({
 analytics.start()
 // 화면(라우트)이 바뀔 때마다 page_view - 인증 값을 뗀 주소로, 같은 주소는 한 번만
 router.subscribe(() => analytics.trackPageView())
+
+// 가입 출처 - 첫 방문의 utm · 바깥 유입 호스트를 쿠키로(동의 없이, 처리방침에 적음). 「분석 동의한 사람만」이면 `{ consent }` 를 준다
+createSignupSourceCapture().start()
 
 // 배포 뒤 열려 있던 탭이 사라진 옛 화면 파일을 부르면 새 판으로 다시 연다 — 가려던 주소로
 installStaleChunkReload(undefined, undefined, undefined, () => intendedHref(router))

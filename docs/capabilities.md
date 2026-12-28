@@ -511,7 +511,7 @@ React + TypeScript + Vite 프런트 스켈레톤(pnpm 워크스페이스) — �
 - 켜는 법: `--packages marketing` — 함께 따라오는 패키지 `api-client` · `auth` · `legal` · `theme` · `time` · `tokens` · `ui` — `--with-sample` 로도 따라온다
 - 필요한 것: `time` · `ui`
 - 백엔드: 없음(프런트만)
-- 주요 진입점: `Hero` · `FeatureGrid` · `FaqAccordion` · `Testimonial` · `CtaBand` · `SiteFooter` · `PricingTable` · `ConsentBanner` · `createConsentStore` · `LegalDocumentPage` · `NotFoundPage` · `ServerErrorPage` · `MaintenancePage` · `createAnalyticsLoader`
+- 주요 진입점: `Hero` · `FeatureGrid` · `FaqAccordion` · `Testimonial` · `CtaBand` · `SiteFooter` · `PricingTable` · `ConsentBanner` · `createConsentStore` · `LegalDocumentPage` · `NotFoundPage` · `ServerErrorPage` · `MaintenancePage` · `createAnalyticsLoader` · `createSignupSourceCapture`
 - 보고 따라 할 스토리: `packages/marketing/src/sections/Sections.stories.tsx` · `packages/marketing/src/pricing/PricingTable.stories.tsx` · `packages/marketing/src/consent/ConsentBanner.stories.tsx` · `packages/marketing/src/legal/LegalDocumentPage.stories.tsx` · `packages/marketing/src/status/StatusPage.stories.tsx`
 - 복사해 시작할 Patterns: `packages/marketing/src/patterns/Landing.stories.tsx` · `packages/marketing/src/patterns/Pricing.stories.tsx` · `packages/marketing/src/patterns/LegalDocument.stories.tsx` · `packages/marketing/src/patterns/NotFound.stories.tsx`
 - 문서: `packages/marketing/README.md`

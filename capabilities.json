@@ -2561,7 +2561,8 @@
         "NotFoundPage",
         "ServerErrorPage",
         "MaintenancePage",
-        "createAnalyticsLoader"
+        "createAnalyticsLoader",
+        "createSignupSourceCapture"
       ],
       "needs": ["time", "ui"],
       "backend": null,

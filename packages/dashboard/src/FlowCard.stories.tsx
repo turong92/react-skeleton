@@ -31,10 +31,41 @@ export const Default: Story = {
   },
 }
 
-/** 한국어 - 서버 영어 라벨 대신 「출처 모름」 · 「가입만」 · 「결제까지」 */
+/** 넓은 화면(1280px) - 띠 그림은 칸 높이에 맞춰 늘어나고 카드 밖으로 넘치지 않는다(아래 카드 · 인쇄를 덮지 않는다) */
+export const Wide: Story = {
+  parameters: {
+    viewport: {
+      options: { wide: { name: 'Wide', styles: { width: '1280px', height: '800px' } } },
+    },
+  },
+  globals: { viewport: { value: 'wide', isRotated: false } },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(window.innerWidth).toBeGreaterThanOrEqual(1200)
+    const card = canvas.getByRole('article', { name: defaultDashboardLabels.flow.title })
+    const svg = canvasElement.querySelector('figure svg')!.getBoundingClientRect()
+    const table = canvas.getByText('Show as a table').getBoundingClientRect()
+    await expect(svg.height).toBeGreaterThan(100)
+    await expect(svg.bottom).toBeLessThanOrEqual(table.top)
+    await expect(svg.bottom).toBeLessThanOrEqual(card.getBoundingClientRect().bottom)
+  },
+}
+
+/** 출처 하나를 직접 방문(`source:(direct)`)으로 바꾼 흐름 - 띠 합은 그대로 */
+const withDirect = () => {
+  const flow = fakeFlow()
+  const direct = (id: string) => (id === 'source:newsletter' ? 'source:(direct)' : id)
+  return {
+    ...flow,
+    nodes: flow.nodes.map((n) => ({ ...n, id: direct(n.id) })),
+    links: flow.links.map((l) => ({ ...l, from: direct(l.from) })),
+  }
+}
+
+/** 한국어 - 서버 영어 라벨 대신 「출처 모름」 · 「직접 방문」 · 「가입만」 · 「결제까지」 */
 export const Korean: Story = {
-  args: { labels: koDashboardLabels, locale: 'ko-KR' },
+  args: { flow: withDirect(), labels: koDashboardLabels, locale: 'ko-KR' },
   play: async ({ canvas }) => {
+    await expect(canvas.getAllByText('직접 방문').length).toBeGreaterThan(0)
     await expect(canvas.getAllByText('출처 모름').length).toBeGreaterThan(0)
     await expect(canvas.getAllByText('가입만').length).toBeGreaterThan(0)
     const band = canvas.getByRole('img', { name: /^출처 모름 → 다시 옴까지/ })

@@ -151,13 +151,17 @@ describe('AdminPaymentPage', () => {
     expect(button(html, '결제사와 맞추기')).toContain('data-variant="primary"')
   })
 
-  it('a charge the provider never answered offers the hand closings, with their confirmation window in the page (closed)', () => {
+  it('a charge the provider never answered offers the hand closings when the server opens them, with their confirmation window in the page (closed)', () => {
+    const unanswered = {
+      status: 'CONFIRMING',
+      reviewReason: 'CONFIRM_UNRESOLVED',
+      paidAt: null,
+    } as const
+    // 서버가 칸을 열지 않으면(기본 결제사는 모두 조회된다) 단추가 없다
+    const closed = render(withDetail(detailOf({ order: order(unanswered) })))
+    expect(closed.split('<dialog')[0]).not.toContain('결제됨으로 마감')
     const html = render(
-      withDetail(
-        detailOf({
-          order: order({ status: 'CONFIRMING', reviewReason: 'CONFIRM_UNRESOLVED', paidAt: null }),
-        }),
-      ),
+      withDetail(detailOf({ order: order({ ...unanswered, manualResolution: true }) })),
     )
     const page = html.split('<dialog')[0]
     expect(button(page, '결제됨으로 마감')).toContain('data-variant="secondary"')

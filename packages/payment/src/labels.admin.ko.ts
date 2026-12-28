@@ -185,10 +185,10 @@ export const koPaymentAdminLabels: PaymentAdminLabels = {
         confirm: '환불됨으로 닫기',
       },
       refundNotApplied: {
-        button: '안 됨으로 닫기',
+        button: '환불 안 됨으로 닫기',
         title: '이 환불을 「환불 안 됨」으로 닫을까요?',
         body: '결제사 화면에 이 환불이 없는 것을 직접 확인한 뒤에만 닫아 주세요. 닫으면 다시 환불할 수 있어요.',
-        confirm: '안 됨으로 닫기',
+        confirm: '환불 안 됨으로 닫기',
       },
     },
     paidAmount: '결제사에서 본 결제 금액',
@@ -199,15 +199,26 @@ export const koPaymentAdminLabels: PaymentAdminLabels = {
     providerRefundId: '결제사 환불 번호',
     confirmedAtProvider: '결제사 화면에서 직접 확인했어요',
     invalidAmount: '금액을 숫자로 적어 주세요',
+    refundAmountOver: (amount) => `남은 금액 ${amount}보다 많이 적었어요`,
+    blocked: '빈 칸을 채우고 「결제사 화면에서 직접 확인했어요」를 켜면 마감할 수 있어요',
+    lineFor: (action, amount, orderId) => `${action}: ${amount} (결제 ${orderId})`,
     loading: '적는 중',
     dismiss: '닫기',
     close: '창 닫기',
     errors: {
       amountMismatch: '적은 금액이 장부와 맞지 않아요. 결제사 화면의 금액을 다시 확인해 주세요',
-      notAllowed:
-        '이 결제는 지금 손으로 마감할 수 없어요. 이미 정리됐거나, 결제사에 물어볼 수 있는 결제예요. 「결제사와 맞추기」로 확인해 주세요',
+      notAllowed: {
+        paid: '지금은 손으로 마감할 수 없어요. 이미 정리됐거나, 적은 결제 번호가 다른 결제에 붙어 있을 수 있어요',
+        unpaid: '지금은 손으로 마감할 수 없어요. 이미 정리됐을 수 있으니 새로 불러와 확인해 주세요',
+        clearReview:
+          '지금은 표시를 지울 수 없어요. 이미 지워졌을 수 있으니 새로 불러와 확인해 주세요',
+        record: '같은 결제사 번호가 이미 장부에 있어요. 이미 적었는지 환불 내역을 확인해 주세요',
+        refundLanded:
+          '지금은 닫을 수 없어요. 결제사 답을 아직 기다리는 중이거나, 같은 결제사 번호가 이미 장부에 있어요',
+        refundNotApplied: '지금은 닫을 수 없어요. 결제사 답을 아직 기다리는 중일 수 있어요',
+      },
       inProgress: '진행 중인 환불이 있어요. 그 환불을 먼저 정리해 주세요',
-      invalid: '빠진 칸이 있어요. 결제사 번호를 적어 주세요',
+      invalid: '보낸 내용이 올바르지 않아요. 금액과 결제사 번호를 확인해 주세요',
       other: '적지 못했어요. 잠시 뒤에 다시 해 보세요',
     },
   },

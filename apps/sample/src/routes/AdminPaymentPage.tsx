@@ -121,6 +121,7 @@ function AdminPayment({
           closeCharge.reset() // 묵은 오류가 새로 연 창에 보이지 않게
           setClosing(true)
         }}
+        // 늘 넘겨도 된다 - 단추는 서버 칸(manualResolution · manualResolvableAt)이 열 때만 뜬다
         onManual={(action) => {
           manual.reset() // 묵은 오류가 새로 연 창에 보이지 않게
           setManualOpened((count) => count + 1)

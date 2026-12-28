@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `@skeleton/payment/admin`: 결제사에 물어볼 수 없는 결제를 결제사 화면에서 본 대로 마감하는 다섯 경로(`resolvePaid` · `resolveUnpaid` · `clearRefundReview` · `recordRefund` · `resolveRefund`, 본문에 늘 `confirmedAtProvider: true`)와 `useManualResolve`, 단추 규칙 `orderManualActions` · `refundManualActions`.
 - `ManualResolveDialog`: 결제 금액 · 결제사 번호를 적고 「결제사 화면에서 직접 확인했어요」를 켜야 확인이 풀리는 창. 서버가 막으면(409 `MANUAL_AMOUNT_MISMATCH` · `ORDER_NOT_CLOSABLE` · `REFUND_NOT_ALLOWED` · `REFUND_IN_PROGRESS`, 400) 코드별 말을 한다.
-- `AdminOrderPanel` `onManual`: 확인 중으로 남은 주문에 「결제됨으로 마감」 · 「결제 안 됨으로 마감」, 「환불 확인 표시 지우기」 · 「결제사에서 한 환불 적기」, 결과를 모르는 환불 줄에 「환불됨으로 닫기」 · 「안 됨으로 닫기」(모두 테두리 단추, 권한이 없으면 그리지 않는다).
+- `AdminOrderPanel` `onManual`: 확인 중으로 남은 주문에 「결제됨으로 마감」 · 「결제 안 됨으로 마감」, 「환불 확인 표시 지우기」 · 「결제사에서 한 환불 적기」, 결과를 모르는 환불 줄에 「환불됨으로 닫기」 · 「환불 안 됨으로 닫기」(모두 테두리 단추, 권한이 없으면 그리지 않는다).
+- **손 마감 단추는 서버 칸으로만 뜬다(리뷰 지적)**: 주문은 `AdminOrder.manualResolution`, 환불 줄은 `AdminRefund.manualResolvableAt` 이 지나야(없으면 닫힘 - 기본 결제사는 모두 조회되어 단추가 뜨지 않는다). `PENDING` + `CONFIRM_UNRESOLVED`(창 마감 결제사)에도 「결제됨 · 결제 안 됨으로 마감」. 손 마감이 열린 구독 결제에는 「결제 안 됨으로 닫기」를 함께 그리지 않는다. 409 문구는 종류별로(`admin.manual.errors.notAllowed` 가 `Record<종류, 문장>`), 환불 줄 단추는 금액 · 결제 id 로 읽힌다(`lineFor`). `ManualResolveDialog` 의 막힌 확인은 `aria-disabled` + 이유(`blocked`), 「환불 적기」는 0 원 · 남은 금액 초과(`refundAmountOver`)를 막는다. **새 필수 문구 키**: `admin.manual.refundAmountOver` · `blocked` · `lineFor`.
 - 직접 환불이 화면에 보인 환불 가능액(`expectedRefundable`)을 싣는다 - 다른 운영자가 먼저 환불했으면 409 `REFUND_STALE_VIEW`.
 - 견본 앱: 운영자 결제 화면이 손 마감 창을 연다. 예약 결제가 같은 보류의 열린 주문(409 `OPEN_ORDER_EXISTS`)을 실패로 말하지 않고 하던 결제를 이어 가라고, 확인 중인 결제는 「확인하고 있어요」로 말한다.
 

@@ -163,14 +163,26 @@ export type PaymentAdminLabels = {
     providerRefundId: string
     confirmedAtProvider: string
     invalidAmount: string
+    /** 「환불 적기」 금액이 남은 금액을 넘었다(칸 오류) */
+    refundAmountOver: (amount: string) => string
+    /** 확인이 막혔을 때 그 이유(확인 단추의 설명으로 읽힌다) */
+    blocked: string
+    /** 환불 줄 단추의 읽는 이름 - (단추 이름, 금액, 결제 id) */
+    lineFor: (action: string, amount: string, orderId: string) => string
     loading: string
     dismiss: string
     close: string
     errors: {
       /** 409 `MANUAL_AMOUNT_MISMATCH` - 적은 금액이 장부와 다르다 */
       amountMismatch: string
-      /** 409 `ORDER_NOT_CLOSABLE` · `REFUND_NOT_ALLOWED` - 조회되는 결제사 · 이미 닫힘 · 아직 기다릴 때 */
-      notAllowed: string
+      /**
+       * 409 `ORDER_NOT_CLOSABLE` · `REFUND_NOT_ALLOWED` - 종류마다 실제 원인이 다르다: 환불 줄은 결제사 답을 아직 기다리는 중,
+       * 「환불 적기」 · 「환불됨」은 같은 결제사 번호가 이미 장부에 있음, 주문은 이미 정리됨 · 결제 번호가 다른 주문에 붙음
+       */
+      notAllowed: Record<
+        'paid' | 'unpaid' | 'clearReview' | 'record' | 'refundLanded' | 'refundNotApplied',
+        string
+      >
       /** 409 `REFUND_IN_PROGRESS` - 열린 환불이 있다 */
       inProgress: string
       /** 400 - 빠진 칸(결제 번호 등) */

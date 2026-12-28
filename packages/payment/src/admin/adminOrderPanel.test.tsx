@@ -799,8 +799,17 @@ describe('AdminOrderPanel — closing a stuck subscription charge', () => {
 })
 
 describe('AdminOrderPanel — closing by hand what the provider cannot be asked about', () => {
-  const unresolved = adminOrder({ status: 'CONFIRMING', reviewReason: 'CONFIRM_UNRESOLVED' })
-  const pending = adminRefund({ id: 'ref_p', status: 'PENDING' })
+  const unresolved = adminOrder({
+    status: 'CONFIRMING',
+    reviewReason: 'CONFIRM_UNRESOLVED',
+    manualResolution: true,
+  })
+  // 서버가 「이미 손으로 닫을 수 있다」고 한 줄(그 때가 지났다)
+  const pending = adminRefund({
+    id: 'ref_p',
+    status: 'PENDING',
+    manualResolvableAt: '2020-01-01T00:00:00Z',
+  })
 
   it('an unresolved charge gets both hand closings as outline buttons', () => {
     const html = panel(detail({ order: unresolved }), { onManual: noop })
@@ -810,10 +819,37 @@ describe('AdminOrderPanel — closing by hand what the provider cannot be asked 
     expect(panel(detail({ order: unresolved }))).not.toContain('결제됨으로 마감')
   })
 
-  it('a refund line with no known result gets 「환불됨으로 닫기」 · 「안 됨으로 닫기」 as small outline buttons', () => {
+  it('a provider the ledger can ask (the server flags are off) gets no hand closing at all, even with onManual', () => {
+    const html = panel(
+      detail({
+        order: { ...unresolved, manualResolution: false },
+        refunds: [{ ...pending, manualResolvableAt: null }],
+      }),
+      { onManual: noop },
+    )
+    for (const label of [
+      '결제됨으로 마감',
+      '결제 안 됨으로 마감',
+      '환불됨으로 닫기',
+      '환불 안 됨으로 닫기',
+    ])
+      expect(html, label).not.toContain(label)
+  })
+
+  it('a subscription charge open to hand closing does not also get 「결제 안 됨으로 닫기」 (that one asks the provider)', () => {
+    const subscription = { ...unresolved, kind: 'SUBSCRIPTION_INITIAL' as const }
+    const html = panel(detail({ order: subscription }), { onManual: noop, onCloseCharge: noop })
+    expect(html).toContain('결제 안 됨으로 마감')
+    expect(html).not.toContain('결제 안 됨으로 닫기')
+  })
+
+  it('a refund line with no known result gets 「환불됨으로 닫기」 · 「환불 안 됨으로 닫기」 as small outline buttons named with the amount and payment', () => {
     const html = panel(detail({ order: adminOrder(), refunds: [pending] }), { onManual: noop })
     expect(buttonOf(html, '환불됨으로 닫기')).toContain('data-size="sm"')
-    expect(buttonOf(html, '안 됨으로 닫기')).toContain('data-variant="secondary"')
+    expect(buttonOf(html, '환불 안 됨으로 닫기')).toContain('data-variant="secondary"')
+    expect(buttonOf(html, '환불됨으로 닫기')).toMatch(
+      new RegExp(`aria-label="환불됨으로 닫기: [^"]+ \\(결제 ${pending.orderId}\\)"`),
+    )
   })
 
   it('someone without the right sees none of them', () => {
@@ -835,7 +871,7 @@ describe('AdminOrderPanel — closing by hand what the provider cannot be asked 
       can: (p) => p === 'payment.operate',
     })
     expect(operateOnly).not.toContain('환불됨으로 닫기')
-    expect(operateOnly).toContain('안 됨으로 닫기')
+    expect(operateOnly).toContain('환불 안 됨으로 닫기')
   })
 })
 

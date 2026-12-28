@@ -171,10 +171,10 @@ export const defaultPaymentAdminLabels: PaymentAdminLabels = {
   manual: {
     actions: {
       paid: {
-        button: 'Close as paid',
-        title: 'Close this payment as paid?',
+        button: 'Mark as paid',
+        title: 'Mark this payment as paid?',
         body: 'This provider cannot be asked about the payment. Check in the provider dashboard that it was paid, and enter the amount shown there. Nothing is sent to the provider.',
-        confirm: 'Close as paid',
+        confirm: 'Mark as paid',
       },
       unpaid: {
         button: 'Mark as not paid',
@@ -215,16 +215,27 @@ export const defaultPaymentAdminLabels: PaymentAdminLabels = {
     providerRefundId: 'Provider refund number',
     confirmedAtProvider: 'I checked this in the provider dashboard',
     invalidAmount: 'Enter the amount as a number',
+    refundAmountOver: (amount) => `That is more than the ${amount} left`,
+    blocked: 'Fill in the fields and tick "I checked this in the provider dashboard" to close it',
+    lineFor: (action, amount, orderId) => `${action}: ${amount} (payment ${orderId})`,
     loading: 'Saving',
     dismiss: 'Back',
     close: 'Close',
     errors: {
       amountMismatch:
         'The amount does not match the ledger. Check the amount in the provider dashboard again',
-      notAllowed:
-        'This payment cannot be closed by hand now. It has been settled already, or the provider can be asked about it - use "Match with the provider"',
+      notAllowed: {
+        paid: 'It cannot be closed by hand now. It may be settled already, or the payment number belongs to another payment',
+        unpaid: 'It cannot be closed by hand now. It may be settled already - reload to check',
+        clearReview: 'The mark cannot be cleared now. It may be cleared already - reload to check',
+        record:
+          'That provider number is already in the ledger. Check the refunds to see whether it was recorded',
+        refundLanded:
+          'It cannot be closed now. The provider answer may still be on its way, or that provider number is already in the ledger',
+        refundNotApplied: 'It cannot be closed now. The provider answer may still be on its way',
+      },
       inProgress: 'A refund is in progress. Settle that refund first',
-      invalid: 'A field is missing. Enter the provider number',
+      invalid: 'What was sent is not valid. Check the amount and the provider number',
       other: 'Could not save it. Try again in a moment',
     },
   },

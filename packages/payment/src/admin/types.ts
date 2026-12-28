@@ -54,6 +54,11 @@ export type AdminOrder = Order & {
   accountErasedAt?: string | null
   /** `null` 이 아니면 사람이 봐야 한다. 「결제사와 맞추기」로 풀리면 `null` 이 된다 */
   reviewReason: string | null
+  /**
+   * 손 마감(결제사 화면에서 본 것을 적는 길)의 문이 열렸다 - 조회 없는 결제사, 또는 창 마감 결제사의 표시된 `PENDING`.
+   * 서버가 받아 주는 판정과 같다. 상태 조건은 `orderManualActions` 가 따로 본다. 구버전 서버는 칸이 없다(없으면 닫힌 것으로 본다)
+   */
+  manualResolution?: boolean
 }
 
 /** 운영자 환불 응답 — 사용자 응답(`Refund`)에 운영자 id · 결제사 거절 코드 */
@@ -72,6 +77,11 @@ export type AdminRefund = Refund & {
   orderKind?: Order['kind'] | null
   /** 그 주문에 서버에서 환불을 보낼 수 없는 이유 - `AdminOrder.refundBlock` 과 같다. 구버전 서버는 칸이 없다 */
   refundBlock?: RefundBlock | string | null
+  /**
+   * 이 `PENDING` 줄을 손으로 닫을 수 있는 가장 이른 때(ISO, 보낸 때 + 백엔드 `refund.settle-delay`). 그 전에는 서버가 409.
+   * 조회되는 결제사 · 열린 줄이 아니면 `null`. 구버전 서버는 칸이 없다(없으면 닫을 수 없는 것으로 본다)
+   */
+  manualResolvableAt?: string | null
 }
 
 /** 이력(`payment_events`) 한 줄 — 「이 결제가 왜 이 상태인가」 */

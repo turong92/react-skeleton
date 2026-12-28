@@ -47,7 +47,8 @@ export type AdminOrderPanelProps = {
   onCloseCharge?: () => void
   /**
    * 주면 결제사에 물어볼 수 없는 결제를 손으로 마감하는 단추가 생긴다(`orderManualActions` · `refundManualActions` 의 규칙 - 주문 단추는 제목 줄, 결과를 모르는 환불 줄(`PENDING`)의 단추는 그 줄).
-   * 확인 창(`ManualResolveDialog`)을 여는 것은 부모. 조회되는 결제사면 서버가 409 로 막고 창이 그 말을 한다
+   * 단추는 서버 칸(주문 `manualResolution` · 환불 줄 `manualResolvableAt`)이 문을 연 주문 · 줄에만 뜬다 - 기본 결제사는 모두 조회되어 뜨지 않는다.
+   * 손 마감이 열린 주문에는 「결제 안 됨으로 닫기」(`onCloseCharge`)가 뜨지 않는다. 확인 창(`ManualResolveDialog`)을 여는 것은 부모
    */
   onManual?: (action: ManualAction) => void
   /** 제목 위 「목록으로」 자리(앱의 링크). 꺾쇠는 `PageHeader` 가 붙인다 */
@@ -167,6 +168,8 @@ export function AdminOrderPanel({
     (openLine?.status as OpenRefundStatus | undefined) ?? order.openRefundStatus
   const canCloseCharge =
     Boolean(onCloseCharge) &&
+    // 닫기는 결제사에 물어 확인한다 - 손 마감의 문이 열린 주문(조회 없는 결제사)에서는 늘 실패하니 손 마감 단추만 둔다
+    order.manualResolution !== true &&
     order.status === 'CONFIRMING' &&
     order.kind.startsWith('SUBSCRIPTION_') &&
     // 막 나간 승인은 결제사가 아직 모를 뿐이다 - 서버도 같은 조건으로만 닫는다
@@ -467,6 +470,11 @@ export function AdminOrderPanel({
                             key={kind}
                             variant="secondary"
                             size="sm"
+                            aria-label={text.manual.lineFor(
+                              manualText[kind].button,
+                              amount,
+                              refund.orderId,
+                            )}
                             onClick={() => onManual?.({ kind, refundId: refund.id })}
                           >
                             {manualText[kind].button}

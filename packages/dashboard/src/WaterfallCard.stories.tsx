@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { defaultDashboardLabels } from './labels'
 import { fakeWaterfall } from './stories/fakeDashboard'
-import type { DashboardWaterfallPart } from './types'
+import type { DashboardWaterfallPart, DashboardWaterfallStep } from './types'
 import { WaterfallCard } from './WaterfallCard'
 
 /** 매출 계단 - 할인 전 → 할인 → 결제 → 환불 → 순매출 → 수수료 → 정산받을 돈. 정산받을 돈은 겹으로 나뉘고, 모르는 수수료는 빗금 겹으로 따로(추정하지 않는다) */
@@ -115,8 +115,68 @@ export const NegativePartOnPhone: Story = {
   },
 }
 
-/** 넓은 화면(1280px) - 막대가 가로로 늘어나도 겹 무늬는 범례 견본과 같다(빗금이 눕지 않는다). 툴팁은 마우스를 막지 않는다(위 겹을 짚을 수 있다) */
-export const WidePatterns: Story = {
+/** 두 상자가 포개지나 */
+const overlaps = (a: DOMRect, b: DOMRect) =>
+  a.left < b.right - 0.5 &&
+  b.left < a.right - 0.5 &&
+  a.top < b.bottom - 0.5 &&
+  b.top < a.bottom - 0.5
+
+/** 카드 폭 560px · 8단계 · 8자리 금액 - 막대 아래 칸이 금액보다 좁으면 「이름 … 금액」 줄 목록으로(금액끼리 포개지지 않는다) */
+export const EightStepsInNarrowCard: Story = {
+  args: {
+    waterfall: (() => {
+      const waterfall = fakeWaterfall('known')
+      const steps: DashboardWaterfallStep[] = [
+        { key: 'gross', label: 'Before discounts', amount: 12345678, kind: 'START', parts: null },
+        { key: 'discount', label: 'Discounts', amount: -1234567, kind: 'DELTA', parts: null },
+        { key: 'paid', label: 'Paid', amount: 11111111, kind: 'SUBTOTAL', parts: null },
+        { key: 'refunds', label: 'Refunds', amount: -1000000, kind: 'DELTA', parts: null },
+        { key: 'net', label: 'Net revenue', amount: 10111111, kind: 'SUBTOTAL', parts: null },
+        { key: 'fees', label: 'Fees', amount: -1111111, kind: 'DELTA', parts: null },
+        { key: 'tax', label: 'Tax', amount: -1000000, kind: 'DELTA', parts: null },
+        {
+          key: 'payout',
+          label: 'To be paid out',
+          amount: 8000000,
+          kind: 'TOTAL',
+          parts: [{ key: 'settled', label: 'Settled', amount: 8000000 }],
+        },
+      ]
+      return { ...waterfall, currencies: [{ currency: 'KRW', steps }] }
+    })(),
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: '560px' }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const steps = canvas.getByRole('list', { name: 'Revenue bridge in KRW' })
+    const amounts = [...steps.querySelectorAll('b')]
+    await expect(amounts).toHaveLength(8)
+    await expect(within(steps).getByText('₩12,345,678')).toBeInTheDocument()
+    // 금액 글자 자체의 상자(칸 밖으로 넘친 몫까지)
+    const box = (element: Element) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      return range.getBoundingClientRect()
+    }
+    await waitFor(() => {
+      for (const [index, amount] of amounts.entries()) {
+        const next = amounts[index + 1]
+        if (next) expect(overlaps(box(amount), box(next))).toBe(false)
+        expect(box(amount).right).toBeLessThanOrEqual(steps.getBoundingClientRect().right + 0.5)
+      }
+    })
+  },
+}
+
+/** 넓은 화면(1280px) - 막대가 가로로 늘어나도 겹 무늬는 범례 견본과 같은 규칙(빗금이 눕지 않는다), 인쇄에도 견본 · 무늬가 남는다.
+ * 합계 막대는 맨 오른쪽이라 툴팁은 막대 앞쪽(왼쪽) 옆에 뜨고, 말풍선 위로 마우스를 옮겨도 닫히지 않는다(WCAG 1.4.13) */
+export const PatternsMatchLegendWhenWide: Story = {
   args: { waterfall: fakeWaterfall('partly') },
   parameters: {
     viewport: {
@@ -139,8 +199,24 @@ export const WidePatterns: Story = {
         getComputedStyle(swatch!).backgroundSize,
       )
     }
-    canvas.getByRole('img', { name: /^Fees not known yet ₩50,000/ }).focus()
-    await expect(getComputedStyle(await canvas.findByRole('tooltip')).pointerEvents).toBe('none')
+    // 인쇄: 범례 견본(꽉 참 포함) · 겹 위 무늬가 배경 생략으로 빈 네모가 되지 않는다
+    for (const swatch of legend.querySelectorAll('[data-pattern]'))
+      await expect(getComputedStyle(swatch).printColorAdjust).toBe('exact')
+    for (const hit of canvasElement.querySelectorAll('[data-hatch]'))
+      await expect(getComputedStyle(hit).printColorAdjust).toBe('exact')
+    // 툴팁은 합계 막대 앞쪽 옆 - 막대를 덮지 않는다
+    const target = canvas.getByRole('img', { name: /^Fees not known yet ₩50,000/ })
+    await userEvent.hover(target)
+    const tip = await canvas.findByRole('tooltip')
+    await expect(tip).toHaveAttribute('data-placement', 'start')
+    await expect(tip.getBoundingClientRect().right).toBeLessThanOrEqual(
+      target.getBoundingClientRect().left,
+    )
+    await expect(getComputedStyle(tip).pointerEvents).not.toBe('none')
+    // userEvent.hover 는 mouseout 에 relatedTarget 을 안 실어 React 가 「창 밖으로 나감」으로 읽는다 - 진짜 브라우저처럼 실어 보낸다
+    target.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: tip }))
+    tip.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, relatedTarget: target }))
+    await expect(canvas.getByRole('tooltip')).toBeVisible()
   },
 }
 

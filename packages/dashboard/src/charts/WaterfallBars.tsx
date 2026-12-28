@@ -1,4 +1,5 @@
 import { formatMoney, Tooltip } from '@skeleton/ui'
+import { useEffect, useRef, useState } from 'react'
 import type { DashboardLabels } from '../labels'
 import type { DashboardWaterfallCurrency, DashboardWaterfallPart } from '../types'
 import { waterfallBars, type WaterfallSegment } from './waterfall'
@@ -58,6 +59,33 @@ export function WaterfallBars({ bridge, labels, locale }: WaterfallBarsProps) {
   // 겹이 0 위아래로 갈리면 막대 끝이 합계가 아니다 - 합계 높이에 가는 표시선
   const split = total?.parts?.some((part) => part.amount < 0)
   const mark = total && split ? box(totalIndex, total.to, total.to) : null
+  // 오른쪽 절반의 합계 막대는 툴팁을 앞쪽(왼쪽) 옆에 - 화면 밖으로 나가지 않게
+  const tipSide = totalIndex >= bars.length / 2 ? 'start' : 'end'
+
+  // 막대 아래 칸이 가장 긴 금액보다 좁으면 줄 목록으로 - 단계 수 · 금액 자릿수에 따라 달라 실제로 잰다(브라우저에서만)
+  const stepsRef = useRef<HTMLOListElement>(null)
+  const [rows, setRows] = useState(false)
+  useEffect(() => {
+    const list = stepsRef.current
+    if (!list || typeof ResizeObserver === 'undefined') return
+    const measure = () => {
+      const amounts = [...list.querySelectorAll('b')]
+      if (!amounts.length) return
+      const gap = parseFloat(getComputedStyle(list).columnGap) || 0
+      const column = (list.clientWidth - gap * (amounts.length - 1)) / amounts.length
+      const range = document.createRange()
+      const widest = Math.max(
+        ...amounts.map((amount) => {
+          range.selectNodeContents(amount)
+          return range.getBoundingClientRect().width
+        }),
+      )
+      setRows(widest > column)
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [bridge])
 
   return (
     <figure className={styles.figure}>
@@ -110,7 +138,7 @@ export function WaterfallBars({ bridge, labels, locale }: WaterfallBarsProps) {
               data-hatch={hatchOf(part)}
               style={{ left: `${x}%`, top: `${y}%`, width: `${width}%`, height: `${height}%` }}
             >
-              <Tooltip content={text} delayMs={0}>
+              <Tooltip content={text} delayMs={0} placement={tipSide}>
                 {(aria) => (
                   <span
                     {...aria}
@@ -125,7 +153,12 @@ export function WaterfallBars({ bridge, labels, locale }: WaterfallBarsProps) {
           )
         })}
       </div>
-      <ol className={styles.steps} aria-label={labels.waterfall.chart(bridge.currency)}>
+      <ol
+        ref={stepsRef}
+        className={styles.steps}
+        data-rows={rows ? 'true' : undefined}
+        aria-label={labels.waterfall.chart(bridge.currency)}
+      >
         {bars.map((bar) => (
           <li key={bar.key} className={styles.step} data-kind={bar.kind}>
             <span>{name(bar.key, bar.label)}</span>

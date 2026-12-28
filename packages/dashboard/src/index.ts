@@ -30,6 +30,7 @@ export {
   useDashboardZone,
   useRanking,
   useRealtime,
+  useSavedTargets,
   useTargetActions,
 } from './hooks'
 export { DASHBOARD_PERIODS, MAX_SPAN_DAYS, addDays, daysIn, spanOf, spanProblem } from './range'

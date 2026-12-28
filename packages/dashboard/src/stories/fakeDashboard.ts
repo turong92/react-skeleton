@@ -52,6 +52,8 @@ export type FakeDashboardOptions = {
   targets?: FakeTargets
   /** `unavailable` 이면 목표 저장소가 없다(404), `rejects` 면 저장이 400 `DASHBOARD.TARGET_INVALID` */
   targetStore?: 'server' | 'unavailable' | 'rejects'
+  /** true 면 매출 타일이 `value: []`(설정 통화 없음 · 결제 0건 · 목표 없음 - 서버도 통화를 모른다) */
+  noRevenue?: boolean
 }
 
 function metric(
@@ -116,7 +118,11 @@ export function fakeOverview({
   connected = true,
   funnelStatus = 'OK',
   targets = {},
-}: Pick<FakeDashboardOptions, 'connected' | 'funnelStatus' | 'targets'> = {}): DashboardOverview {
+  noRevenue = false,
+}: Pick<
+  FakeDashboardOptions,
+  'connected' | 'funnelStatus' | 'targets' | 'noRevenue'
+> = {}): DashboardOverview {
   const external: DashboardStatus = connected ? 'OK' : 'NOT_CONNECTED'
   const daily = connected ? { kind: 'DAILY' as const, asOf: ASOF } : null
   const metrics: DashboardMetric[] = [
@@ -293,7 +299,13 @@ export function fakeOverview({
   return {
     range: { from: '2026-10-20', to: '2026-10-26', zone: 'Asia/Seoul', interval: 'DAY' },
     previous: { from: '2026-10-13', to: '2026-10-19' },
-    metrics: metrics.map((m) => withTarget(m, targets)),
+    metrics: metrics
+      .map((m) =>
+        noRevenue && m.key === 'payment.net-revenue'
+          ? { ...m, value: [], previousValue: [], series: [], previousSeries: [] }
+          : m,
+      )
+      .map((m) => withTarget(m, targets)),
     rankings,
     funnel: {
       status: funnelStatus,

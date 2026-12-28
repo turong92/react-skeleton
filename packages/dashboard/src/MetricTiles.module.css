@@ -53,11 +53,16 @@
     transform 60ms ease;
 }
 
-.tile:hover {
+/* 요약 보기의 타일은 단추가 아니다(눌러도 바뀌는 게 없다) */
+div.tile {
+  cursor: default;
+}
+
+button.tile:hover {
   background: var(--teal-wash);
 }
 
-.tile:active {
+button.tile:active {
   background: var(--teal-soft);
 }
 
@@ -200,6 +205,11 @@
   }
 
   .link {
+    display: none;
+  }
+
+  /* 종이에서는 누를 수 없다 */
+  .target > button {
     display: none;
   }
 }

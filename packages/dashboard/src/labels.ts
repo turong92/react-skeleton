@@ -93,6 +93,10 @@ export type DashboardLabels = {
     cancel: string
     /** 칸 오류 - 0 이하 · 숫자 아님 · 소수 자릿수 넘침 · 서버 400 */
     invalid: string
+    /** 통화 칸 - 돈 타일인데 통화를 아직 모를 때만(새 앱 · 결제 0건 · 목표 없음) */
+    currency: string
+    /** 통화 칸 오류 - 대문자 세 글자(ISO 4217)가 아님 */
+    currencyInvalid: string
     failed: string
     /** 그래프 범례 · 툴팁 */
     legend: string
@@ -215,6 +219,8 @@ export const defaultDashboardLabels: DashboardLabels = {
     remove: 'Remove target',
     cancel: 'Cancel',
     invalid: 'Enter a number above zero.',
+    currency: 'Currency',
+    currencyInvalid: 'Enter a three letter currency code, like KRW.',
     failed: 'Could not save the target. Try again.',
     legend: 'Target',
   },
@@ -330,6 +336,8 @@ export const koDashboardLabels: DashboardLabels = {
     remove: '목표 지우기',
     cancel: '취소',
     invalid: '0 보다 큰 숫자를 적어 주세요.',
+    currency: '통화',
+    currencyInvalid: 'KRW 처럼 통화 코드 세 글자를 적어 주세요.',
     failed: '목표를 저장하지 못했어요. 다시 해 주세요.',
     legend: '목표',
   },

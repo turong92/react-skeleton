@@ -17,6 +17,7 @@ export const dashboardKeys = {
     [...dashboardKeys.all, 'ranking', key, span.from, span.to] as const,
   realtime: () => [...dashboardKeys.all, 'realtime'] as const,
   layout: () => [...dashboardKeys.all, 'layout'] as const,
+  targets: () => [...dashboardKeys.all, 'targets'] as const,
 }
 
 /**
@@ -86,7 +87,11 @@ export function useRealtime(api: DashboardApi, { enabled = true }: { enabled?: b
  */
 export function useTargetActions(api: DashboardApi) {
   const client = useQueryClient()
-  const refresh = () => client.invalidateQueries({ queryKey: [...dashboardKeys.all, 'overview'] })
+  const refresh = () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: [...dashboardKeys.all, 'overview'] }),
+      client.invalidateQueries({ queryKey: dashboardKeys.targets() }),
+    ])
   const save = useMutation({
     mutationFn: ({ metricKey, input }: { metricKey: string; input: DashboardTargetInput }) =>
       api.saveTarget(metricKey, input),
@@ -97,6 +102,19 @@ export function useTargetActions(api: DashboardApi) {
     onSuccess: refresh,
   })
   return { save: save.mutateAsync, remove: remove.mutateAsync }
+}
+
+/**
+ * 저장된 목표 전부(`GET targets`) - 목표 대화상자가 열릴 때만(`enabled`). 개요의 `target` 은 통화가 어긋나면 비어서, 대화상자는 이 줄로 채운다.
+ * 실패(저장소 없음 404 등)는 다시 시도하지 않는다 - 대화상자는 개요의 `target` 으로 돈다.
+ */
+export function useSavedTargets(api: DashboardApi, { enabled }: { enabled: boolean }) {
+  return useQuery({
+    queryKey: dashboardKeys.targets(),
+    queryFn: () => api.targets(),
+    retry: false,
+    enabled,
+  })
 }
 
 /** 화면 설정을 둘 서버 저장소가 없다(`DASHBOARD.LAYOUT_UNAVAILABLE`, 경로 자체가 없어도 404) */

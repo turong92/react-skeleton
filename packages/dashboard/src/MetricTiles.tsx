@@ -9,7 +9,8 @@ export type MetricTilesProps = {
   metrics: DashboardMetric[]
   /** 그래프에 올라간 지표 키 */
   selectedKey: string | null
-  onSelect: (key: string) => void
+  /** 타일을 누르면 그 지표를 그래프에 - 없으면(요약 보기 · 그래프 없음) 타일은 단추가 아니다 */
+  onSelect?: (key: string) => void
   compare: boolean
   locale?: string
   labels: Pick<
@@ -36,6 +37,24 @@ export type MetricTilesProps = {
   /** `dashboard.manage` 가 있다 - `canSetTarget` 타일에 「목표」 단추 */
   canManageTargets?: boolean
   onEditTarget?: (metric: DashboardMetric) => void
+}
+
+/** 누를 수 있으면 그래프를 고르는 단추(`aria-pressed`), 아니면 그냥 칸 */
+function Tile({
+  onClick,
+  pressed,
+  children,
+}: {
+  onClick: (() => void) | undefined
+  pressed: boolean
+  children: ReactNode
+}) {
+  if (!onClick) return <div className={styles.tile}>{children}</div>
+  return (
+    <button type="button" className={styles.tile} aria-pressed={pressed} onClick={onClick}>
+      {children}
+    </button>
+  )
 }
 
 function DeltaText({
@@ -162,11 +181,9 @@ export function MetricTiles({
         }
         return (
           <div key={metric.key} className={styles.cell}>
-            <button
-              type="button"
-              className={styles.tile}
-              aria-pressed={metric.key === selectedKey}
-              onClick={() => onSelect(metric.key)}
+            <Tile
+              onClick={onSelect && (() => onSelect(metric.key))}
+              pressed={metric.key === selectedKey}
             >
               <span className={styles.name}>{name}</span>
               <span className={styles.value}>{ok ? format(first) : labels.tileUnavailable}</span>
@@ -185,7 +202,7 @@ export function MetricTiles({
               <span className={styles.caption}>
                 {labels.sources[metric.source] ?? metric.source}
               </span>
-            </button>
+            </Tile>
             <TargetRow
               metric={metric}
               name={name}

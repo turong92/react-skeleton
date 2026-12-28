@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, screen, waitFor, within } from 'storybook/test'
 import { DashboardView } from './DashboardView'
+import { defaultDashboardLabels } from './labels'
 import { createFakeDashboardApi, type FakeDashboardOptions } from './stories/fakeDashboard'
 import { TargetDialog } from './TargetDialog'
 
@@ -46,6 +47,7 @@ const meta = {
     onClose: () => {},
     onSave: async () => {},
     onRemove: async () => {},
+    labels: defaultDashboardLabels,
   },
 } satisfies Meta<typeof TargetDialog>
 export default meta
@@ -128,6 +130,52 @@ export const SaveFailed: Story = {
     ).toBeInTheDocument()
     await expect(within(dialog).queryByText('Enter a number above zero.')).toBeNull()
     await expect(input).not.toHaveAttribute('aria-invalid', 'true')
+  },
+}
+
+/** 새 앱(설정 통화 없음 · 결제 0건 · 목표 없음)은 통화를 모른다 - 통화 칸을 받고, 비우면 그 칸 오류(숫자 칸 오류가 아니다) */
+export const NoCurrencyYet: Story = {
+  render: () => <Demo id="nocurrency" canManageTargets options={{ noRevenue: true }} />,
+  play: async ({ userEvent }) => {
+    const tiles = await findTiles()
+    await userEvent.click(
+      within(tiles).getByRole('button', { name: 'Set a target for Net revenue' }),
+    )
+    const dialog = await screen.findByRole('dialog', { name: 'Daily target · Net revenue' })
+    await userEvent.type(within(dialog).getByLabelText('Per day'), '500000')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await expect(
+      await within(dialog).findByText('Enter a three letter currency code, like KRW.'),
+    ).toBeInTheDocument()
+    await expect(within(dialog).queryByText('Enter a number above zero.')).toBeNull()
+    await expect(fakes.nocurrency.calls.targetSaved).toEqual([])
+    await userEvent.type(within(dialog).getByLabelText('Currency'), 'krw')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() =>
+      expect(fakes.nocurrency.calls.targetSaved).toEqual([
+        { metricKey: 'payment.net-revenue', perDay: 500_000, currency: 'KRW' },
+      ]),
+    )
+  },
+}
+
+/** 저장된 목표가 타일의 첫 통화와 달라 개요에 `target` 이 없어도, 대화상자는 저장된 줄(`GET targets`)로 채워 열고 「지우기」가 보인다 */
+export const SavedInOtherCurrency: Story = {
+  render: () => (
+    <Demo
+      id="other"
+      canManageTargets
+      options={{ targets: { 'payment.net-revenue': { perDay: 1000, currency: 'USD' } } }}
+    />
+  ),
+  play: async ({ userEvent }) => {
+    const tiles = await findTiles()
+    await userEvent.click(
+      within(tiles).getByRole('button', { name: 'Set a target for Net revenue' }),
+    )
+    const dialog = await screen.findByRole('dialog', { name: 'Daily target · Net revenue' })
+    await expect(await within(dialog).findByLabelText('Per day (USD)')).toHaveValue('10.00')
+    await expect(within(dialog).getByRole('button', { name: 'Remove target' })).toBeInTheDocument()
   },
 }
 

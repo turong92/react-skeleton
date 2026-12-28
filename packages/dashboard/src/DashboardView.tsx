@@ -5,7 +5,13 @@ import type { DashboardApi } from './api'
 import { cardBody, cardName, isWideCard } from './cards'
 import { EditableCard, EditControls } from './DashboardEditor'
 import { DashboardHeader } from './DashboardHeader'
-import { useDashboard, useDashboardLayout, useDashboardZone, useTargetActions } from './hooks'
+import {
+  useDashboard,
+  useDashboardLayout,
+  useDashboardZone,
+  useSavedTargets,
+  useTargetActions,
+} from './hooks'
 import {
   availableCards,
   dropCard,
@@ -90,6 +96,7 @@ function DashboardBody({
 }: DashboardViewProps & { zone: string }) {
   const [targeting, setTargeting] = useState<DashboardMetric | null>(null)
   const targetActions = useTargetActions(api)
+  const savedTargets = useSavedTargets(api, { enabled: targeting !== null })
   const [period, setPeriod] = useState<DashboardPeriod>(initialPeriod)
   const [compare, setCompare] = useState(true)
   const today = todayInZone(zone)
@@ -272,7 +279,7 @@ function DashboardBody({
         <MetricTiles
           metrics={data.metrics}
           selectedKey={metric?.key ?? null}
-          onSelect={setSelected}
+          onSelect={detail ? setSelected : undefined}
           compare={compare}
           locale={locale}
           labels={labels}
@@ -338,6 +345,7 @@ function DashboardBody({
       />
       <TargetDialog
         metric={targeting}
+        saved={savedTargets.data?.find((line) => line.metricKey === targeting?.key) ?? null}
         onClose={() => setTargeting(null)}
         onSave={(metricKey, input) => targetActions.save({ metricKey, input })}
         onRemove={targetActions.remove}

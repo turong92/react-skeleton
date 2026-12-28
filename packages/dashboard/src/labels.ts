@@ -117,6 +117,8 @@ export type DashboardLabels = {
     emptyCell: (day: string, hour: string) => string
     /** 7일보다 짧은 기간 */
     shortRange: string
+    /** 칸 평균 표를 여는 「표로 보기」(키보드 · 터치 · 화면 읽기로 값을 읽는 길) */
+    table: string
     fewer: string
     more: string
   }
@@ -257,6 +259,7 @@ export const defaultDashboardLabels: DashboardLabels = {
       `${day} ${hour} · average ${average} (${total} over ${hours} ${hours === 1 ? 'hour' : 'hours'})`,
     emptyCell: (day, hour) => `${day} ${hour} · not in this period`,
     shortRange: 'Pick 7 days or more to see every weekday',
+    table: 'Show as table',
     fewer: 'Fewer',
     more: 'More',
   },
@@ -386,6 +389,7 @@ export const koDashboardLabels: DashboardLabels = {
       `${day} ${hour} · 평균 ${average} (${hours}번 합 ${total})`,
     emptyCell: (day, hour) => `${day} ${hour} · 기간에 없음`,
     shortRange: '7일 이상 고르면 요일마다 보입니다',
+    table: '표로 보기',
     fewer: '적음',
     more: '많음',
   },

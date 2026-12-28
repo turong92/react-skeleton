@@ -63,33 +63,70 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 const findCard = () => screen.findByRole('article', { name: 'By weekday and hour' })
-const cellAt = (table: HTMLElement, day: number, hour: number) =>
-  within(within(table).getAllByRole('row')[day + 1]).getAllByRole('cell')[hour]
+/** 색 판(화면 읽기에서는 숨김 - 값은 「표로 보기」 표에) 의 칸 */
+const swatchAt = (card: HTMLElement, day: number, hour: number) => {
+  const row = card.querySelectorAll('table[aria-hidden="true"] tbody tr')[day]
+  return row.querySelectorAll('td')[hour].querySelector<HTMLElement>('[data-level]')!
+}
+/** 열린 칸 툴팁 - 색 판이 화면 읽기에서 숨어 있어 역할로는 못 찾는다(마우스 몫) */
+const shownTip = () => document.querySelector<HTMLElement>('[role="tooltip"]:not([hidden])')
+const findTip = () =>
+  waitFor(() => {
+    const tip = shownTip()
+    expect(tip).not.toBeNull()
+    return tip!
+  })
+/** 「표로 보기」 표 - 행 = 시, 열 = 요일(폰에서도 옆으로 안 넘친다) */
+const tableCellAt = (table: HTMLElement, day: number, hour: number) =>
+  within(within(table).getAllByRole('row')[hour + 1]).getAllByRole('cell')[day]
 
-/** 기본은 첫 시간별 지표(방문). 칸에 올리면 툴팁, 지표를 바꾸면 새 질의 */
+/** 기본은 첫 시간별 지표(방문). 칸에 올리면 툴팁, 「표로 보기」 를 열면 요일 × 시 평균 표, 지표를 바꾸면 새 질의 */
 export const Default: Story = {
   render: () => <Demo id="default" />,
   play: async ({ userEvent }) => {
     const card = await findCard()
     const select = within(card).getByLabelText('Metric')
     await expect(select).toHaveValue('cloudflare.visits')
-    const table = await within(card).findByRole('table', {
-      name: 'Visits - average per hour, by weekday',
-    })
-    await waitFor(() => expect(cellAt(table, 1, 12)).toHaveTextContent('70'))
-    const trigger = cellAt(table, 1, 12).querySelector<HTMLElement>('[aria-describedby]')!
+    const summary = await within(card).findByText('Show as table')
+    await waitFor(() => expect(swatchAt(card, 1, 12).dataset.level).not.toBe('empty'))
+    const trigger = swatchAt(card, 1, 12)
     await userEvent.hover(trigger)
-    await expect(await screen.findByRole('tooltip')).toHaveTextContent(
-      'Tue 12:00 · average 70 (70 over 1 hour)',
-    )
+    await expect(await findTip()).toHaveTextContent('Tue 12:00 · average 70 (70 over 1 hour)')
     await userEvent.unhover(trigger)
     await expect(within(card).queryByText('Pick 7 days or more to see every weekday')).toBeNull()
+
+    // 표는 닫혀 있다가 「표로 보기」 로 열린다(키보드 · 터치로도 값을 읽는 길)
+    const details = summary.closest('details')!
+    await expect(details.open).toBe(false)
+    await userEvent.click(summary)
+    await expect(details.open).toBe(true)
+    const table = within(details).getByRole('table', {
+      name: 'Visits - average per hour, by weekday',
+    })
+    await expect(within(table).getByRole('columnheader', { name: 'Tue' })).toBeInTheDocument()
+    await expect(within(table).getByRole('rowheader', { name: '12:00' })).toBeInTheDocument()
+    await expect(tableCellAt(table, 1, 12)).toHaveTextContent('70')
 
     await userEvent.selectOptions(select, 'account.signed-up')
     await waitFor(() =>
       expect(fakes.default.calls.heatmap).toEqual(['cloudflare.visits', 'account.signed-up']),
     )
     await within(card).findByRole('table', { name: 'Signed up - average per hour, by weekday' })
+  },
+}
+
+/** 받는 동안은 빈 틀만 - 칸에 툴팁이 없고(「기간에 없음」 이라고 말하지 않는다) 표도 아직 없다 */
+export const Loading: Story = {
+  render: () => <Demo id="loading" options={{ delayMs: 60_000 }} />,
+  play: async ({ userEvent }) => {
+    const card = await findCard()
+    const swatch = swatchAt(card, 3, 12)
+    await expect(swatch.dataset.level).toBe('empty')
+    await expect(card.querySelector('[aria-describedby]')).toBeNull()
+    await userEvent.hover(swatch)
+    await expect(shownTip()).toBeNull()
+    await expect(within(card).queryByText('Show as table')).toBeNull()
+    await expect(card.querySelector('[aria-busy="true"]')).not.toBeNull()
   },
 }
 
@@ -101,12 +138,9 @@ export const ShortRange: Story = {
     await expect(
       await within(card).findByText('Pick 7 days or more to see every weekday'),
     ).toBeInTheDocument()
-    const table = within(card).getByRole('table')
-    const trigger = cellAt(table, 3, 12).querySelector<HTMLElement>('[aria-describedby]')!
+    const trigger = swatchAt(card, 3, 12)
     await userEvent.hover(trigger)
-    await expect(await screen.findByRole('tooltip')).toHaveTextContent(
-      'Thu 12:00 · not in this period',
-    )
+    await expect(await findTip()).toHaveTextContent('Thu 12:00 · not in this period')
   },
 }
 
@@ -126,11 +160,12 @@ export const NoHistory: Story = {
 export const KoreanOnPhone: Story = {
   render: () => <Demo id="ko" ko />,
   globals: { viewport: { value: 'mobile1', isRotated: false } },
-  play: async () => {
+  play: async ({ userEvent }) => {
     const card = await screen.findByRole('article', { name: '요일 × 시간' })
-    const table = await within(card).findByRole('table')
-    await expect(within(table).getByRole('rowheader', { name: '화' })).toBeInTheDocument()
-    await expect(within(table).getByRole('columnheader', { name: '18시' })).toBeInTheDocument()
+    await userEvent.click(await within(card).findByText('표로 보기'))
+    const table = within(card).getByRole('table')
+    await expect(within(table).getByRole('columnheader', { name: '화' })).toBeInTheDocument()
+    await expect(within(table).getByRole('rowheader', { name: '18시' })).toBeInTheDocument()
     await expect(window.innerWidth).toBeLessThanOrEqual(390)
     const root = document.documentElement
     await expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth)

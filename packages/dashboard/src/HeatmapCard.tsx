@@ -23,8 +23,6 @@ export type HeatmapCardProps = {
   labels: DashboardLabels
 }
 
-const ZEROS = Array.from({ length: 7 }, () => Array<number>(24).fill(0))
-
 /** 요일 × 시간 히트맵 카드 - 시간별 지표 하나를 골라 `GET heatmap/{key}` 의 판을 칠한다. `OK` 가 아니면 판 대신 안내 */
 export function HeatmapCard({
   api,
@@ -65,11 +63,11 @@ export function HeatmapCard({
       {message ? (
         <StatusNotice message={message} />
       ) : (
-        // 받는 동안에도 틀(빈 칸)부터 그린다
+        // 받는 동안에도 틀(빈 칸)부터 그린다 - 툴팁 · 표는 판이 온 뒤에
         <div aria-busy={!data}>
           <HeatGrid
-            totals={data?.totals ?? ZEROS}
-            hours={data?.hours ?? ZEROS}
+            totals={data?.totals}
+            hours={data?.hours}
             caption={labels.heatmap.caption(name(metric))}
             locale={locale}
             labels={labels}

@@ -1,4 +1,4 @@
-import { useAuth } from '@skeleton/auth'
+import { hasPermission, useAuth } from '@skeleton/auth'
 import { defaultDashboardLabels, koDashboardLabels, DashboardView } from '@skeleton/dashboard'
 import { Link } from 'react-router-dom'
 import { dashboardApi } from '../adminDashboard/api'
@@ -22,6 +22,7 @@ export function AdminDashboardPage() {
       labels={language === 'ko' ? koDashboardLabels : defaultDashboardLabels}
       subtitle={t('appName')}
       layoutKey={principal.accountId}
+      canManageTargets={hasPermission(principal.permissions, 'dashboard.manage')}
       renderLink={(href, children, className) => (
         <Link to={href} className={className}>
           {children}

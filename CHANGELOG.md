@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added — 대시보드 목표선 (2026-12-29)
 
-- **깨지는 변경**: `createDashboardApi` 가 받는 클라이언트 타입이 넓어졌다(목표 넣기 · 지우기 때문에 `put` · `delete` 도 필요) - 직접 만든 가짜 클라이언트는 두 메서드를 더해야 한다. 목표 대화상자는 저장된 목표(`GET targets`, `useSavedTargets`)로 채워 열고, 돈 타일인데 통화를 모르면(새 앱) 통화 칸을 받는다. 요약 보기의 타일은 누를 수 없고, 인쇄하면 「목표」 단추가 숨는다. `TargetDialog` 의 `labels` 는 필수.
+- **깨지는 변경**: `createDashboardApi` 가 받는 클라이언트 타입이 넓어졌다(`Pick<ApiClient, 'value'>` → `'value' | 'list' | 'noContent'` — 목표 목록 · 지우기 때문) - 직접 만든 가짜 클라이언트는 `list` · `noContent` 를 더해야 한다. 견본 앱은 `dashboard.manage` 가 있으면 `canManageTargets` 를 켠다. 목표 대화상자는 저장된 목표(`GET targets`, `useSavedTargets`)로 채워 열고, 돈 타일인데 통화를 모르면(새 앱) 통화 칸을 받는다. 요약 보기의 타일은 누를 수 없고, 인쇄하면 「목표」 단추가 숨는다. `TargetDialog` 의 `labels` 는 필수.
 - `@skeleton/dashboard`: 타일의 `target`(하루 목표 × 기간 일수)으로 「목표 대비 n%」 진도 막대와 추이의 점선 계단 목표선(범례 · 툴팁). `DashboardView` 새 prop `canManageTargets`(앱이 `/me` 의 `dashboard.manage` 로) → `canSetTarget` 타일에 「목표」 단추 → 하루 목표 대화상자(돈은 큰 단위로 받아 최소 단위로, 「지우기」). API `targets` · `saveTarget` · `deleteTarget`, 훅 `useTargetActions`(성공하면 개요 무효화). 400 `DASHBOARD.TARGET_INVALID` 는 칸 오류, 그 밖은 위쪽 안내.
 - `@skeleton/api-client` `ErrorCodes`: `DASHBOARD_TARGETS_UNAVAILABLE` · `DASHBOARD_TARGET_INVALID`.
 - **새 필수 문구 키**: `DashboardLabels.target`(문구를 통째로 만드는 앱은 채워야 한다).

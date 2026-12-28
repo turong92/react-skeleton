@@ -84,6 +84,66 @@ export const NegativePart: Story = {
   },
 }
 
+/** 글자 노드가 몇 줄로 그려졌나 - 낱말 중간에서 끊기면 2 이상 */
+const lines = (element: Element) => {
+  const range = document.createRange()
+  range.selectNodeContents(element)
+  return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size
+}
+
+/** 폰(390px) - 오른쪽 끝 겹의 툴팁도 화면 안에 붙들리고(가로 스크롤 없음), 단계 이름 · 금액은 낱말 중간에서 끊기지 않는다 */
+export const NegativePartOnPhone: Story = {
+  args: { waterfall: fakeWaterfall('negative') },
+  parameters: {
+    viewport: {
+      options: { phone: { name: 'Phone', styles: { width: '390px', height: '844px' } } },
+    },
+  },
+  globals: { viewport: { value: 'phone', isRotated: false } },
+  play: async ({ canvas }) => {
+    await expect(window.innerWidth).toBeLessThanOrEqual(390)
+    canvas.getByRole('img', { name: /^Fees not known yet -₩20,000/ }).focus()
+    const tip = (await canvas.findByRole('tooltip')).getBoundingClientRect()
+    await expect(tip.left).toBeGreaterThanOrEqual(0)
+    await expect(tip.right).toBeLessThanOrEqual(window.innerWidth)
+    const root = document.documentElement
+    await expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth)
+    const steps = canvas.getByRole('list', { name: 'Revenue bridge in KRW' })
+    for (const amount of steps.querySelectorAll('b')) await expect(lines(amount)).toBe(1)
+    for (const word of ['Discounts', 'Refunds', 'Paid', 'Fees'])
+      await expect(lines(within(steps).getByText(word))).toBe(1)
+  },
+}
+
+/** 넓은 화면(1280px) - 막대가 가로로 늘어나도 겹 무늬는 범례 견본과 같다(빗금이 눕지 않는다). 툴팁은 마우스를 막지 않는다(위 겹을 짚을 수 있다) */
+export const WidePatterns: Story = {
+  args: { waterfall: fakeWaterfall('partly') },
+  parameters: {
+    viewport: {
+      options: { wide: { name: 'Wide', styles: { width: '1280px', height: '800px' } } },
+    },
+  },
+  globals: { viewport: { value: 'wide', isRotated: false } },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(window.innerWidth).toBeGreaterThanOrEqual(1200)
+    const legend = canvas.getByRole('list', { name: 'To be paid out' })
+    for (const pattern of ['hatch', 'cross']) {
+      const bar = canvasElement.querySelector(`[data-hatch="${pattern}"]`)
+      const swatch = legend.querySelector(`[data-hatch="${pattern}"]`)
+      await expect(bar).not.toBeNull()
+      await expect(swatch).not.toBeNull()
+      const image = getComputedStyle(bar!).backgroundImage
+      await expect(image).not.toBe('none')
+      await expect(image).toBe(getComputedStyle(swatch!).backgroundImage)
+      await expect(getComputedStyle(bar!).backgroundSize).toBe(
+        getComputedStyle(swatch!).backgroundSize,
+      )
+    }
+    canvas.getByRole('img', { name: /^Fees not known yet ₩50,000/ }).focus()
+    await expect(getComputedStyle(await canvas.findByRole('tooltip')).pointerEvents).toBe('none')
+  },
+}
+
 const withPayoutParts = (parts: DashboardWaterfallPart[]) => {
   const waterfall = fakeWaterfall('known')
   const [krw] = waterfall.currencies

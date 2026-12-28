@@ -1,5 +1,4 @@
 import { formatMoney, Tooltip } from '@skeleton/ui'
-import { useId } from 'react'
 import type { DashboardLabels } from '../labels'
 import type { DashboardWaterfallCurrency, DashboardWaterfallPart } from '../types'
 import { waterfallBars, type WaterfallSegment } from './waterfall'
@@ -32,7 +31,6 @@ const BAR = 0.6 // 칸 너비 중 막대 몫
  * 단계 이름 · 금액은 막대 아래 목록(낭독기는 이것을 읽는다 — 막대는 숨긴다).
  */
 export function WaterfallBars({ bridge, labels, locale }: WaterfallBarsProps) {
-  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const { bars, min, max } = waterfallBars(bridge.steps)
   const money = (amount: number) =>
     formatMoney(amount, bridge.currency, { locale, currencySuffix: labels.currencySuffix })
@@ -50,7 +48,11 @@ export function WaterfallBars({ bridge, labels, locale }: WaterfallBarsProps) {
     if (kind === 'unreported') return labels.waterfall.unreported(part.label, money(part.amount))
     return labels.waterfall.settled(money(part.amount))
   }
-  const fill = (pattern: Pattern) => (pattern === 'solid' ? undefined : `url(#${id}-${pattern})`)
+  // 빗금 · 격자는 겹 위에 얹은 칸(.hit)과 범례 견본의 CSS 배경 무늬 — SVG 는 가로로 늘어나(preserveAspectRatio none) 무늬도 같이 눕는다
+  const hatchOf = (part: DashboardWaterfallPart) => {
+    const pattern = patternOf[kindOf(part)]
+    return pattern === 'solid' ? undefined : pattern
+  }
   const total = bars.find((bar) => bar.parts?.length)
   const totalIndex = total ? bars.indexOf(total) : -1
   // 겹이 0 위아래로 갈리면 막대 끝이 합계가 아니다 - 합계 높이에 가는 표시선
@@ -61,20 +63,6 @@ export function WaterfallBars({ bridge, labels, locale }: WaterfallBarsProps) {
     <figure className={styles.figure}>
       <div className={styles.chart}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <pattern
-              id={`${id}-hatch`}
-              width="3"
-              height="3"
-              patternUnits="userSpaceOnUse"
-              patternTransform="rotate(45)"
-            >
-              <line className={styles.stroke} x1="0" y1="0" x2="0" y2="3" />
-            </pattern>
-            <pattern id={`${id}-cross`} width="3" height="3" patternUnits="userSpaceOnUse">
-              <path className={styles.stroke} d="M0 0L3 3M3 0L0 3" />
-            </pattern>
-          </defs>
           <line className={styles.zero} data-zero="" x1="0" x2="100" y1={top(0)} y2={top(0)} />
           {bars.map((bar, index) =>
             bar.parts?.length ? (
@@ -87,7 +75,6 @@ export function WaterfallBars({ bridge, labels, locale }: WaterfallBarsProps) {
                     className={styles.part}
                     data-part={kindOf(part)}
                     data-pattern={pattern}
-                    fill={fill(pattern)}
                     vectorEffect="non-scaling-stroke"
                   />
                 )
@@ -120,6 +107,7 @@ export function WaterfallBars({ bridge, labels, locale }: WaterfallBarsProps) {
             <div
               key={part.key}
               className={styles.hit}
+              data-hatch={hatchOf(part)}
               style={{ left: `${x}%`, top: `${y}%`, width: `${width}%`, height: `${height}%` }}
             >
               <Tooltip content={text} delayMs={0}>
@@ -149,17 +137,12 @@ export function WaterfallBars({ bridge, labels, locale }: WaterfallBarsProps) {
         <ul className={styles.legend} aria-label={name(total.key, total.label)}>
           {total.parts.map((part) => (
             <li key={part.key}>
-              <svg className={styles.swatch} viewBox="0 0 12 12" aria-hidden="true">
-                <rect
-                  x="0.5"
-                  y="0.5"
-                  width="11"
-                  height="11"
-                  className={styles.part}
-                  data-pattern={patternOf[kindOf(part)]}
-                  fill={fill(patternOf[kindOf(part)])}
-                />
-              </svg>
+              <span
+                className={styles.swatch}
+                data-pattern={patternOf[kindOf(part)]}
+                data-hatch={hatchOf(part)}
+                aria-hidden="true"
+              />
               {reason(part)}
             </li>
           ))}

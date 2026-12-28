@@ -1,4 +1,5 @@
 .figure {
+  container-type: inline-size;
   display: grid;
   gap: var(--space-md);
   margin: 0;
@@ -40,6 +41,7 @@
 
 /* 합계 막대의 겹 - 무늬(꽉 참 · 빗금 · 격자)로 가른다. 빗금 겹은 테두리를 둘러 바탕과도 갈린다 */
 .part {
+  fill: transparent;
   stroke: var(--inverse);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
@@ -53,6 +55,25 @@
   stroke-dasharray: 3 2;
 }
 
+/* 빗금 · 격자 무늬는 픽셀 단위 CSS 배경 - 겹 위 칸과 범례 견본이 같은 규칙을 쓴다(SVG 처럼 늘어나지 않는다). 인쇄에도 남긴다 */
+.hit[data-hatch],
+.swatch[data-hatch] {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.hit[data-hatch='hatch'],
+.swatch[data-hatch='hatch'] {
+  background-image: repeating-linear-gradient(45deg, var(--inverse) 0 1px, transparent 1px 4px);
+}
+
+.hit[data-hatch='cross'],
+.swatch[data-hatch='cross'] {
+  background-image:
+    repeating-linear-gradient(45deg, var(--inverse) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-45deg, var(--inverse) 0 1px, transparent 1px 4px);
+}
+
 /* 겹이 0 위아래로 갈릴 때 합계 높이 표시선 */
 .total {
   stroke: var(--text-strong);
@@ -60,14 +81,17 @@
   vector-effect: non-scaling-stroke;
 }
 
-.stroke {
-  stroke: var(--inverse);
-  stroke-width: 0.8;
-}
-
 .hit {
   position: absolute;
   display: grid;
+}
+
+/* 툴팁은 겹 오른쪽 끝에 맞춘다 - 합계 막대는 맨 오른쪽이라 가운데 맞춤이면 폰에서 화면 밖으로 나간다.
+   마우스를 막지 않는다 - 아래 겹 툴팁이 위 겹을 덮어도 위 겹을 짚을 수 있게 */
+.hit [role='tooltip'] {
+  inset-inline: auto 0;
+  transform: none;
+  pointer-events: none;
 }
 
 .target {
@@ -94,16 +118,32 @@
   color: var(--text-muted);
 }
 
+/* 낱말 중간에서 끊지 않는다(한국어도 낱말 단위), 금액은 한 줄 */
 .step {
   display: grid;
   gap: var(--space-xs);
   min-width: 0;
-  overflow-wrap: anywhere;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .step b {
   color: var(--text-strong);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 좁은 카드(폰 · 좁은 칸) - 막대 아래 칸이 금액 한 줄보다 좁아지면 「이름 … 금액」 줄 목록으로(막대와 같은 순서) */
+@container (max-width: 32rem) {
+  .steps {
+    grid-auto-flow: row;
+    text-align: start;
+  }
+
+  .step {
+    display: flex;
+    justify-content: space-between;
+  }
 }
 
 .legend {
@@ -125,4 +165,13 @@
   flex: none;
   width: 12px;
   height: 12px;
+  border: 1px solid var(--inverse);
+}
+
+.swatch[data-pattern='solid'] {
+  background: var(--inverse);
+}
+
+.swatch[data-pattern='cross'] {
+  border-style: dashed;
 }

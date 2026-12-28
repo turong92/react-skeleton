@@ -2,7 +2,7 @@ import { Tooltip } from '@skeleton/ui'
 import { formatCount, formatPercent } from '../format'
 import type { DashboardLabels } from '../labels'
 import type { DashboardFlow, DashboardFlowNode } from '../types'
-import { bandPath, flowLayout } from './flow'
+import { bandPath, flowLayout, spreadLabels } from './flow'
 import styles from './FlowDiagram.module.css'
 
 export type FlowDiagramProps = {
@@ -12,6 +12,7 @@ export type FlowDiagramProps = {
 }
 
 const NODE = 3 // 노드 막대 너비(가로 100 중)
+const LABEL_GAP = 9 // 라벨 사이 최소 간격(세로 100 중, 220px 높이에서 글자 한 줄쯤)
 const pct = (value: number) => `${value}%`
 
 /**
@@ -44,16 +45,22 @@ export function FlowDiagram({ flow, labels, locale }: FlowDiagramProps) {
     const count = formatCount(band.value, locale)
     return { band, from, to, count, rate, text: labels.flow.link(from, to, count, rate) }
   })
-  const side = (nodes: typeof left, className: string) => (
-    <ol className={className} aria-hidden>
-      {nodes.map((node) => (
-        <li key={node.id} style={{ top: pct(node.y + node.height / 2) }}>
-          <span>{names.get(node.id)}</span>
-          <span className={styles.count}>{formatCount(node.value, locale)}</span>
-        </li>
-      ))}
-    </ol>
-  )
+  const side = (nodes: typeof left, className: string) => {
+    const tops = spreadLabels(
+      nodes.map((node) => node.y + node.height / 2),
+      LABEL_GAP,
+    )
+    return (
+      <ol className={className} aria-hidden>
+        {nodes.map((node, i) => (
+          <li key={node.id} style={{ top: pct(tops[i]) }}>
+            <span>{names.get(node.id)}</span>
+            <span className={styles.count}>{formatCount(node.value, locale)}</span>
+          </li>
+        ))}
+      </ol>
+    )
+  }
 
   return (
     <figure className={styles.figure}>

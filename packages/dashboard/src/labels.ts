@@ -225,7 +225,7 @@ export const defaultDashboardLabels: DashboardLabels = {
   },
   flow: {
     title: 'Where sign-ups came from',
-    hint: 'Counts only people who signed up after sign-up sources were turned on. The source is known only for visitors who allowed analytics',
+    hint: 'Counts only people who signed up after sign-up sources were turned on. The source is known only for sign-ups whose source cookie was still there',
     chart: 'Sign-up sources and how far each went',
     source: 'Source',
     reached: 'Got as far as',
@@ -272,7 +272,7 @@ export const defaultDashboardLabels: DashboardLabels = {
   columns: {},
   funnelSteps: {},
   waterfallSteps: {},
-  flowNodes: { 'reached:account.signed-up': 'Signed up only' },
+  flowNodes: { 'source:(direct)': 'Direct', 'reached:account.signed-up': 'Signed up only' },
   currencySuffix: {},
 }
 
@@ -351,7 +351,7 @@ export const koDashboardLabels: DashboardLabels = {
   },
   flow: {
     title: '어디서 와서 어디까지 갔나',
-    hint: '가입 출처를 켠 뒤에 가입한 사람만 셉니다. 출처는 분석에 동의한 방문자만 알 수 있어요',
+    hint: '가입 출처를 켠 뒤에 가입한 사람만 셉니다. 출처는 쿠키가 남아 있던 가입만 압니다',
     chart: '가입 출처와 각자 어디까지 갔는지',
     source: '출처',
     reached: '어디까지',
@@ -444,6 +444,7 @@ export const koDashboardLabels: DashboardLabels = {
     payout: '정산받을 돈',
   },
   flowNodes: {
+    'source:(direct)': '직접 방문',
     'source:(other)': '그 밖',
     'source:(unknown)': '출처 모름',
     'reached:account.signed-up': '가입만',

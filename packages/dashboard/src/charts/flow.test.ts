@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { DashboardFlow } from '../types'
-import { bandPath, flowLayout } from './flow'
+import { bandPath, flowLayout, spreadLabels } from './flow'
 
 const flow = (
   links: DashboardFlow['links'],
@@ -90,6 +90,39 @@ describe('flowLayout', () => {
     const { left, bands } = flowLayout(flow([]))
     expect(left.every((n) => n.height === 0)).toBe(true)
     expect(bands).toEqual([])
+  })
+})
+
+describe('spreadLabels', () => {
+  it('keeps labels that already have room where they are', () => {
+    expect(spreadLabels([10, 40, 80], 8)).toEqual([10, 40, 80])
+  })
+
+  it('pushes crowded labels apart by at least the gap and keeps them inside the column', () => {
+    // 큰 출처 하나(900) 뒤에 작은 출처 일곱(각 5) — 작은 노드 가운데가 아래 끝에 몰린다
+    const nodes = [
+      { id: 'source:big', column: 'source' as const, label: 'big' },
+      ...Array.from({ length: 7 }, (_, i) => ({
+        id: `source:s${i}`,
+        column: 'source' as const,
+        label: `s${i}`,
+      })),
+      { id: 'reached:account.signed-up', column: 'reached' as const, label: 'Signed up' },
+    ]
+    const links = nodes
+      .filter((node) => node.column === 'source')
+      .map((node) => ({
+        from: node.id,
+        to: 'reached:account.signed-up',
+        value: node.id === 'source:big' ? 900 : 5,
+      }))
+    const { left } = flowLayout({ status: 'OK', columns: ['source', 'reached'], nodes, links })
+    const centers = left.map((node) => node.y + node.height / 2)
+    const spread = spreadLabels(centers, 8)
+    for (let i = 1; i < spread.length; i++)
+      expect(spread[i] - spread[i - 1]).toBeGreaterThanOrEqual(8 - 1e-9)
+    expect(spread[spread.length - 1]).toBeLessThanOrEqual(100)
+    expect(spread[0]).toBeGreaterThanOrEqual(0)
   })
 })
 

@@ -72,6 +72,20 @@ export function flowLayout(flow: DashboardFlow, height = 100, gap = 4): FlowLayo
   return { left, right, bands: placed }
 }
 
+/**
+ * 노드 라벨 자리(가운데 y, 위에서 아래 순) — 앞 라벨과 `minGap` 보다 가까우면 아래로 밀고,
+ * 밀다가 `max` 를 넘으면 끝에서부터 위로 되민다(작은 노드가 이어져 글자가 포개지지 않게).
+ */
+export function spreadLabels(centers: number[], minGap: number, max = 100): number[] {
+  const out = [...centers]
+  for (let i = 1; i < out.length; i++) out[i] = Math.max(out[i], out[i - 1] + minGap)
+  for (let i = out.length - 1; i >= 0; i--) {
+    const limit = i === out.length - 1 ? max : out[i + 1] - minGap
+    out[i] = Math.max(0, Math.min(out[i], limit))
+  }
+  return out
+}
+
 const n = (value: number) => Math.round(value * 100) / 100
 
 /** 띠 모양 — 위 곡선으로 가서 도착 쪽을 내려오고 아래 곡선으로 돌아오는 닫힌 도형 */

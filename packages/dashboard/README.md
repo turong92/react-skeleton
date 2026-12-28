@@ -15,6 +15,8 @@ const api = createDashboardApi(apiClient) // 기본 경로 /admin/dashboard
 | `useDashboard(api, span, compare)` · `useRanking(api, key, span)`                               | TanStack Query 훅(60초 갱신)                                                                                                                     |
 | `DashboardView`                                                                                 | 헤더 → 타일 + 그래프 → 순위 카드 → 퍼널 → 앱 통계. `headerTrailing`(지금 N명 · 편집 단추 자리) · `renderLink`(타일의 `link` 를 라우터 `Link` 로) |
 | `MetricTiles` · `MetricChart` · `RankingCard` · `FunnelBars` · `TrendChart` · `DashboardHeader` | 부품 — 화면을 다시 짤 때                                                                                                                         |
+| `WaterfallCard` · `WaterfallBars`                                                               | 매출 계단 — 정가에서 정산받을 돈까지(`overview.waterfall`)                                                                                       |
+| `FlowCard` · `FlowDiagram`                                                                      | 유입 흐름도 — 가입 출처 → 어디까지 갔나(`overview.flow`, 가입 출처를 켠 앱만)                                                                    |
 | `spanOf` · `deltaOf` · `formatValue`                                                            | 기간 → 조회 날짜 · 증감 · 단위별 글자                                                                                                            |
 | `defaultDashboardLabels` · `koDashboardLabels`                                                  | 문구(영어 기본). 서버가 주는 지표 · 순위 · 열 이름은 `labels.metrics` · `rankings` · `columns` 맵에 키가 있으면 그것으로                         |
 

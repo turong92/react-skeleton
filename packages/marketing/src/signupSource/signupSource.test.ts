@@ -59,6 +59,24 @@ describe('createSignupSourceCapture: what goes in', () => {
     expect(own.jar.get(SIGNUP_SOURCE_COOKIE)).toBe('v=1')
   })
 
+  it('treats www. and the bare domain as the same own site', () => {
+    const fromWww = fakeDocument('https://example.test/signup', 'https://www.example.test/')
+    createSignupSourceCapture({ document: fromWww.doc }).start()
+    expect(fromWww.jar.get(SIGNUP_SOURCE_COOKIE)).toBe('v=1')
+
+    const toWww = fakeDocument('https://www.example.test/signup', 'https://example.test/')
+    createSignupSourceCapture({ document: toWww.doc }).start()
+    expect(toWww.jar.get(SIGNUP_SOURCE_COOKIE)).toBe('v=1')
+  })
+
+  it('leaves out a value longer than the 100 characters the server keeps', () => {
+    const page = fakeDocument(
+      `https://app.example.test/?utm_source=news&utm_campaign=${'a'.repeat(101)}`,
+    )
+    createSignupSourceCapture({ document: page.doc }).start()
+    expect(page.jar.get(SIGNUP_SOURCE_COOKIE)).toBe('v=1&utm_source=news')
+  })
+
   it('writes the cookie with Path=/ · SameSite=Lax · Secure · 30 days', () => {
     const page = fakeDocument('https://app.example.test/?utm_source=x')
     createSignupSourceCapture({ document: page.doc }).start()
@@ -77,14 +95,15 @@ describe('createSignupSourceCapture: what goes in', () => {
   })
 
   it('stays within 512 characters by leaving out what does not fit', () => {
-    const long = 'a'.repeat(300)
+    // 값마다 100자 안이지만 인코딩하면 270자 - 둘째 값은 512 자에 안 들어간다
+    const long = '가'.repeat(30)
     const page = fakeDocument(
       `https://app.example.test/?utm_source=${long}&utm_medium=${long}&utm_campaign=c`,
     )
     createSignupSourceCapture({ document: page.doc }).start()
     const value = page.jar.get(SIGNUP_SOURCE_COOKIE)!
     expect(value.length).toBeLessThanOrEqual(512)
-    expect(value).toBe(`v=1&utm_source=${long}&utm_campaign=c`)
+    expect(value).toBe(`v=1&utm_source=${encodeURIComponent(long)}&utm_campaign=c`)
   })
 })
 

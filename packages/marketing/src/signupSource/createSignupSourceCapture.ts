@@ -33,6 +33,9 @@ export type SignupSourceCapture = {
   start(): () => void
 }
 
+/** 서버가 값 하나에 남기는 최대 글자 수 - 넘는 값은 서버가 버리므로 미리 뺀다 */
+const MAX_VALUE = 100
+
 const hostOf = (href: string) => {
   try {
     return new URL(href).hostname
@@ -40,18 +43,21 @@ const hostOf = (href: string) => {
     return ''
   }
 }
+const withoutWww = (host: string) => host.replace(/^www\./, '')
 
-/** 쿠키 값 - `v=1&utm_source=…&utm_medium=…&utm_campaign=…&ref=<호스트>`, 없는 키는 빼고 512자에 안 들어가는 키도 뺀다(거르기는 서버가 다시 한다) */
+/** 쿠키 값 - `v=1&utm_source=…&utm_medium=…&utm_campaign=…&ref=<호스트>`, 없는 키 · 100자 넘는 값 · 512자에 안 들어가는 키는 뺀다(거르기는 서버가 다시 한다) */
 function sourceValue({ location, referrer }: SignupSourceDocument): string {
   const params = new URL(location.href).searchParams
   const ref = hostOf(referrer)
+  // 자기 사이트 판정은 www. 를 떼고 - www 와 맨 도메인 사이 이동은 유입이 아니다
+  const own = ref && withoutWww(ref) === withoutWww(hostOf(location.href))
   const pairs: [string, string | null][] = [
     ...UTM.map((key): [string, string | null] => [key, params.get(key)]),
-    ['ref', ref && ref !== hostOf(location.href) ? ref : null],
+    ['ref', ref && !own ? ref : null],
   ]
   let value = 'v=1'
   for (const [key, raw] of pairs) {
-    if (!raw) continue
+    if (!raw || raw.length > MAX_VALUE) continue
     const next = `${value}&${key}=${encodeURIComponent(raw)}`
     if (next.length <= MAX_LENGTH) value = next
   }

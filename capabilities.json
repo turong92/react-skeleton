@@ -1650,6 +1650,7 @@
         "packages/dashboard/src/charts/TrendChart.stories.tsx",
         "packages/dashboard/src/charts/FunnelBars.stories.tsx",
         "packages/dashboard/src/WaterfallCard.stories.tsx",
+        "packages/dashboard/src/FlowCard.stories.tsx",
         "packages/dashboard/src/DashboardEditor.stories.tsx"
       ],
       "docs": ["packages/dashboard/README.md"],
@@ -1681,7 +1682,9 @@
         "EditControls",
         "ReturningCard",
         "WaterfallCard",
-        "WaterfallBars"
+        "WaterfallBars",
+        "FlowCard",
+        "FlowDiagram"
       ],
       "needs": ["api-client", "time", "ui"],
       "backend": {

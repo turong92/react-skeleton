@@ -49,6 +49,7 @@ export function HeatmapCard({
       <div className={styles.head}>
         <h3 className={styles.title}>{labels.heatmap.title}</h3>
         <Select
+          className={styles.metric}
           aria-label={labels.heatmap.metric}
           value={metric.key}
           onChange={(event) => setPicked(event.target.value)}

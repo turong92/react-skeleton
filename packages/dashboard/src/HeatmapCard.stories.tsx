@@ -156,6 +156,23 @@ export const NoHistory: Story = {
   },
 }
 
+/** 넓은 화면(1280px) - 지표 고르기는 글자 폭만큼(카드 폭 전체로 늘어나지 않는다) */
+export const Wide: Story = {
+  render: () => <Demo id="wide" />,
+  parameters: {
+    viewport: {
+      options: { wide: { name: 'Wide', styles: { width: '1280px', height: '800px' } } },
+    },
+  },
+  globals: { viewport: { value: 'wide', isRotated: false } },
+  play: async () => {
+    await expect(window.innerWidth).toBeGreaterThanOrEqual(1200)
+    const card = await findCard()
+    const select = within(card).getByLabelText('Metric').getBoundingClientRect()
+    await expect(select.width).toBeLessThan(card.getBoundingClientRect().width / 2)
+  },
+}
+
 /** 한국어 - 요일 이름은 locale, 시 이름은 6시간마다 보인다. 작은 폰(320px)에서도 옆으로 밀리지 않는다 */
 export const KoreanOnPhone: Story = {
   render: () => <Demo id="ko" ko />,

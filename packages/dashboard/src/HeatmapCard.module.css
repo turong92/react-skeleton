@@ -34,6 +34,13 @@
   font-size: var(--font-size-small);
 }
 
+/* 종이: 지표 고르기는 누를 수 없다 */
+@media print {
+  .head .metric {
+    display: none;
+  }
+}
+
 @media (max-width: 699px) {
   .card {
     padding: var(--space-lg);

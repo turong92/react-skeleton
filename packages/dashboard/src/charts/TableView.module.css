@@ -27,6 +27,13 @@
   font-weight: 700;
 }
 
+/* 종이: 「표로 보기」 단추는 숨긴다 - 펼쳐 둔 표는 그대로 찍힌다 */
+@media print {
+  .table summary {
+    display: none;
+  }
+}
+
 /* 눈에는 숨기고 화면 읽기에는 남긴다 */
 .caption {
   position: absolute;

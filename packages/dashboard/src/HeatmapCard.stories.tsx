@@ -115,6 +115,34 @@ export const Default: Story = {
   },
 }
 
+/** 종이(인쇄)에서 숨는가 - `@media print` 안의 `display: none` 규칙이 이 요소에 맞는지 CSSOM 으로 본다(스토리 브라우저는 인쇄 매체로 못 바꾼다) */
+const hiddenOnPaper = (element: Element) =>
+  [...document.styleSheets].some((sheet) =>
+    [...sheet.cssRules].some(
+      (rule) =>
+        rule instanceof CSSMediaRule &&
+        rule.media.mediaText.includes('print') &&
+        [...rule.cssRules].some(
+          (inner) =>
+            inner instanceof CSSStyleRule &&
+            inner.style.display === 'none' &&
+            element.matches(inner.selectorText),
+        ),
+    ),
+  )
+
+/** 종이 - 누르는 자리(지표 고르기 · 「표로 보기」 단추)는 숨긴다. 펼친 표는 그대로 찍힌다 */
+export const OnPaper: Story = {
+  render: () => <Demo id="paper" />,
+  play: async () => {
+    const card = await findCard()
+    const summary = await within(card).findByText('Show as table')
+    await expect(hiddenOnPaper(within(card).getByLabelText('Metric'))).toBe(true)
+    await expect(hiddenOnPaper(summary)).toBe(true)
+    await expect(hiddenOnPaper(summary.closest('details')!.querySelector('table')!)).toBe(false)
+  },
+}
+
 /** 받는 동안은 빈 틀만 - 칸에 툴팁이 없고(「기간에 없음」 이라고 말하지 않는다) 표도 아직 없다 */
 export const Loading: Story = {
   render: () => <Demo id="loading" options={{ delayMs: 60_000 }} />,

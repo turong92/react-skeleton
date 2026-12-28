@@ -1,11 +1,16 @@
 import { WithQuery } from '@skeleton/ui/testing'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { expect, screen, waitFor, within } from 'storybook/test'
 import { DashboardView } from './DashboardView'
 import { defaultDashboardLabels } from './labels'
-import { createFakeDashboardApi, type FakeDashboardOptions } from './stories/fakeDashboard'
+import {
+  createFakeDashboardApi,
+  fakeOverview,
+  type FakeDashboardOptions,
+} from './stories/fakeDashboard'
 import { TargetDialog } from './TargetDialog'
+import type { DashboardTargetLine } from './types'
 
 type Fake = ReturnType<typeof createFakeDashboardApi>
 const fakes: Record<string, Fake> = {}
@@ -176,6 +181,48 @@ export const SavedInOtherCurrency: Story = {
     const dialog = await screen.findByRole('dialog', { name: 'Daily target · Net revenue' })
     await expect(await within(dialog).findByLabelText('Per day (USD)')).toHaveValue('10.00')
     await expect(within(dialog).getByRole('button', { name: 'Remove target' })).toBeInTheDocument()
+  },
+}
+
+let deliverSaved: (line: DashboardTargetLine) => void = () => {}
+
+/** 대화상자만 - 저장된 줄(`GET targets`)을 놀이 함수가 늦게 넣는다 */
+function LateSaved() {
+  const [saved, setSaved] = useState<DashboardTargetLine | null>(null)
+  useEffect(() => {
+    deliverSaved = setSaved
+  }, [])
+  const metric = fakeOverview().metrics.find((m) => m.key === 'payment.net-revenue')!
+  return (
+    <TargetDialog
+      metric={metric}
+      saved={saved}
+      onClose={() => {}}
+      onSave={async () => {}}
+      onRemove={async () => {}}
+      labels={defaultDashboardLabels}
+    />
+  )
+}
+
+/** 칸을 건드린 뒤에 저장된 목표가 늦게 와도 적던 값을 덮지 않는다(안 건드렸으면 채운다) */
+export const LateSavedKeepsTyping: Story = {
+  render: () => <LateSaved />,
+  play: async ({ userEvent }) => {
+    const dialog = await screen.findByRole('dialog', { name: 'Daily target · Net revenue' })
+    const input = within(dialog).getByLabelText('Per day (KRW)')
+    await userEvent.type(input, '700000')
+    deliverSaved({
+      metricKey: 'payment.net-revenue',
+      perDay: 600_000,
+      currency: 'KRW',
+      updatedBy: 'acc_1',
+      updatedAt: '2026-10-26T04:30:00Z',
+    })
+    await expect(
+      await within(dialog).findByRole('button', { name: 'Remove target' }),
+    ).toBeInTheDocument()
+    await expect(input).toHaveValue('700000')
   },
 }
 

@@ -58,17 +58,21 @@ export function TargetDialog({
   const [problem, setProblem] = useState<'invalid' | 'currency' | 'failed' | null>(null)
   const [busy, setBusy] = useState(false)
   const formId = useId()
-  // 열 때 · 저장된 줄이 늦게 도착할 때 칸을 다시 채운다
+  // 열 때 · 저장된 줄이 늦게 도착할 때 칸을 다시 채운다 - 같은 타일에서 칸을 이미 건드렸으면 적던 값을 둔다
   const resetKey = metric
     ? `${metric.key}|${saved?.updatedAt ?? ''}|${metric.target?.perDay ?? ''}`
     : null
   const [seenKey, setSeenKey] = useState<string | null>(null)
+  const [seenMetric, setSeenMetric] = useState<string | null>(null)
+  const [touched, setTouched] = useState(false)
   if (resetKey !== seenKey) {
     setSeenKey(resetKey)
-    if (metric) {
+    setSeenMetric(metric?.key ?? null)
+    if (metric && (metric.key !== seenMetric || !touched)) {
       setText(initialText(metric, saved))
       setCurrencyText('')
       setProblem(null)
+      setTouched(false)
     }
   }
 
@@ -154,7 +158,10 @@ export function TargetDialog({
                   autoComplete="off"
                   maxLength={3}
                   value={currencyText}
-                  onChange={(event) => setCurrencyText(event.target.value)}
+                  onChange={(event) => {
+                    setTouched(true)
+                    setCurrencyText(event.target.value)
+                  }}
                 />
               )}
             </Field>
@@ -170,7 +177,10 @@ export function TargetDialog({
                 inputMode={digits > 0 ? 'decimal' : 'numeric'}
                 autoComplete="off"
                 value={text}
-                onChange={(event) => setText(event.target.value)}
+                onChange={(event) => {
+                  setTouched(true)
+                  setText(event.target.value)
+                }}
               />
             )}
           </Field>

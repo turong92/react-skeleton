@@ -646,6 +646,105 @@
     {
       "patterns": [],
       "stories": [
+        "packages/tagging/src/TagPicker.stories.tsx",
+        "packages/tagging/src/TagList.stories.tsx",
+        "packages/tagging/src/TagFilter.stories.tsx"
+      ],
+      "docs": ["packages/tagging/README.md"],
+      "needs": ["api-client", "ui"],
+      "backend": {
+        "modules": ["tagging", "tagging-jdbc"],
+        "oneOfModules": [],
+        "optionalModules": [],
+        "basePaths": ["/api/v1/tags"],
+        "docs": ["docs/modules/tagging.md", "docs/modules/tagging-jdbc.md"]
+      },
+      "status": "experimental",
+      "id": "tagging",
+      "kind": "package",
+      "package": "@skeleton/tagging",
+      "path": "packages/tagging",
+      "stampFlag": {
+        "flag": "--packages tagging",
+        "included": "flag",
+        "autoIncludes": ["api-client", "auth", "legal", "theme", "time", "tokens", "ui"],
+        "alsoVia": [],
+        "optOut": null
+      },
+      "entryPoints": [
+        "createTagsApi",
+        "TagPicker",
+        "knownTagCodes",
+        "TagList",
+        "TagFilter",
+        "koTagPickerLabels"
+      ],
+      "summary": "앱 설정이 정한 목록에서 고르는 태그 — createTagsApi(GET /tags/{kind}) · TagPicker(묶음별 알약, 값은 코드 배열, 상한에 닿으면 나머지를 못 누르고 이유를 말함, 목록에서 빠진 옛 코드는 다음에 고를 때 빠짐) · knownTagCodes(저장 직전에 옛 코드 거르기) · TagList(달린 태그, 링크는 앱의 renderLink) · TagFilter(한 줄에서 하나로 거르기).",
+      "notFor": [
+        "사용자가 새 태그를 만들어 넣는 자유 해시태그는 없다 — 목록은 앱의 백엔드 설정이 정한다",
+        "태그를 다는 요청과 태그로 거른 목록 조회는 앱의 API 다(모듈은 목록만 연다)",
+        "개수가 붙는 단순 거르기 알약만 필요하면 @skeleton/ui 의 FilterChip 을 쓴다"
+      ],
+      "keywords": {
+        "ko": ["태그", "태그 고르기", "태그 필터", "주제 분류", "장르 태그"],
+        "en": ["tags", "tag picker", "tag filter", "taxonomy", "topics"]
+      }
+    },
+    {
+      "patterns": [],
+      "stories": [
+        "packages/follow/src/FollowButton.stories.tsx",
+        "packages/follow/src/FollowAlertToggle.stories.tsx"
+      ],
+      "docs": ["packages/follow/README.md"],
+      "needs": ["api-client", "ui"],
+      "backend": {
+        "modules": ["follow", "follow-jdbc"],
+        "oneOfModules": [],
+        "optionalModules": [],
+        "basePaths": ["/api/v1/follows"],
+        "docs": ["docs/modules/follow.md", "docs/modules/follow-jdbc.md"]
+      },
+      "status": "experimental",
+      "id": "follow",
+      "kind": "package",
+      "package": "@skeleton/follow",
+      "path": "packages/follow",
+      "stampFlag": {
+        "flag": "--packages follow",
+        "included": "flag",
+        "autoIncludes": ["api-client", "auth", "legal", "theme", "time", "tokens", "ui"],
+        "alsoVia": [],
+        "optOut": null
+      },
+      "entryPoints": [
+        "createFollowsApi",
+        "useFollow",
+        "FollowButton",
+        "FollowAlertToggle",
+        "koFollowButtonLabels",
+        "koFollowAlertLabels"
+      ],
+      "summary": "대상(사람 · 글 묶음 · 채널) 팔로우와 대상별 알림 — createFollowsApi(/follows) · useFollow(누르면 바로 바뀌고 실패하면 되돌림, 연달아 눌러도 마지막 뜻, 계정마다 따로) · FollowButton(aria-pressed, 로그인 전 할 일은 prop) · FollowAlertToggle(팔로우 중일 때만).",
+      "notFor": [
+        "이 대상을 팔로우하는지 묻는 HTTP 는 없다 — 처음 상태는 앱의 상세 응답에 실어 state 로 준다",
+        "알림을 실제로 보내는 일은 백엔드 앱과 notifications · push 가 맡는다",
+        "친구 신청 · 수락처럼 서로 허락하는 관계는 없다"
+      ],
+      "keywords": {
+        "ko": ["팔로우", "구독 버튼", "작가 팔로우", "새 글 알림", "알림 켜기"],
+        "en": [
+          "follow",
+          "follow button",
+          "subscribe to author",
+          "new post alerts",
+          "following list"
+        ]
+      }
+    },
+    {
+      "patterns": [],
+      "stories": [
         "packages/push/src/PushPrompt.stories.tsx",
         "packages/push/src/PushSettings.stories.tsx",
         "packages/push/src/advertising/AdvertisingSettings.stories.tsx"
@@ -3387,6 +3486,8 @@
           "dashboard-jdbc",
           "db-postgresql",
           "event-kafka",
+          "follow",
+          "follow-jdbc",
           "idempotency",
           "idempotency-jdbc",
           "inquiry",
@@ -3458,6 +3559,8 @@
           "storage-image-jdbc",
           "storage-image-pdfbox",
           "storage-s3",
+          "tagging",
+          "tagging-jdbc",
           "time",
           "user-block",
           "user-block-jdbc",
@@ -4574,6 +4677,16 @@
       "need": "약관 · 개인정보 동의 (가입 체크박스 · 새 판 재동의 · 선택 동의 철회) — 문서와 동의 기록은 서버가 쥔다",
       "capabilities": ["legal"],
       "byHand": "백엔드 스타터는 legal 을 켠다(문서는 TEMPLATE — stage · prod 는 자기 문서가 있어야 기동). 프런트는 createLegalApi + createReconsentController(api-client 의 recoverForbidden 에 꽂는다) + <ReconsentGate> 를 앱 맨 위에, 가입 라우트의 signUp.renderConsents 에 <SignUpConsents>, 설정에 <ConsentSettings>. 서버 없이 정적 약관만이면 legal-documents(marketing)."
+    },
+    {
+      "need": "태그 달기 · 태그로 거르기 (정해 둔 목록에서 고르기)",
+      "capabilities": ["tagging"],
+      "byHand": "백엔드 tagging + tagging-jdbc 의 설정에 종류 · 묶음 · 태그를 적고, 프런트는 createTagsApi(apiClient).groups(kind) 로 받은 묶음을 <TagPicker> 에 준다. 저장과 거른 목록은 앱의 API 가 코드 배열로 주고받는다."
+    },
+    {
+      "need": "팔로우 · 새 글 알림 (사람 · 글 묶음 · 채널)",
+      "capabilities": ["follow"],
+      "byHand": "백엔드 follow + follow-jdbc 에 앱이 FollowTargetSource 를 구현하고 상세 응답에 내 팔로우 상태를 싣는다. 프런트는 useFollow(api, { kind, id, accountId, state, onChange }) 의 답을 <FollowButton> 과 <FollowAlertToggle> 에 같이 넘긴다. 조회 키에 계정 id 를 넣는다."
     },
     {
       "need": "신고 처리 운영 화면 (신고 대기열 · 인정 · 기각 · 대상 가리기 · 풀기)",

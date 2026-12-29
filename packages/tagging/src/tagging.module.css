@@ -1,0 +1,50 @@
+.picker {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.group {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.groupName {
+  color: var(--text-strong);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+.chips,
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.status {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+/* 줄 안에서만 민다 — 안쪽 여백은 잘리면 안 되는 초점 테두리 자리 */
+.filter {
+  display: flex;
+  gap: var(--space-sm);
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--space-sm);
+  scroll-padding-inline: var(--space-sm);
+  overflow-x: auto;
+}
+
+.filter > * {
+  flex: none;
+}

@@ -533,6 +533,22 @@ importers:
         specifier: ^19.2.5
         version: 19.3.0(react@19.3.0)
 
+  packages/follow:
+    dependencies:
+      '@skeleton/api-client':
+        specifier: workspace:*
+        version: link:../api-client
+      '@skeleton/ui':
+        specifier: workspace:*
+        version: link:../ui
+    devDependencies:
+      react:
+        specifier: ^19.2.5
+        version: 19.3.0
+      react-dom:
+        specifier: ^19.2.5
+        version: 19.3.0(react@19.3.0)
+
   packages/i18n:
     dependencies:
       '@formatjs/icu-messageformat-parser':
@@ -866,6 +882,25 @@ importers:
       react-dom:
         specifier: ^19.2.5
         version: 19.3.0(react@19.3.0)
+
+  packages/tagging:
+    dependencies:
+      '@skeleton/api-client':
+        specifier: workspace:*
+        version: link:../api-client
+      '@skeleton/ui':
+        specifier: workspace:*
+        version: link:../ui
+    devDependencies:
+      react:
+        specifier: ^19.2.5
+        version: 19.3.0
+      react-dom:
+        specifier: ^19.2.5
+        version: 19.3.0(react@19.3.0)
+      react-router-dom:
+        specifier: ^7.14.1
+        version: 7.18.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
 
   packages/theme:
     devDependencies:

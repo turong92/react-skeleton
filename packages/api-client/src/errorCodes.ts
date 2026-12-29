@@ -244,6 +244,10 @@ export const ErrorCodes = {
   // modules/job-queue-jdbc JobErrorCode — 운영: 없는 작업 404 · DEAD 가 아닌 작업을 다시 시도 409
   JOB_NOT_FOUND: 'JOB.NOT_FOUND',
   JOB_NOT_RETRYABLE: 'JOB.NOT_RETRYABLE',
+
+  // modules/follow FollowErrorCode — 팔로우 상한 409 · 팔로우하지 않는 대상의 알림을 바꿈 409
+  FOLLOW_LIMIT_REACHED: 'FOLLOW.LIMIT_REACHED',
+  FOLLOW_NOT_FOLLOWING: 'FOLLOW.NOT_FOLLOWING',
 } as const
 
 export type ErrorCodeValue = (typeof ErrorCodes)[keyof typeof ErrorCodes]

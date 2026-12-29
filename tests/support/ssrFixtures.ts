@@ -32,6 +32,18 @@ const waterfallBridge = {
     },
   ],
 }
+
+/** `useFollow` 의 답 — 팔로우 중 */
+const fakeFollow = {
+  following: true,
+  alert: true,
+  canAlert: true,
+  pending: false,
+  error: null,
+  signedIn: true,
+  toggle: noop,
+  setAlert: noop,
+}
 const call = (fn: unknown, ...args: unknown[]): unknown =>
   (fn as (...a: unknown[]) => unknown)(...args)
 const Component = (value: unknown) => value as ComponentType<Record<string, unknown>>
@@ -1255,6 +1267,20 @@ export const COMPONENT_PROPS: Record<string, (ctx: FixtureContext) => Record<str
   'rewards#BadgeTile': () => ({ state: 'earned', name: 'Early bird', imageUrl: null }),
   'rewards#BadgeShelf': () => ({ api: fakeBadgeApi() }),
   'rewards#ProfileBadges': () => ({ api: fakeBadgeApi(), accountId: 'acc_1' }),
+  'tagging#TagPicker': () => ({
+    groups: [{ code: 'topic', label: 'Topic', tags: [{ code: 'food', label: 'Food' }] }],
+    value: ['food'],
+    onChange: noop,
+    max: 3,
+  }),
+  'tagging#TagList': () => ({ tags: [{ code: 'food', label: 'Food' }] }),
+  'tagging#TagFilter': () => ({
+    tags: [{ code: 'food', label: 'Food' }],
+    value: null,
+    onChange: noop,
+  }),
+  'follow#FollowButton': () => ({ follow: fakeFollow, onSignInRequired: noop }),
+  'follow#FollowAlertToggle': () => ({ follow: fakeFollow }),
   'reviews#RatingStars': (ctx) => ({ value: 4.3, labels: reviewsLabels(ctx) }),
   'reviews#RatingInput': (ctx) => ({ value: 3, onChange: () => {}, labels: reviewsLabels(ctx) }),
   'reviews#ReviewSummary': (ctx) => ({
@@ -1616,6 +1642,15 @@ export const HOOK_ARGS: Record<string, (ctx: FixtureContext) => unknown[]> = {
   'rewards#useMyBadges': () => [fakeBadgeApi()],
   'rewards#useSetBadgeVisible': () => [fakeBadgeApi()],
   'rewards#useProfileBadges': () => [fakeBadgeApi(), 'acc_1'],
+  'follow#useFollow': () => [
+    {},
+    {
+      kind: 'author',
+      id: '7',
+      accountId: 'acc_1',
+      state: { following: false, alert: false, since: null },
+    },
+  ],
   'reviews#useReviewConfig': () => [fakeReviewsApi()],
   'reviews#useReviewSummary': () => [fakeReviewsApi(), reviewsTarget],
   'reviews#useTargetRatings': () => [fakeReviewsApi(), [reviewsTarget]],

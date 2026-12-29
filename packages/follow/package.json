@@ -1,0 +1,29 @@
+{
+  "name": "@skeleton/follow",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "대상 팔로우와 대상별 알림 — createFollowsApi(`/follows`) · useFollow(누르면 바로 바뀌고 실패하면 되돌림, 화면에 있는 동안 연달아 눌러도 마지막 뜻이 남는다, 계정마다 따로) · FollowButton · FollowAlertToggle. 백엔드 modules/follow 짝. 처음 상태는 앱의 응답이 준다",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "types": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run --pool forks --testTimeout 30000 --hookTimeout 60000",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@skeleton/api-client": "workspace:*",
+    "@skeleton/ui": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5"
+  }
+}

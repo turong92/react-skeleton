@@ -39,6 +39,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `@skeleton/dashboard`: 헤더에 「요약」(헤더 + 타일 줄만) · 「상세」(기본) 고르기 - 브라우저에 `layoutKey` 별로 남는다. 「인쇄」 단추(`window.print()`, 「PDF 로 저장」)와 `@media print`(단추 · 탭 숨김, 기간 · 기준 시각 한 줄, 카드 안 자름, 타일 3열, 인쇄하는 동안 대시보드만 밝은 테마). `@skeleton/ui` `AdminShell` 은 종이에서 메뉴 · 윗줄을 뺀다. **새 필수 문구 키**: `view` · `print`(`DashboardLabels` 를 통째로 만든 앱).
 
+### Added — 공용 태그 · 팔로우 (2026-12-29)
+
+- 새 패키지 `@skeleton/tagging`: 정해 둔 태그를 묶음별로 고르는 `TagPicker`(상한에 닿으면 이유를 말하고, 목록에서 빠진 옛 코드는 다음에 고를 때 빠진다. 저장 직전에는 `knownTagCodes` 로 거른다), 달린 태그를 보이는 `TagList`(링크는 앱의 `renderLink`), 하나로 거르는 `TagFilter`. 백엔드 `tagging` + `tagging-jdbc` 짝.
+- 새 패키지 `@skeleton/follow`: `useFollow` + `FollowButton` · `FollowAlertToggle`. 누르면 바로 바뀌고 실패하면 되돌리며, 화면에 있는 동안은 연달아 눌러도 마지막에 누른 것으로 끝난다. 화면을 떠나거나 계정이 바뀌면 아직 안 보낸 요청은 버린다. 처음 상태는 앱의 응답이 준다. 백엔드 `follow` + `follow-jdbc` 짝.
+- `@skeleton/ui`: `FilterChip` 이 `aria-disabled` · `aria-describedby` 를 받는다(막혀도 초점은 남아 이유가 읽힌다). `Icon` 에 `check`.
+- `@skeleton/api-client`: `ErrorCodes` 에 `FOLLOW_LIMIT_REACHED` · `FOLLOW_NOT_FOLLOWING`.
+
 ### Added — 운영자 손 마감 (2026-12-28)
 
 - `@skeleton/payment/admin`: 결제사에 물어볼 수 없는 결제를 결제사 화면에서 본 대로 마감하는 다섯 경로(`resolvePaid` · `resolveUnpaid` · `clearRefundReview` · `recordRefund` · `resolveRefund`, 본문에 늘 `confirmedAtProvider: true`)와 `useManualResolve`, 단추 규칙 `orderManualActions` · `refundManualActions`.

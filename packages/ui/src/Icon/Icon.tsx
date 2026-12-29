@@ -68,6 +68,7 @@ const SHAPES = {
       <path d="M10.5 5.5V3.7A1.2 1.2 0 0 0 9.3 2.5H3.7A1.2 1.2 0 0 0 2.5 3.7v5.6a1.2 1.2 0 0 0 1.2 1.2h1.8" />
     </>
   ),
+  check: <path d="M3.5 8.5l3 3 6-7" />,
   'chevron-down': <path d="M4.5 6.5L8 10l3.5-3.5" />,
   'chevron-left': <path d="M9.5 4.5L6 8l3.5 3.5" />,
   'chevron-right': <path d="M6.5 4.5L10 8l-3.5 3.5" />,

@@ -1,0 +1,30 @@
+{
+  "name": "@skeleton/tagging",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "앱 설정이 정한 목록에서 고르는 태그 — createTagsApi(`/tags`) · TagPicker(묶음별 알약, 상한 안내, 값은 코드 배열) · TagList(달린 태그, 링크는 renderLink) · TagFilter(한 줄로 밀리는 거르기, 하나만). 백엔드 modules/tagging 짝. 태그를 저장하는 경로는 앱이 만든다",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "types": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run --pool forks --testTimeout 30000 --hookTimeout 60000",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@skeleton/api-client": "workspace:*",
+    "@skeleton/ui": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
+    "react-router-dom": "^7.14.1"
+  }
+}

@@ -260,7 +260,8 @@
         "createAuthHeadersProvider",
         "createUnauthorizedHandler",
         "@skeleton/auth/in-app-browser#openInExternalBrowser",
-        "@skeleton/auth/in-app-browser#externalOpenTarget"
+        "@skeleton/auth/in-app-browser#externalOpenTarget",
+        "@skeleton/auth/in-app-browser#openInAppHref"
       ],
       "needs": ["api-client", "ui"],
       "backend": {

@@ -14,6 +14,10 @@ const BOT =
 // 이름 있는 앱만 intent 로 넘긴다. 이름 없는 웹뷰(`; wv)`)는 앱 안 웹뷰(Capacitor 등)일 수 있어 intent 가 ERR_UNKNOWN_URL_SCHEME 으로 죽는다 — 안내 띠만
 const ANDROID_APP =
   /FBAN|FBAV|FB_IAB|Instagram|NAVER\(inapp|DaumApps|Snapchat|Twitter|musical_ly|TikTok|BytedanceWebview|BAND\//i
+
+/** 이름 없는 안드로이드 웹뷰 — `intent:` 를 못 여는 곳 */
+export const isUnnamedWebView = (ua: string) =>
+  /; wv\)/.test(ua) && !ANDROID_APP.test(ua) && !/KAKAOTALK|\bLine\//i.test(ua)
 const IOS_APP = /Instagram|FBAN|FBAV|NAVER\(inapp|DaumApps|Snapchat|Twitter|TikTok|musical_ly/i
 
 export function externalOpenTarget(

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — 우리 앱으로 열기 (2026-12-29)
+
+- `@skeleton/auth/in-app-browser` `openInAppHref(ua, href, { androidPackage, fallbackUrl })`: 「앱에서 열기」 단추의 주소. 안드로이드에서 앱이 있으면 그 화면을 앱에서, 없으면 스토어를 연다.
+
 ### Added — Tooltip 가로 옆 배치 (2026-12-29)
 
 - `@skeleton/ui` `Tooltip` 의 `placement` 에 `start` · `end`(트리거 앞 · 뒤 가로 옆, 세로 가운데)를 더했다 — 화면 오른쪽 끝 트리거의 말풍선을 화면 안에 둔다. 기본값(`top`)은 그대로.

@@ -224,6 +224,18 @@ const inApp = openInExternalBrowser(window, { appUaMark: 'MyApp' }) // main.tsx 
 
 `externalOpenTarget(ua, href, options)` 는 판정만. `appUaMark` 는 우리 스토어 앱 웹뷰를 빼는 표시.
 
+### 우리 앱으로 열기 (안드로이드)
+
+```ts
+import { openInAppHref } from '@skeleton/auth/in-app-browser'
+openInAppHref(navigator.userAgent, location.href, {
+  androidPackage: 'com.example.app',
+  fallbackUrl: storeUrl,
+})
+```
+
+「앱에서 열기」 단추의 주소를 만든다 — 앱이 있으면 이 화면을 앱에서, 없으면 `fallbackUrl`. 다른 기기와 이름 없는 웹뷰(`intent:` 가 오류 화면이 된다)에서는 `fallbackUrl` 그대로. 앱 안 브라우저는 링크를 앱에 저절로 넘기지 않아 단추가 필요하다. 링크를 그냥 눌러도 앱이 열리게 하려면(App Links) 앱의 인텐트 필터와 웹의 `public/.well-known/assetlinks.json` 이 있어야 한다 — SPA 대체 화면(HTML)이 아니라 `application/json` 으로 오는지 확인한다. 앱 쪽은 flutter-skeleton `apps/starter/README.md`.
+
 ## 프로필 사진 (서버에 `storage` 가 있을 때)
 
 `AccountMe.avatarKey`(키가 없으면 서버가 기능을 껐다, `null` 은 아직 없음)와 `avatar { url?, image?, pending? }`. 사진을 고르는 칸은 앱이 꽂는다 - 이 패키지는 `@skeleton/storage` 를 모른다(게시판의 `attachmentPicker` 와 같은 방식): `AccountSettings` 의 `profilePicture`(`createAuthRoutes({ settings: { profilePicture } })`)에 `ProfilePicturePicker`(`({ value, onChange }) => ReactNode`, 보통 `ImageUploadField max={1}`)를 주면, 서버가 기능을 켠 앱에서만 「프로필」 대화상자에 사진 칸이 생기고 저장 때 `PATCH /account/me { avatarKey }`(문자열 = 설정, `null` = 지움, 안 바뀌면 보내지 않는다)로 간다. `api.avatarAddress()` = `GET /account/me/avatar`(서명 읽기 주소). 작성자 프로필의 사진과는 다른 파일이어야 한다.
